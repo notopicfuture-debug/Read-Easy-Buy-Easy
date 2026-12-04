@@ -44,6 +44,21 @@ nav button{min-width:0;min-height:58px;padding:5px 1px;display:flex;flex-directi
 nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(8px,2vw,11px);font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere}nav button.active{background:#172c40;color:#65e2d0}
 @media(min-width:650px){.feed{grid-template-columns:repeat(2,minmax(0,1fr))}.thumb{height:175px}}
 @media(max-width:340px){nav{padding-left:2px;padding-right:2px;gap:1px}nav button .label{font-size:7px}.thumb{height:155px}}
+
+.upload-overlay{display:none;position:fixed;inset:0;z-index:40;padding:16px;background:#020817ed;align-items:center;justify-content:center}
+.upload-overlay.open{display:flex}.upload-dialog{width:min(620px,100%);max-height:90vh;overflow:auto;background:#14243a;border:1px solid #405873;border-radius:18px;padding:18px}
+.upload-dialog h2{margin:4px 0 8px}.upload-dialog p{color:#a9bad0;font-size:13px}.upload-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.upload-option{border:1px solid #405873;border-radius:12px;background:#1b2d45;color:#edf4ff;padding:15px 10px;text-align:left;font:inherit;font-weight:750;cursor:pointer}
+.upload-option span{display:block;font-size:22px;margin-bottom:7px}.upload-option:hover{border-color:#65e2d0}
+.upload-form{display:none}.upload-form.open{display:block}.upload-field{display:grid;gap:6px;margin:13px 0}.upload-field label{font-size:13px;font-weight:700;color:#dce9f7}
+.upload-field input,.upload-field textarea,.upload-field select{width:100%;border:1px solid #405873;border-radius:9px;background:#0d1a2a;color:#edf4ff;padding:11px;font:inherit}
+.upload-field textarea{min-height:85px;resize:vertical}.upload-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.upload-actions button{border:1px solid #405873;border-radius:10px;background:#1b2d45;color:#edf4ff;padding:10px 14px;font:inherit;font-weight:750;cursor:pointer}
+.upload-actions .publish{background:#087d70;border-color:#24b8a5}.ads-note{padding:9px 11px;border-radius:9px;background:#0d1a2a;color:#9af5e9;font-size:13px}
+.upload-section{border-top:1px solid #405873;margin-top:18px;padding-top:12px}.upload-section h3{font-size:16px;margin:0 0 8px}
+.upload-close{float:right;border:1px solid #405873;border-radius:9px;background:#1b2d45;color:#fff;padding:6px 11px;font-size:18px}
+@media(max-width:420px){.upload-options{grid-template-columns:1fr 1fr}.upload-dialog{padding:14px}}
+
 </style>
 </head>
 <body>
@@ -73,6 +88,46 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
  <p class="reader-hint">The highlighted sentence follows the spoken text where your browser supports speech timing events. The 10-second controls estimate a jump using spoken-word position.</p>
 </section>
 </div></div>
+
+<div class="upload-overlay" id="uploadOverlay" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+ <div class="upload-dialog">
+  <button class="upload-close" id="closeUpload" type="button" aria-label="Close">×</button>
+  <h2 id="uploadTitle">Upload your content</h2>
+  <p id="uploadIntro">Choose what you want to publish.</p>
+  <div class="upload-options" id="uploadOptions">
+   <button class="upload-option" type="button" data-kind="book"><span>📚</span>Only Book</button>
+   <button class="upload-option" type="button" data-kind="course"><span>🎓</span>Only Course</button>
+   <button class="upload-option" type="button" data-kind="both"><span>📚 🎓</span>Book &amp; Course</button>
+   <button class="upload-option" type="button" data-kind="digital"><span>💎</span>Digital Product</button>
+  </div>
+  <form class="upload-form" id="uploadForm">
+   <div id="bookFields" class="upload-section" hidden>
+    <h3>📚 Book details</h3>
+    <div class="upload-field"><label for="bookTitle">Book name</label><input id="bookTitle" name="bookTitle" maxlength="120" placeholder="Enter book name"></div>
+    <div class="upload-field"><label for="bookDesc">Book description</label><textarea id="bookDesc" name="bookDesc" maxlength="1000" placeholder="Describe your book"></textarea></div>
+    <div class="upload-field"><label for="bookThumb">Book thumbnail</label><input id="bookThumb" name="bookThumb" type="file" accept="image/*"></div>
+    <div class="upload-field"><label for="bookLanguage">Book language</label><select id="bookLanguage" name="bookLanguage"><option value="">Select language</option><option>English</option><option>বাংলা</option><option>العربية</option><option>हिन्दी</option><option>اردو</option><option>中文</option><option>Español</option><option>Français</option><option>Português</option><option>Русский</option><option>日本語</option><option>한국어</option><option>Other</option></select></div>
+    <div class="upload-field"><label for="bookPrice">Book price</label><select id="bookPrice" name="bookPrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><div class="ads-note" id="bookAds">Available Ads Earning</div></div>
+   </div>
+   <div id="courseFields" class="upload-section" hidden>
+    <h3>🎓 Course details</h3>
+    <div class="upload-field"><label for="courseTitle">Course title</label><input id="courseTitle" name="courseTitle" maxlength="120" placeholder="Enter course title"></div>
+    <div class="upload-field"><label for="courseDesc">Course description</label><textarea id="courseDesc" name="courseDesc" maxlength="1000" placeholder="Describe your course"></textarea></div>
+    <div class="upload-field"><label for="courseThumb">Course thumbnail</label><input id="courseThumb" name="courseThumb" type="file" accept="image/*"></div>
+    <div class="upload-field"><label for="coursePrice">Course price</label><select id="coursePrice" name="coursePrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><div class="ads-note" id="courseAds">Available Ads Earning</div></div>
+   </div>
+   <div id="digitalFields" class="upload-section" hidden>
+    <h3>💎 Digital product details</h3>
+    <div class="upload-field"><label for="digitalTitle">Product name</label><input id="digitalTitle" name="digitalTitle" maxlength="120" placeholder="Enter product name"></div>
+    <div class="upload-field"><label for="digitalDesc">Product description</label><textarea id="digitalDesc" name="digitalDesc" maxlength="1000" placeholder="Describe your digital product"></textarea></div>
+    <div class="upload-field"><label for="digitalPrice">Product price</label><select id="digitalPrice" name="digitalPrice"><option value="Free">Free</option><option value="Paid">Paid</option></select></div>
+   </div>
+   <div class="upload-actions"><button class="publish" type="submit">Publish</button><button id="backUploadOptions" type="button">Back</button></div>
+   <p id="uploadMessage" role="status"></p>
+  </form>
+ </div>
+</div>
+
 <nav aria-label="Main navigation">
 <button class="active" type="button" aria-pressed="true"><span class="icon" aria-hidden="true">⌂</span><span class="label">Home</span></button>
 <button type="button" aria-pressed="false"><span class="icon" aria-hidden="true">📚</span><span class="label">Book</span></button>
@@ -193,7 +248,81 @@ window.addEventListener("beforeunload",()=>{if(speechAvailable())window.speechSy
 
 function closeDetails(){stopSpeech();document.getElementById("detailOverlay").classList.remove("open");}
 document.getElementById("closeDetail").addEventListener("click",closeDetails);document.getElementById("detailOverlay").addEventListener("click",e=>{if(e.target.id==="detailOverlay")closeDetails();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetails();});
-document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});if(button.querySelector(".label").textContent!=="Home")alert(button.querySelector(".label").textContent+" page will be connected in the next step.");}));
+
+const uploadOverlay=document.getElementById("uploadOverlay"),uploadOptions=document.getElementById("uploadOptions"),uploadForm=document.getElementById("uploadForm");
+let uploadKind="";const localUploadKey="reb_uploaded_content_v1";
+function openUpload(){uploadOverlay.classList.add("open");uploadOptions.style.display="grid";uploadForm.classList.remove("open");document.getElementById("uploadIntro").textContent="Choose what you want to publish.";}
+function closeUpload(){uploadOverlay.classList.remove("open");}
+function chooseUpload(kind){
+ uploadKind=kind;uploadOptions.style.display="none";uploadForm.classList.add("open");
+ document.getElementById("bookFields").hidden=!(kind==="book"||kind==="both");
+ document.getElementById("courseFields").hidden=!(kind==="course"||kind==="both");
+ document.getElementById("digitalFields").hidden=kind!=="digital";
+ document.getElementById("uploadIntro").textContent=kind==="both"?"Complete the book and course details below.":"Add the details for your content.";
+ document.getElementById("uploadMessage").textContent="";
+}
+function updateAds(priceId,noteId){document.getElementById(noteId).textContent=document.getElementById(priceId).value==="Free"?"Available Ads Earning":"No Ads";}
+document.getElementById("bookPrice").addEventListener("change",()=>updateAds("bookPrice","bookAds"));
+document.getElementById("coursePrice").addEventListener("change",()=>updateAds("coursePrice","courseAds"));
+uploadOptions.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>chooseUpload(b.dataset.kind)));
+document.getElementById("backUploadOptions").addEventListener("click",()=>{uploadForm.classList.remove("open");uploadOptions.style.display="grid";});
+document.getElementById("closeUpload").addEventListener("click",closeUpload);
+uploadOverlay.addEventListener("click",e=>{if(e.target===uploadOverlay)closeUpload();});
+function fileAsDataUrl(file){return new Promise((resolve,reject)=>{if(!file){resolve("");return;}if(!file.type.startsWith("image/")){reject(new Error("Please select an image file."));return;}if(file.size>2*1024*1024){reject(new Error("Thumbnail must be 2 MB or smaller."));return;}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read thumbnail."));reader.readAsDataURL(file);});}
+function newUploadItem(type,title,desc,price,thumb,language){
+ return {type,title,desc,price,language:language||"",icon:type==="Book"?"📘":type==="Course"?"🎓":"💎",colors:type==="Book"?["#174d68","#273a78"]:type==="Course"?["#185b55","#284b88"]:["#67418c","#284d83"],creator:"Creator",views:0,thumbnail:thumb||""};
+}
+uploadForm.addEventListener("submit",async e=>{
+ e.preventDefault();const msg=document.getElementById("uploadMessage");msg.textContent="Preparing your content…";
+ try{
+  const additions=[];
+  if(uploadKind==="book"||uploadKind==="both"){
+   const title=document.getElementById("bookTitle").value.trim(),desc=document.getElementById("bookDesc").value.trim(),language=document.getElementById("bookLanguage").value;
+   if(!title||!desc||!language)throw new Error("Please complete the book name, description and language.");
+   const thumb=await fileAsDataUrl(document.getElementById("bookThumb").files[0]);
+   additions.push(newUploadItem("Book",title,desc,document.getElementById("bookPrice").value,thumb,language));
+  }
+  if(uploadKind==="course"||uploadKind==="both"){
+   const title=document.getElementById("courseTitle").value.trim(),desc=document.getElementById("courseDesc").value.trim();
+   if(!title||!desc)throw new Error("Please complete the course title and description.");
+   const thumb=await fileAsDataUrl(document.getElementById("courseThumb").files[0]);
+   additions.push(newUploadItem("Course",title,desc,document.getElementById("coursePrice").value,thumb,""));
+  }
+  if(uploadKind==="digital"){
+   const title=document.getElementById("digitalTitle").value.trim(),desc=document.getElementById("digitalDesc").value.trim();
+   if(!title||!desc)throw new Error("Please complete the product name and description.");
+   additions.push(newUploadItem("Digital Product",title,desc,document.getElementById("digitalPrice").value,"",""));
+  }
+  const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");const combined=saved.concat(additions);
+  try{localStorage.setItem(localUploadKey,JSON.stringify(combined));}catch(storageError){throw new Error("This upload is too large for this browser's temporary storage. Please use a smaller thumbnail.");}
+  additions.forEach(item=>{items.unshift(item);});
+  renderHomeFeed();msg.textContent="Published on this browser. Shared online publishing will work after the database is connected.";
+  uploadForm.reset();updateAds("bookPrice","bookAds");updateAds("coursePrice","courseAds");
+  setTimeout(closeUpload,1800);
+ }catch(err){msg.textContent=err.message||"Could not publish. Please try again.";}
+});
+function renderHomeFeed(){
+ feed.innerHTML="";
+ const savedItems=items.slice().sort((a,b)=>b.views-a.views);
+ const grouped={Book:savedItems.filter(x=>x.type==="Book"),Course:savedItems.filter(x=>x.type==="Course"),"Digital Product":savedItems.filter(x=>x.type==="Digital Product")};
+ const mixed=[];while(Object.values(grouped).some(list=>list.length)){for(const type of ["Book","Course","Digital Product"])if(grouped[type].length)mixed.push(grouped[type].shift());}
+ mixed.forEach(item=>{
+  const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
+  card.innerHTML=makeThumb(item)+'<div class="card-info"><h2 class="card-title"></h2><p class="card-desc"></p><div class="meta"><span></span><span class="popularity">★ '+Number(item.views||0).toLocaleString()+" views</span></div></div>";
+  if(item.thumbnail){const thumb=card.querySelector(".thumb");thumb.style.background="center/cover no-repeat url("+JSON.stringify(item.thumbnail)+")";thumb.querySelector(".thumb-icon").style.display="none";}
+  card.querySelector(".card-title").textContent=item.title;card.querySelector(".card-desc").textContent=item.desc;card.querySelector(".meta span").textContent=(item.creator||"Creator")+" · "+item.price;
+  const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
+ });
+}
+function restoreLocalUploads(){try{const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");saved.forEach(x=>{if(x&&x.title&&x.type)items.unshift(x);});}catch(e){console.warn("Could not restore local uploads",e);}}
+restoreLocalUploads();renderHomeFeed();
+document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
+ const label=button.querySelector(".label").textContent;
+ if(label==="Upload"){openUpload();return;}
+ if(label!=="Home")alert(label+" page will be connected in the next step.");
+}));
+
 </script>
 </body>
 </html>
