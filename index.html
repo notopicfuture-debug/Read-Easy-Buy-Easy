@@ -17,6 +17,28 @@ main{width:min(850px,94%);margin:0 auto}.feed-heading{display:flex;align-items:e
 .card-info{padding:13px 15px 15px}.card-title{font-size:17px;font-weight:800;margin:0 0 4px}.card-desc{font-size:13px;line-height:1.45;color:#a9bad0;margin:0 0 10px}.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#8fa4be;font-size:11px}.popularity{color:#ffd27a;font-weight:750}
 .detail-overlay{display:none;position:fixed;inset:0;z-index:30;padding:18px;background:#020817e8;align-items:center;justify-content:center}.detail-overlay.open{display:flex}.detail{width:min(560px,100%);max-height:88vh;overflow:auto;background:#14243a;border:1px solid #405873;border-radius:18px;padding:17px}.detail .thumb{height:210px;border-radius:12px}.detail h2{margin:14px 0 5px}.detail p{color:#b3c3d8}.close-detail{float:right;border:1px solid #405873;border-radius:9px;background:#1b2d45;color:#fff;padding:7px 12px;font-size:18px}
 .empty-note{padding:18px;border:1px dashed #405873;border-radius:12px;color:#9fb1c8;font-size:13px}
+.reader-launch{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.reader-btn{border:1px solid #3d6b78;border-radius:11px;background:#174b55;color:#f4ffff;padding:11px 15px;font:inherit;font-weight:800;cursor:pointer}
+.reader-btn.secondary{background:#1b2d45;border-color:#405873}
+.reader-panel{display:none;margin-top:16px;padding:14px;border:1px solid #3b6070;border-radius:14px;background:#0d1a2a}
+.reader-panel.open{display:block}
+.reader-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.reader-top strong{font-size:15px}
+.chapter-list{display:flex;gap:7px;overflow-x:auto;padding:3px 0 10px}
+.chapter-choice{flex:0 0 auto;border:1px solid #405873;border-radius:9px;background:#1b2d45;color:#dce9f7;padding:8px 10px;cursor:pointer}
+.chapter-choice.active{border-color:#65e2d0;background:#173d42;color:#8ff5e6}
+.reader-copy{max-height:280px;overflow:auto;padding:14px;border-radius:10px;background:#14243a;color:#dce7f4;font-size:15px;line-height:1.9;white-space:pre-wrap}
+.reader-copy .sentence{border-radius:4px}
+.reader-copy .sentence.active{background:#345d35;color:#fff;padding:2px 3px;box-shadow:0 0 0 2px #345d35}
+.audio-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:13px 0}
+.audio-controls button{min-width:43px;min-height:40px;border:1px solid #405873;border-radius:10px;background:#1b2d45;color:#f4f8ff;padding:7px 10px;font:inherit;font-weight:750;cursor:pointer}
+.audio-controls button.primary{background:#087d70;border-color:#24b8a5}
+.audio-status{display:flex;justify-content:space-between;gap:10px;color:#9fb1c8;font-size:12px;margin-top:8px}
+.speed-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
+.speed-options{display:flex;gap:5px;flex-wrap:wrap}
+.speed-options button{border:1px solid #405873;border-radius:8px;background:#1b2d45;color:#dce9f7;padding:6px 8px;font-size:11px;cursor:pointer}
+.speed-options button.active{background:#17534e;border-color:#65e2d0;color:#9af5e9}
+.reader-hint{color:#91a8c1;font-size:11px;line-height:1.5;margin:10px 0 0}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#101a2bed;border-top:1px solid #34465e;box-shadow:0 -8px 28px #0005;backdrop-filter:blur(16px)}
 nav button{min-width:0;min-height:58px;padding:5px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:9px;background:transparent;color:#a8b6ca;font:inherit;cursor:pointer}
 nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(8px,2vw,11px);font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere}nav button.active{background:#172c40;color:#65e2d0}
@@ -31,7 +53,26 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
  <section id="homeFeed" class="feed" aria-label="Popular books, products and courses"></section>
  <p class="empty-note">New uploads will appear in this feed when creator uploads and the website's shared content database are connected.</p>
 </main>
-<div class="detail-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="detail"><button class="close-detail" id="closeDetail" aria-label="Close">×</button><div id="detailThumb"></div><h2 id="detailTitle"></h2><p id="detailDescription"></p><div class="meta" id="detailMeta"></div></div></div>
+<div class="detail-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="detail"><button class="close-detail" id="closeDetail" aria-label="Close">×</button><div id="detailThumb"></div><h2 id="detailTitle"></h2><p id="detailDescription"></p><div class="meta" id="detailMeta"></div>
+<div class="reader-launch" id="readerLaunch" style="display:none">
+<button class="reader-btn" id="openReader">📖 Read &amp; Listen</button>
+</div>
+<section class="reader-panel" id="readerPanel" aria-label="Synchronized book reader and audio player">
+ <div class="reader-top"><strong id="readerChapterTitle">Chapter 1</strong><span id="readerState" class="sort-label">Ready</span></div>
+ <div class="chapter-list" id="chapterList" aria-label="Book chapters"></div>
+ <article class="reader-copy" id="readerCopy"></article>
+ <div class="audio-controls">
+  <button type="button" id="previousChapter" aria-label="Previous chapter">⏮</button>
+  <button type="button" id="backTen" aria-label="Back about ten seconds">−10s</button>
+  <button type="button" class="primary" id="toggleSpeech" aria-label="Play audio">▶ Play</button>
+  <button type="button" id="forwardTen" aria-label="Forward about ten seconds">+10s</button>
+  <button type="button" id="nextChapter" aria-label="Next chapter">⏭</button>
+ </div>
+ <div class="audio-status"><span id="readerProgress">0% · 0 words</span><span id="readerPosition">Chapter 1</span></div>
+ <div class="speed-row"><strong style="font-size:12px">Playback speed</strong><div class="speed-options" id="speedOptions"></div></div>
+ <p class="reader-hint">The highlighted sentence follows the spoken text where your browser supports speech timing events. The 10-second controls estimate a jump using spoken-word position.</p>
+</section>
+</div></div>
 <nav aria-label="Main navigation">
 <button class="active" type="button" aria-pressed="true"><span class="icon" aria-hidden="true">⌂</span><span class="label">Home</span></button>
 <button type="button" aria-pressed="false"><span class="icon" aria-hidden="true">📚</span><span class="label">Book</span></button>
@@ -42,14 +83,14 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
 </nav>
 <script>
 const items=[
- {type:"Book",title:"The Art of Learning",desc:"A practical guide to building skills and learning more effectively.",icon:"📘",colors:["#174d68","#273a78"],creator:"Read Easy Library",views:9850,price:"Free"},
- {type:"Book",title:"Stories That Inspire",desc:"A collection of thoughtful stories for curious readers.",icon:"📚",colors:["#70452e","#873d69"],creator:"Open Pages",views:8420,price:"Free"},
+ {type:"Book",title:"The Art of Learning",desc:"A practical guide to building skills and learning more effectively.",icon:"📘",colors:["#174d68","#273a78"],creator:"Read Easy Library",views:9850,price:"Free",chapters:[{title:"Chapter 1 · Learning to Learn",text:"Learning is not simply collecting facts. It is a process of asking better questions, practicing with purpose, and reflecting on what changes as we gain experience. A small, consistent effort often creates more progress than a long session without a clear goal."},{title:"Chapter 2 · Build a Daily Practice",text:"A useful learning routine begins with one clear objective. Divide that objective into manageable steps, practice each step, and return to difficult ideas more than once. Rest matters too, because the mind needs time to organize new information and connect it with what we already know."}]},
+ {type:"Book",title:"Stories That Inspire",desc:"A collection of thoughtful stories for curious readers.",icon:"📚",colors:["#70452e","#873d69"],creator:"Open Pages",views:8420,price:"Free",chapters:[{title:"Chapter 1 · A Small Beginning",text:"On a quiet morning, a small act of kindness changed the direction of an ordinary day. The people in the town did not know that their simple choices would become a story remembered by many."},{title:"Chapter 2 · The Unexpected Friend",text:"Friendship sometimes begins with a conversation between strangers. Listening carefully, offering help, and keeping a promise can turn a brief meeting into a lasting connection."}]},
  {type:"Digital Product",title:"Creator Planner Template",desc:"A ready-to-use digital planner for organizing projects and ideas.",icon:"🗂️",colors:["#225d60","#29447f"],creator:"Studio North",views:9230,price:"Paid"},
  {type:"Digital Product",title:"Modern Presentation Pack",desc:"Editable presentation layouts for work, study and business.",icon:"🎨",colors:["#67418c","#284d83"],creator:"Pixel Works",views:7610,price:"Paid"},
  {type:"Course",title:"Learn Web Design",desc:"A beginner-friendly course covering the foundations of web design.",icon:"💻",colors:["#185b55","#284b88"],creator:"Skill Path",views:11200,price:"Paid"},
  {type:"Course",title:"English Communication",desc:"Build confidence in everyday English conversations.",icon:"🎓",colors:["#805126","#633d83"],creator:"Learning Hub",views:10600,price:"Free"},
- {type:"Book",title:"A Beginner's Guide to AI",desc:"Understand useful AI concepts with simple explanations.",icon:"🤖",colors:["#244e79","#493b85"],creator:"Future Reads",views:7350,price:"Free"},
- {type:"Book",title:"The Little Book of Business",desc:"Simple ideas for planning and growing a small business.",icon:"📖",colors:["#72502d","#3b567b"],creator:"Open Pages",views:6880,price:"Paid"},
+ {type:"Book",title:"A Beginner's Guide to AI",desc:"Understand useful AI concepts with simple explanations.",icon:"🤖",colors:["#244e79","#493b85"],creator:"Future Reads",views:7350,price:"Free",chapters:[{title:"Chapter 1 · Understanding AI",text:"Artificial intelligence describes computer systems designed to perform tasks that usually require human-like abilities, such as recognizing patterns, working with language, and making predictions. These systems learn from examples and are shaped by the quality of the information they receive."},{title:"Chapter 2 · Using AI Thoughtfully",text:"AI tools can help people explore ideas, summarize information, and automate routine work. Their output still needs human judgment. Check important facts, protect private information, and treat generated answers as assistance rather than unquestionable truth."}]},
+ {type:"Book",title:"The Little Book of Business",desc:"Simple ideas for planning and growing a small business.",icon:"📖",colors:["#72502d","#3b567b"],creator:"Open Pages",views:6880,price:"Paid",chapters:[{title:"Chapter 1 · Start with a Problem",text:"A business begins by understanding a real problem that people want solved. Talk with potential customers, observe their needs, and test a simple solution before investing heavily in a larger plan."},{title:"Chapter 2 · Make a Practical Plan",text:"A practical business plan explains who the customers are, what value the product provides, how it will reach people, and what it costs to operate. Review the plan regularly and improve it as new information becomes available."}]},
  {type:"Digital Product",title:"Social Media Design Kit",desc:"A collection of reusable graphics and content templates.",icon:"✨",colors:["#7b3f69","#384c86"],creator:"Pixel Works",views:8200,price:"Paid"},
  {type:"Digital Product",title:"Study Notes Bundle",desc:"Organized digital notes and study resources.",icon:"📝",colors:["#23645b","#6b4b37"],creator:"Study Desk",views:6520,price:"Free"},
  {type:"Course",title:"Introduction to Programming",desc:"Start coding with clear lessons and hands-on examples.",icon:"⌨️",colors:["#1b526c","#39417e"],creator:"Skill Path",views:9700,price:"Paid"},
@@ -72,7 +113,86 @@ mixed.forEach(item=>{
  const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
 });
 function showDetails(item){document.getElementById("detailThumb").innerHTML=makeThumb(item);document.getElementById("detailTitle").textContent=item.title;document.getElementById("detailDescription").textContent=item.desc;document.getElementById("detailMeta").textContent=item.type+" · "+item.creator+" · "+item.price;document.getElementById("detailOverlay").classList.add("open");}
-function closeDetails(){document.getElementById("detailOverlay").classList.remove("open");}
+
+const readerPanel=document.getElementById("readerPanel");
+const readerLaunch=document.getElementById("readerLaunch");
+const readerCopy=document.getElementById("readerCopy");
+const chapterList=document.getElementById("chapterList");
+const speedOptions=document.getElementById("speedOptions");
+let activeBook=null,activeChapter=0,speechRate=1,currentWord=0,currentSentence=0,isSpeaking=false;
+let speechUtterance=null,wordStarts=[],sentenceRanges=[],speechToken=0;
+const speechAvailable=()=>("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window);
+function stopSpeech(){speechToken++;if(speechAvailable())window.speechSynthesis.cancel();isSpeaking=false;speechUtterance=null;document.getElementById("toggleSpeech").textContent="▶ Play";document.getElementById("readerState").textContent="Paused";}
+function renderReader(){
+ const chapter=activeBook.chapters[activeChapter];
+ document.getElementById("readerChapterTitle").textContent=chapter.title;
+ document.getElementById("readerPosition").textContent="Chapter "+(activeChapter+1)+" of "+activeBook.chapters.length;
+ chapterList.innerHTML="";
+ activeBook.chapters.forEach((c,index)=>{const b=document.createElement("button");b.type="button";b.className="chapter-choice"+(index===activeChapter?" active":"");b.textContent=c.title;b.addEventListener("click",()=>selectChapter(index,true));chapterList.append(b);});
+ const parts=chapter.text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[chapter.text];
+ let offset=0;sentenceRanges=[];wordStarts=[];
+ readerCopy.innerHTML="";
+ parts.forEach((part,index)=>{const span=document.createElement("span");span.className="sentence";span.textContent=part+(index<parts.length-1?" ":"");readerCopy.append(span);sentenceRanges.push({start:offset,end:offset+part.length,index});offset+=part.length+(index<parts.length-1?1:0);});
+ const words=chapter.text.match(/\S+/g)||[];let searchAt=0;
+ words.forEach(word=>{const at=chapter.text.indexOf(word,searchAt);wordStarts.push(at);searchAt=at+word.length;});
+ currentWord=0;currentSentence=0;updateReaderProgress();
+}
+function highlightAt(charIndex){
+ const range=sentenceRanges.find(r=>charIndex>=r.start&&charIndex<=r.end)||sentenceRanges[sentenceRanges.length-1];
+ if(!range)return;currentSentence=range.index;
+ readerCopy.querySelectorAll(".sentence").forEach((el,i)=>el.classList.toggle("active",i===currentSentence));
+ const active=readerCopy.querySelector(".sentence.active");if(active)active.scrollIntoView({block:"nearest",behavior:"smooth"});
+ const wordIndex=wordStarts.findIndex((start,i)=>start<=charIndex&&(i===wordStarts.length-1||wordStarts[i+1]>charIndex));
+ if(wordIndex>=0)currentWord=wordIndex;updateReaderProgress();
+}
+function updateReaderProgress(){
+ const total=wordStarts.length;const pct=total?Math.round((currentWord/total)*100):0;
+ document.getElementById("readerProgress").textContent=pct+"% · "+currentWord+" / "+total+" words";
+}
+function speakFromCurrent(){
+ if(!speechAvailable()){document.getElementById("readerState").textContent="Speech audio is not supported in this browser.";return;}
+ const chapter=activeBook.chapters[activeChapter],words=chapter.text.match(/\S+/g)||[];
+ const start=wordStarts[Math.min(currentWord,Math.max(0,wordStarts.length-1))]||0;
+ const textToSpeak=chapter.text.slice(start);
+ if(!textToSpeak.trim())return;
+ stopSpeech();const token=++speechToken;
+ speechUtterance=new SpeechSynthesisUtterance(textToSpeak);speechUtterance.rate=speechRate;speechUtterance.lang="en-US";
+ speechUtterance.onstart=()=>{if(token!==speechToken)return;isSpeaking=true;document.getElementById("toggleSpeech").textContent="Ⅱ Pause";document.getElementById("readerState").textContent="Playing";};
+ speechUtterance.onboundary=(event)=>{if(token!==speechToken)return;if(typeof event.charIndex==="number")highlightAt(start+event.charIndex);};
+ speechUtterance.onend=()=>{if(token!==speechToken)return;isSpeaking=false;currentWord=words.length;updateReaderProgress();document.getElementById("toggleSpeech").textContent="▶ Play";document.getElementById("readerState").textContent="Finished";};
+ speechUtterance.onerror=()=>{if(token!==speechToken)return;isSpeaking=false;document.getElementById("toggleSpeech").textContent="▶ Play";document.getElementById("readerState").textContent="Audio could not start";};
+ window.speechSynthesis.speak(speechUtterance);
+}
+function selectChapter(index,autoplay){
+ if(index<0||index>=activeBook.chapters.length)return;stopSpeech();activeChapter=index;renderReader();if(autoplay)speakFromCurrent();
+}
+function jumpWords(amount){
+ const words=activeBook.chapters[activeChapter].text.match(/\S+/g)||[];
+ currentWord=Math.max(0,Math.min(words.length-1,currentWord+amount));
+ const char=wordStarts[currentWord]||0;highlightAt(char);
+ if(isSpeaking)speakFromCurrent();
+}
+document.getElementById("openReader").addEventListener("click",()=>{readerPanel.classList.toggle("open");if(readerPanel.classList.contains("open"))readerPanel.scrollIntoView({behavior:"smooth",block:"nearest"});});
+document.getElementById("toggleSpeech").addEventListener("click",()=>{
+ if(!activeBook)return;
+ if(isSpeaking&&speechAvailable()){window.speechSynthesis.pause();isSpeaking=false;document.getElementById("toggleSpeech").textContent="▶ Resume";document.getElementById("readerState").textContent="Paused";}
+ else if(speechAvailable()&&window.speechSynthesis.paused){window.speechSynthesis.resume();isSpeaking=true;document.getElementById("toggleSpeech").textContent="Ⅱ Pause";document.getElementById("readerState").textContent="Playing";}
+ else speakFromCurrent();
+});
+document.getElementById("previousChapter").addEventListener("click",()=>selectChapter(Math.max(0,activeChapter-1),true));
+document.getElementById("nextChapter").addEventListener("click",()=>selectChapter(Math.min(activeBook.chapters.length-1,activeChapter+1),true));
+document.getElementById("backTen").addEventListener("click",()=>jumpWords(-25));
+document.getElementById("forwardTen").addEventListener("click",()=>jumpWords(25));
+[0.5,0.75,1,1.25,1.5,1.75,2].forEach(rate=>{const b=document.createElement("button");b.type="button";b.textContent=rate+"x";if(rate===1)b.classList.add("active");b.addEventListener("click",()=>{speechRate=rate;speedOptions.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));if(isSpeaking)speakFromCurrent();});speedOptions.append(b);});
+const originalShowDetails=showDetails;
+showDetails=function(item){
+ stopSpeech();originalShowDetails(item);activeBook=item.type==="Book"&&Array.isArray(item.chapters)?item:null;
+ readerPanel.classList.remove("open");readerLaunch.style.display=activeBook?"flex":"none";
+ if(activeBook)selectChapter(0,false);
+};
+window.addEventListener("beforeunload",()=>{if(speechAvailable())window.speechSynthesis.cancel();});
+
+function closeDetails(){stopSpeech();document.getElementById("detailOverlay").classList.remove("open");}
 document.getElementById("closeDetail").addEventListener("click",closeDetails);document.getElementById("detailOverlay").addEventListener("click",e=>{if(e.target.id==="detailOverlay")closeDetails();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetails();});
 document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});if(button.querySelector(".label").textContent!=="Home")alert(button.querySelector(".label").textContent+" page will be connected in the next step.");}));
 </script>
