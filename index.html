@@ -126,7 +126,7 @@ body.welcome-open{overflow:hidden}
   <div class="welcome-logo" aria-hidden="true">📚</div>
   <h1 class="welcome-name" id="welcomeTitle">Read Easy. <span>Buy Easy.</span></h1>
   <p class="welcome-tagline" data-i18n="tagline">Your world of books, digital products and learning — all in one place.</p>
-  <label class="language-picker welcome-language">🌐 <span data-i18n="chooseLanguage">Choose your language</span><select id="welcomeLanguage" aria-label="Choose your language"><option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option></select></label>
+  <label class="language-picker welcome-language">🌐 <span data-i18n="chooseLanguage">Choose your language</span><select id="welcomeLanguage" aria-label="Choose your language"></select></label>
   <div class="welcome-features">
    <article class="welcome-feature"><div class="welcome-feature-icon">📖</div><h2 data-i18n="readFree">Read Free Books</h2><p data-i18n="readFreeDesc">Explore and enjoy free digital books online.</p></article>
    <article class="welcome-feature"><div class="welcome-feature-icon">🛍️</div><h2 data-i18n="buyBooks">Buy Books</h2><p data-i18n="buyBooksDesc">Discover digital books and choose what you want to read.</p></article>
@@ -143,7 +143,7 @@ body.welcome-open{overflow:hidden}
 <header><div class="wrap nav">
 <a class="brand" href="#home" aria-label="Read Easy. Buy Easy."><span class="brand-mark" aria-hidden="true">📚</span><span class="brand-name">Read Easy. <span class="brand-market">Buy Easy.</span></span></a>
 <nav aria-label="Main navigation"><a href="#home" data-i18n="home">Home</a><a href="#books" data-i18n="books">Books</a><a href="#products" data-i18n="digitalProducts">Digital Products</a><a href="#courses" data-i18n="courses">Courses</a><a href="#upload-center" data-i18n="upload">Upload +</a><a href="#about" data-i18n="about">About</a></nav>
-<label class="language-picker">🌐 <select id="headerLanguage" aria-label="Change language"><option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option></select></label>
+<label class="language-picker">🌐 <select id="headerLanguage" aria-label="Change language"></select></label>
 </div></header>
 <section class="marketplace" aria-label="Marketplace categories"><div class="wrap"><div class="marketplace-head"><h2>Explore Marketplace</h2><p>Choose a category to explore</p></div><div class="category-grid">
 <a class="category-tile" href="#home"><span class="category-logo">🚀</span><strong>AI Future</strong><small>Ideas & trends</small></a>
@@ -228,10 +228,23 @@ const languageText={
  bn:{tagline:"বই, ডিজিটাল পণ্য এবং শেখার জগৎ—সব এক জায়গায়।",chooseLanguage:"আপনার ভাষা নির্বাচন করুন",readFree:"বিনামূল্যে বই পড়ুন",readFreeDesc:"অনলাইনে বিনামূল্যের ডিজিটাল বই পড়ুন।",buyBooks:"বই কিনুন",buyBooksDesc:"ডিজিটাল বই দেখুন এবং পছন্দের বই বেছে নিন।",marketplace:"ডিজিটাল মার্কেটপ্লেস",marketplaceDesc:"ই-বুক, টেমপ্লেট, সফটওয়্যারসহ ডিজিটাল পণ্য কিনুন ও বিক্রি করুন।",translation:"স্বয়ংক্রিয় অনুবাদ",translationDesc:"পছন্দের ভাষায় পড়ার বিষয়বস্তু অনুবাদ করুন।",listen:"বই শুনুন",listenDesc:"অডিও সুবিধার মাধ্যমে সমর্থিত বই শুনুন।",learnPublish:"শিখুন ও প্রকাশ করুন",learnPublishDesc:"কোর্স দেখুন এবং নিজের জ্ঞান প্রকাশ করুন।",explore:"ওয়েবসাইটে প্রবেশ করুন",home:"হোম",books:"বই",digitalProducts:"ডিজিটাল পণ্য",courses:"কোর্স",upload:"আপলোড +",about:"সম্পর্কে"},
  hi:{tagline:"किताबों, डिजिटल उत्पादों और सीखने की दुनिया — सब एक जगह।",chooseLanguage:"अपनी भाषा चुनें",readFree:"मुफ़्त किताबें पढ़ें",readFreeDesc:"ऑनलाइन मुफ़्त डिजिटल किताबें पढ़ें।",buyBooks:"किताबें खरीदें",buyBooksDesc:"डिजिटल किताबें खोजें और अपनी पसंद चुनें।",marketplace:"डिजिटल मार्केटप्लेस",marketplaceDesc:"ई-बुक, टेम्पलेट, सॉफ़्टवेयर और अन्य डिजिटल उत्पाद खरीदें और बेचें।",translation:"स्वचालित अनुवाद",translationDesc:"पढ़ने की सामग्री को अपनी पसंदीदा भाषा में अनुवाद करें।",listen:"किताबें सुनें",listenDesc:"ऑडियो सुविधा वाली सामग्री सुनें।",learnPublish:"सीखें और प्रकाशित करें",learnPublishDesc:"कोर्स देखें और अपना ज्ञान साझा करें।",explore:"वेबसाइट देखें",home:"होम",books:"किताबें",digitalProducts:"डिजिटल उत्पाद",courses:"कोर्स",upload:"अपलोड +",about:"परिचय"}
 };
+const availableLanguages=[
+["af","Afrikaans"],["sq","Albanian"],["am","Amharic"],["ar","Arabic"],["hy","Armenian"],["as","Assamese"],["ay","Aymara"],["az","Azerbaijani"],["eu","Basque"],["be","Belarusian"],["bn","বাংলা (Bengali)"],["bs","Bosnian"],["bg","Bulgarian"],["my","Burmese"],["ca","Catalan"],["ceb","Cebuano"],["zh-CN","Chinese (Simplified)"],["zh-TW","Chinese (Traditional)"],["co","Corsican"],["hr","Croatian"],["cs","Czech"],["da","Danish"],["dv","Divehi"],["doi","Dogri"],["nl","Dutch"],["en","English"],["eo","Esperanto"],["et","Estonian"],["ee","Ewe"],["tl","Filipino"],["fi","Finnish"],["fr","French"],["fy","Frisian"],["gl","Galician"],["ka","Georgian"],["de","German"],["el","Greek"],["gn","Guarani"],["gu","Gujarati"],["ht","Haitian Creole"],["ha","Hausa"],["haw","Hawaiian"],["he","Hebrew"],["hi","हिन्दी (Hindi)"],["hmn","Hmong"],["hu","Hungarian"],["is","Icelandic"],["ig","Igbo"],["ilo","Ilocano"],["id","Indonesian"],["ga","Irish"],["it","Italian"],["ja","Japanese"],["jv","Javanese"],["kn","Kannada"],["kk","Kazakh"],["km","Khmer"],["rw","Kinyarwanda"],["gom","Konkani"],["ko","Korean"],["ku","Kurdish"],["ky","Kyrgyz"],["lo","Lao"],["la","Latin"],["lv","Latvian"],["lt","Lithuanian"],["lb","Luxembourgish"],["mk","Macedonian"],["mai","Maithili"],["mg","Malagasy"],["ms","Malay"],["ml","Malayalam"],["mt","Maltese"],["mi","Maori"],["mr","Marathi"],["lus","Mizo"],["mn","Mongolian"],["ne","Nepali"],["no","Norwegian"],["ny","Nyanja"],["or","Odia"],["om","Oromo"],["ps","Pashto"],["fa","Persian"],["pl","Polish"],["pt","Portuguese"],["pa","Punjabi"],["qu","Quechua"],["ro","Romanian"],["ru","Russian"],["sm","Samoan"],["sa","Sanskrit"],["gd","Scots Gaelic"],["sr","Serbian"],["st","Sesotho"],["sn","Shona"],["sd","Sindhi"],["si","Sinhala"],["sk","Slovak"],["sl","Slovenian"],["so","Somali"],["es","Spanish"],["su","Sundanese"],["sw","Swahili"],["sv","Swedish"],["tg","Tajik"],["ta","Tamil"],["tt","Tatar"],["te","Telugu"],["th","Thai"],["ti","Tigrinya"],["ts","Tsonga"],["tn","Tswana"],["tr","Turkish"],["tk","Turkmen"],["uk","Ukrainian"],["ur","اردو (Urdu)"],["ug","Uyghur"],["uz","Uzbek"],["vi","Vietnamese"],["cy","Welsh"],["xh","Xhosa"],["yi","Yiddish"],["yo","Yoruba"],["zu","Zulu"]
+];
+function populateLanguageMenus(){
+ const menus=[document.getElementById("welcomeLanguage"),document.getElementById("headerLanguage")];
+ menus.forEach(menu=>{
+  availableLanguages.forEach(([code,name])=>{
+   const option=document.createElement("option");option.value=code;option.textContent=name;menu.appendChild(option);
+  });
+ });
+}
+populateLanguageMenus();
 function applyLanguage(lang){
- const chosen=languageText[lang]?lang:"en";
+ const chosen=availableLanguages.some(([code])=>code===lang)?lang:"en";
+ const interfaceLanguage=languageText[chosen]?chosen:"en";
  document.documentElement.lang=chosen;
- document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(languageText[chosen][key])el.textContent=languageText[chosen][key];});
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(languageText[interfaceLanguage][key])el.textContent=languageText[interfaceLanguage][key];});
  document.getElementById("welcomeLanguage").value=chosen;
  document.getElementById("headerLanguage").value=chosen;
  try{localStorage.setItem("readEasyLanguage",chosen);}catch(e){}
