@@ -151,13 +151,9 @@ const items=[
  {type:"Course",title:"Introduction to Programming",desc:"Start coding with clear lessons and hands-on examples.",icon:"⌨️",colors:["#1b526c","#39417e"],creator:"Skill Path",views:9700,price:"Paid"},
  {type:"Course",title:"Digital Marketing Basics",desc:"Learn the essentials of online marketing and content strategy.",icon:"📈",colors:["#77512b","#793d63"],creator:"Learning Hub",views:8950,price:"Free"}
 ];
-// Keep Books and Courses together in the same Home feed, with Digital Products in that same feed.
-items.sort((a,b)=>b.views-a.views);
-const grouped={Book:items.filter(x=>x.type==="Book"),Course:items.filter(x=>x.type==="Course"),"Digital Product":items.filter(x=>x.type==="Digital Product")};
-const mixed=[];
-while(Object.values(grouped).some(list=>list.length)){
- for(const type of ["Book","Course","Digital Product"])if(grouped[type].length)mixed.push(grouped[type].shift());
-}
+// One unified Home feed: Books, Courses and Digital Products appear together.
+items.sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
+const mixed=items.slice();
 function makeThumb(item){return '<div class="thumb" style="--c1:'+item.colors[0]+';--c2:'+item.colors[1]+'"><span class="kind">'+item.type.toUpperCase()+'</span><span class="thumb-icon" aria-hidden="true">'+item.icon+'</span></div>'}
 const feed=document.getElementById("homeFeed");
 mixed.forEach(item=>{
@@ -307,9 +303,8 @@ uploadForm.addEventListener("submit",async e=>{
 });
 function renderHomeFeed(){
  feed.innerHTML="";
- const savedItems=items.slice().sort((a,b)=>b.views-a.views);
- const grouped={Book:savedItems.filter(x=>x.type==="Book"),Course:savedItems.filter(x=>x.type==="Course"),"Digital Product":savedItems.filter(x=>x.type==="Digital Product")};
- const mixed=[];while(Object.values(grouped).some(list=>list.length)){for(const type of ["Book","Course","Digital Product"])if(grouped[type].length)mixed.push(grouped[type].shift());}
+ // Keep every content type in the same feed, sorted by popularity.
+ const mixed=items.slice().sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
  mixed.forEach(item=>{
   const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
   card.innerHTML=makeThumb(item)+'<div class="card-info"><h2 class="card-title"></h2><p class="card-desc"></p><div class="meta"><span></span><span class="popularity">★ '+Number(item.views||0).toLocaleString()+" views</span></div></div>";
