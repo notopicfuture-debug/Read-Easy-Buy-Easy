@@ -96,13 +96,12 @@ const items=[
  {type:"Course",title:"Introduction to Programming",desc:"Start coding with clear lessons and hands-on examples.",icon:"⌨️",colors:["#1b526c","#39417e"],creator:"Skill Path",views:9700,price:"Paid"},
  {type:"Course",title:"Digital Marketing Basics",desc:"Learn the essentials of online marketing and content strategy.",icon:"📈",colors:["#77512b","#793d63"],creator:"Learning Hub",views:8950,price:"Free"}
 ];
-// Show the most popular first, while keeping a mixed sequence: two books, two products, two courses.
-const rank={Book:0,"Digital Product":1,Course:2};
+// Keep Books and Courses together in the same Home feed, with Digital Products in that same feed.
 items.sort((a,b)=>b.views-a.views);
-const grouped={Book:items.filter(x=>x.type==="Book"),"Digital Product":items.filter(x=>x.type==="Digital Product"),Course:items.filter(x=>x.type==="Course")};
+const grouped={Book:items.filter(x=>x.type==="Book"),Course:items.filter(x=>x.type==="Course"),"Digital Product":items.filter(x=>x.type==="Digital Product")};
 const mixed=[];
 while(Object.values(grouped).some(list=>list.length)){
- for(const type of ["Book","Digital Product","Course"])for(let n=0;n<2;n++)if(grouped[type].length)mixed.push(grouped[type].shift());
+ for(const type of ["Book","Course","Digital Product"])if(grouped[type].length)mixed.push(grouped[type].shift());
 }
 function makeThumb(item){return '<div class="thumb" style="--c1:'+item.colors[0]+';--c2:'+item.colors[1]+'"><span class="kind">'+item.type.toUpperCase()+'</span><span class="thumb-icon" aria-hidden="true">'+item.icon+'</span></div>'}
 const feed=document.getElementById("homeFeed");
