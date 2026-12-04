@@ -39,6 +39,14 @@ main{width:min(850px,94%);margin:0 auto}.feed-heading{display:flex;align-items:e
 .speed-options button{border:1px solid #405873;border-radius:8px;background:#1b2d45;color:#dce9f7;padding:6px 8px;font-size:11px;cursor:pointer}
 .speed-options button.active{background:#17534e;border-color:#65e2d0;color:#9af5e9}
 .reader-hint{color:#91a8c1;font-size:11px;line-height:1.5;margin:10px 0 0}
+.book-tools{display:none;margin:0 0 16px;padding:14px;border:1px solid #293d58;border-radius:14px;background:#121f32}
+.book-tools.open{display:block}.book-search{display:flex;gap:8px;margin-bottom:12px}
+.book-search input{flex:1;min-width:0;border:1px solid #405873;border-radius:10px;background:#0d1a2a;color:#edf4ff;padding:12px;font:inherit}
+.book-search button{border:1px solid #24b8a5;border-radius:10px;background:#087d70;color:#fff;padding:0 15px;font:inherit;font-weight:750}
+.book-categories{display:flex;gap:7px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:thin}
+.book-category{flex:0 0 auto;border:1px solid #405873;border-radius:20px;background:#1b2d45;color:#dce9f7;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.book-category.active{background:#17534e;border-color:#65e2d0;color:#9af5e9}
+.book-results{color:#9fb1c8;font-size:12px;margin:10px 2px 0}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#101a2bed;border-top:1px solid #34465e;box-shadow:0 -8px 28px #0005;backdrop-filter:blur(16px)}
 nav button{min-width:0;min-height:58px;padding:5px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:9px;background:transparent;color:#a8b6ca;font:inherit;cursor:pointer}
 nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(8px,2vw,11px);font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere}nav button.active{background:#172c40;color:#65e2d0}
@@ -65,6 +73,14 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
 <header><div class="logo" aria-label="Read Easy. Buy Easy."><span class="logo-icon" aria-hidden="true">📚</span><span>Read Easy. <span class="logo-accent">Buy Easy.</span></span></div></header>
 <main>
  <div class="feed-heading"><div><h1>Home</h1><p>Books, digital products and courses picked for you.</p></div><span class="sort-label">★ Popular first</span></div>
+ <section id="bookTools" class="book-tools" aria-label="Book search and categories">
+  <form class="book-search" id="bookSearchForm">
+   <input id="bookSearchInput" type="search" placeholder="Search by book name, author or category…" aria-label="Search books by name, author or category">
+   <button type="submit">Search</button>
+  </form>
+  <div class="book-categories" id="bookCategories" aria-label="Book categories"></div>
+  <div class="book-results" id="bookResults" aria-live="polite"></div>
+ </section>
  <section id="homeFeed" class="feed" aria-label="Popular books, courses and digital products"></section>
  <p class="empty-note">New uploads will appear in this feed when creator uploads and the website's shared content database are connected.</p>
 </main>
@@ -106,6 +122,8 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
     <div class="upload-field"><label for="bookTitle">Book name</label><input id="bookTitle" name="bookTitle" maxlength="120" placeholder="Enter book name"></div>
     <div class="upload-field"><label for="bookDesc">Book description</label><textarea id="bookDesc" name="bookDesc" maxlength="1000" placeholder="Describe your book"></textarea></div>
     <div class="upload-field"><label for="bookThumb">Book thumbnail</label><input id="bookThumb" name="bookThumb" type="file" accept="image/*"></div>
+    <div class="upload-field"><label for="bookAuthor">Author name</label><input id="bookAuthor" name="bookAuthor" maxlength="120" placeholder="Enter author name"></div>
+    <div class="upload-field"><label for="bookCategory">Book category</label><select id="bookCategory" name="bookCategory"><option value="">Select book category</option><option>Fiction</option><option>Non-Fiction</option><option>Literature</option><option>Education</option><option>Academic & Textbooks</option><option>Science</option><option>Technology</option><option>Programming</option><option>Business</option><option>Finance</option><option>History</option><option>Biography</option><option>Self-Help</option><option>Personal Development</option><option>Children</option><option>Poetry</option><option>Mystery</option><option>Thriller</option><option>Romance</option><option>Fantasy</option><option>Religion & Spirituality</option><option>Language Learning</option><option>Arts & Design</option><option>Travel</option><option>Health & Wellness</option><option>Other</option></select></div>
     <div class="upload-field"><label for="bookLanguage">Book language</label><select id="bookLanguage" name="bookLanguage"><option value="">Select language</option><option>English</option><option>বাংলা</option><option>العربية</option><option>हिन्दी</option><option>اردو</option><option>中文</option><option>Español</option><option>Français</option><option>Português</option><option>Русский</option><option>日本語</option><option>한국어</option><option>Other</option></select></div>
     <div class="upload-field"><label for="bookPrice">Book price</label><select id="bookPrice" name="bookPrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><input id="bookAmount" type="number" min="0.01" step="0.01" placeholder="Enter price amount" hidden><div class="ads-note" id="bookAds">Available Ads Earning</div></div>
    </div>
@@ -266,19 +284,19 @@ document.getElementById("backUploadOptions").addEventListener("click",()=>{uploa
 document.getElementById("closeUpload").addEventListener("click",closeUpload);
 uploadOverlay.addEventListener("click",e=>{if(e.target===uploadOverlay)closeUpload();});
 function fileAsDataUrl(file){return new Promise((resolve,reject)=>{if(!file){resolve("");return;}if(!file.type.startsWith("image/")){reject(new Error("Please select an image file."));return;}if(file.size>2*1024*1024){reject(new Error("Thumbnail must be 2 MB or smaller."));return;}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read thumbnail."));reader.readAsDataURL(file);});}
-function newUploadItem(type,title,desc,price,thumb,language){
- return {type,title,desc,price,language:language||"",icon:type==="Book"?"📘":type==="Course"?"🎓":"💎",colors:type==="Book"?["#174d68","#273a78"]:type==="Course"?["#185b55","#284b88"]:["#67418c","#284d83"],creator:"Creator",views:0,thumbnail:thumb||""};
+function newUploadItem(type,title,desc,price,thumb,language,author,category){
+ return {type,title,desc,price,language:language||"",author:author||"",category:category||"Other",icon:type==="Book"?"📘":type==="Course"?"🎓":"💎",colors:type==="Book"?["#174d68","#273a78"]:type==="Course"?["#185b55","#284b88"]:["#67418c","#284d83"],creator:"Creator",views:0,thumbnail:thumb||""};
 }
 uploadForm.addEventListener("submit",async e=>{
  e.preventDefault();const msg=document.getElementById("uploadMessage");msg.textContent="Preparing your content…";
  try{
   const additions=[];
   if(uploadKind==="book"||uploadKind==="both"){
-   const title=document.getElementById("bookTitle").value.trim(),desc=document.getElementById("bookDesc").value.trim(),language=document.getElementById("bookLanguage").value;
-   if(!title||!desc||!language)throw new Error("Please complete the book name, description and language.");
+   const title=document.getElementById("bookTitle").value.trim(),desc=document.getElementById("bookDesc").value.trim(),language=document.getElementById("bookLanguage").value,author=document.getElementById("bookAuthor").value.trim(),category=document.getElementById("bookCategory").value;
+   if(!title||!desc||!language||!category)throw new Error("Please complete the book name, description, language and category.");
    const thumb=await fileAsDataUrl(document.getElementById("bookThumb").files[0]);
    const bookPrice=document.getElementById("bookPrice").value,bookAmount=document.getElementById("bookAmount").value;if(bookPrice==="Paid"&&!(Number(bookAmount)>0))throw new Error("Enter a valid book price.");
-   additions.push(newUploadItem("Book",title,desc,bookPrice==="Paid"?"Paid · "+bookAmount:bookPrice,thumb,language));
+   additions.push(newUploadItem("Book",title,desc,bookPrice==="Paid"?"Paid · "+bookAmount:bookPrice,thumb,language,author,category));
   }
   if(uploadKind==="course"||uploadKind==="both"){
    const title=document.getElementById("courseTitle").value.trim(),desc=document.getElementById("courseDesc").value.trim();
@@ -302,11 +320,33 @@ uploadForm.addEventListener("submit",async e=>{
  }catch(err){msg.textContent=err.message||"Could not publish. Please try again.";}
 });
 let activeFeedFilter="All";
+const bookCategoryNames=["All Books","Fiction","Non-Fiction","Literature","Education","Academic & Textbooks","Science","Technology","Programming","Business","Finance","History","Biography","Self-Help","Personal Development","Children","Poetry","Mystery","Thriller","Romance","Fantasy","Religion & Spirituality","Language Learning","Arts & Design","Travel","Health & Wellness","Other"];
+let activeBookCategory="All Books",bookSearchTerm="";
+const bookTools=document.getElementById("bookTools"),bookCategories=document.getElementById("bookCategories");
+function renderBookCategories(){
+ bookCategories.innerHTML="";
+ bookCategoryNames.forEach(category=>{
+  const b=document.createElement("button");b.type="button";b.className="book-category"+(activeBookCategory===category?" active":"");b.textContent=category;
+  b.setAttribute("aria-pressed",String(activeBookCategory===category));
+  b.addEventListener("click",()=>{activeBookCategory=category;renderHomeFeed();});bookCategories.append(b);
+ });
+}
+document.getElementById("bookSearchForm").addEventListener("submit",e=>{e.preventDefault();bookSearchTerm=document.getElementById("bookSearchInput").value.trim().toLocaleLowerCase();renderHomeFeed();});
+document.getElementById("bookSearchInput").addEventListener("input",e=>{bookSearchTerm=e.target.value.trim().toLocaleLowerCase();renderHomeFeed();});
 function renderHomeFeed(){
  feed.innerHTML="";
- // Home shows all content; category buttons show only the selected content type.
- const visibleItems=activeFeedFilter==="All"?items:items.filter(item=>item.type===activeFeedFilter);
+ // Home shows all content; Book page adds category and title/author search.
+ let visibleItems=activeFeedFilter==="All"?items:items.filter(item=>item.type===activeFeedFilter);
+ if(activeFeedFilter==="Book"){
+  if(activeBookCategory!=="All Books")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeBookCategory);
+  if(bookSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.author,item.category,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(bookSearchTerm)));
+ }
  const mixed=visibleItems.slice().sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
+ bookTools.classList.toggle("open",activeFeedFilter==="Book");
+ if(activeFeedFilter==="Book"){
+  renderBookCategories();
+  document.getElementById("bookResults").textContent=mixed.length+" book"+(mixed.length===1?"":"s")+" found";
+ }
  const heading=document.querySelector(".feed-heading h1");
  const subtitle=document.querySelector(".feed-heading p");
  heading.textContent=activeFeedFilter==="All"?"Home":activeFeedFilter==="Digital Product"?"Digital Products":activeFeedFilter+"s";
@@ -318,7 +358,7 @@ function renderHomeFeed(){
   const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
   card.innerHTML=makeThumb(item)+'<div class="card-info"><h2 class="card-title"></h2><p class="card-desc"></p><div class="meta"><span></span><span class="popularity">★ '+Number(item.views||0).toLocaleString()+" views</span></div></div>";
   if(item.thumbnail){const thumb=card.querySelector(".thumb");thumb.style.background="center/cover no-repeat url("+JSON.stringify(item.thumbnail)+")";thumb.querySelector(".thumb-icon").style.display="none";}
-  card.querySelector(".card-title").textContent=item.title;card.querySelector(".card-desc").textContent=item.desc;card.querySelector(".meta span").textContent=(item.creator||"Creator")+" · "+item.price;
+  card.querySelector(".card-title").textContent=item.title;card.querySelector(".card-desc").textContent=item.desc;card.querySelector(".meta span").textContent=(item.author?item.author+" · ":"")+(item.creator||"Creator")+" · "+item.price;
   const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
  });
 }
@@ -329,7 +369,7 @@ document.querySelectorAll("nav button").forEach(button=>button.addEventListener(
  const label=button.querySelector(".label").textContent;
  if(label==="Upload"){openUpload();return;}
  if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
- if(label==="Book"){activeFeedFilter="Book";renderHomeFeed();return;}
+ if(label==="Book"){activeFeedFilter="Book";activeBookCategory="All Books";bookSearchTerm="";document.getElementById("bookSearchInput").value="";renderHomeFeed();return;}
  if(label==="Course"){activeFeedFilter="Course";renderHomeFeed();return;}
  if(label==="Digital Product"){activeFeedFilter="Digital Product";renderHomeFeed();return;}
  if(label==="Profile"){alert("Profile page will be connected in the next step.");}
