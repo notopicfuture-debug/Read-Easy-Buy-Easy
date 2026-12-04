@@ -301,10 +301,19 @@ uploadForm.addEventListener("submit",async e=>{
   setTimeout(closeUpload,1800);
  }catch(err){msg.textContent=err.message||"Could not publish. Please try again.";}
 });
+let activeFeedFilter="All";
 function renderHomeFeed(){
  feed.innerHTML="";
- // Keep every content type in the same feed, sorted by popularity.
- const mixed=items.slice().sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
+ // Home shows all content; category buttons show only the selected content type.
+ const visibleItems=activeFeedFilter==="All"?items:items.filter(item=>item.type===activeFeedFilter);
+ const mixed=visibleItems.slice().sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
+ const heading=document.querySelector(".feed-heading h1");
+ const subtitle=document.querySelector(".feed-heading p");
+ heading.textContent=activeFeedFilter==="All"?"Home":activeFeedFilter==="Digital Product"?"Digital Products":activeFeedFilter+"s";
+ subtitle.textContent=activeFeedFilter==="All"?"Books, digital products and courses picked for you.":"Browse "+(activeFeedFilter==="Digital Product"?"digital products":activeFeedFilter.toLowerCase()+"s")+".";
+ const empty=document.querySelector("main > .empty-note");
+ empty.style.display=mixed.length?"none":"block";
+ empty.textContent="No "+(activeFeedFilter==="All"?"content":activeFeedFilter.toLowerCase()+"s")+" are available yet.";
  mixed.forEach(item=>{
   const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
   card.innerHTML=makeThumb(item)+'<div class="card-info"><h2 class="card-title"></h2><p class="card-desc"></p><div class="meta"><span></span><span class="popularity">★ '+Number(item.views||0).toLocaleString()+" views</span></div></div>";
@@ -319,7 +328,11 @@ document.querySelectorAll("nav button").forEach(button=>button.addEventListener(
  document.querySelectorAll("nav button").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
  const label=button.querySelector(".label").textContent;
  if(label==="Upload"){openUpload();return;}
- if(label!=="Home")alert(label+" page will be connected in the next step.");
+ if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
+ if(label==="Book"){activeFeedFilter="Book";renderHomeFeed();return;}
+ if(label==="Course"){activeFeedFilter="Course";renderHomeFeed();return;}
+ if(label==="Digital Product"){activeFeedFilter="Digital Product";renderHomeFeed();return;}
+ if(label==="Profile"){alert("Profile page will be connected in the next step.");}
 }));
 
 </script>
