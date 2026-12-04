@@ -130,6 +130,24 @@ body.welcome-open{overflow:hidden}
 #welcomeScreen[hidden]{display:none!important}
 @media(max-width:560px){.social-nav{padding:9px 0 7px;gap:7px}.social-nav .brand{width:100%;min-height:58px}.social-tabs{gap:3px}.social-tab{min-height:57px;padding:6px 1px;border-radius:9px}.social-tab>span{font-size:19px}.social-tab strong{font-size:9px}}
 
+
+/* YouTube-style fixed bottom navigation */
+.social-header{position:sticky;top:0;z-index:30}
+.social-nav{padding-bottom:12px}
+.social-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1000;width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:7px max(5px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));background:#101a2bed;border-top:1px solid #34465e;backdrop-filter:blur(18px);box-shadow:0 -8px 28px #0005}
+.social-tab{min-height:58px;padding:5px 2px;border:0;border-radius:8px;gap:3px}
+.social-tab>span{font-size:21px}.social-tab strong{font-size:10px}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+html{scroll-padding-top:115px;scroll-padding-bottom:90px}
+@media(max-width:560px){
+ .social-nav{padding:9px 0 12px}
+ .social-tabs{gap:0;padding-top:6px}
+ .social-tab{min-height:55px;padding:4px 1px}
+ .social-tab>span{font-size:19px}
+ .social-tab strong{font-size:8px;line-height:1.15}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+}
+
 </style>
 </head>
 <body class="welcome-open">
