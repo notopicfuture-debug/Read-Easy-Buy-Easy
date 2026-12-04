@@ -47,6 +47,8 @@ main{width:min(850px,94%);margin:0 auto}.feed-heading{display:flex;align-items:e
 .book-category{flex:0 0 auto;border:1px solid #405873;border-radius:20px;background:#1b2d45;color:#dce9f7;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
 .book-category.active{background:#17534e;border-color:#65e2d0;color:#9af5e9}
 .book-results{color:#9fb1c8;font-size:12px;margin:10px 2px 0}
+.feed-video{display:block;width:100%;max-height:260px;background:#050b14;object-fit:contain;border-radius:10px;margin:0 0 10px}
+.detail-video{display:block;width:100%;max-height:55vh;background:#050b14;border-radius:12px;margin:12px 0}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#101a2bed;border-top:1px solid #34465e;box-shadow:0 -8px 28px #0005;backdrop-filter:blur(16px)}
 nav button{min-width:0;min-height:58px;padding:5px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:9px;background:transparent;color:#a8b6ca;font:inherit;cursor:pointer}
 nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(8px,2vw,11px);font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere}nav button.active{background:#172c40;color:#65e2d0}
@@ -147,6 +149,8 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
     <h3>💎 Digital product details</h3>
     <div class="upload-field"><label for="digitalTitle">Product name</label><input id="digitalTitle" name="digitalTitle" maxlength="120" placeholder="Enter product name"></div>
     <div class="upload-field"><label for="digitalDesc">Product description</label><textarea id="digitalDesc" name="digitalDesc" maxlength="1000" placeholder="Describe your digital product"></textarea></div>
+    <div class="upload-field"><label for="digitalCategory">Product category</label><select id="digitalCategory" name="digitalCategory"><option value="">Select product category</option><option>Website & Website Templates</option><option>Mobile Apps & Applications</option><option>Software & Desktop Tools</option><option>AI Tools & AI Prompts</option><option>Graphics & Graphic Design</option><option>Templates & Presentation Designs</option><option>Video Editing & Animation</option><option>Audio, Music & Sound Effects</option><option>E-books & Digital Documents</option><option>Business & Entrepreneurship</option><option>Excel, Sheets & Data Templates</option><option>Digital Marketing & SEO</option><option>Programming & Source Code</option><option>Games & Game Assets</option><option>Plugins & Extensions</option><option>Fonts, Icons & UI Kits</option><option>3D Models & Digital Art</option><option>Photography & Stock Images</option><option>Educational Resources</option><option>Other Digital Products</option></select></div>
+    <div class="upload-field"><label for="digitalVideo">Product explanation video (optional)</label><input id="digitalVideo" name="digitalVideo" type="file" accept="video/*"><small style="color:#9fb1c8">Upload a video explaining the product. Visitors can watch it on the Home feed and product details.</small></div>
     <div class="upload-field"><label for="digitalPrice">Product price</label><select id="digitalPrice" name="digitalPrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><input id="digitalAmount" type="number" min="0.01" step="0.01" placeholder="Enter price amount" hidden></div>
    </div>
    <div class="upload-actions"><button class="publish" type="submit">Publish</button><button id="backUploadOptions" type="button">Back</button></div>
@@ -187,9 +191,10 @@ mixed.forEach(item=>{
  const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
  card.innerHTML=makeThumb(item)+'<div class="card-info"><h2 class="card-title"></h2><p class="card-desc"></p><div class="meta"><span></span><span class="popularity">★ '+item.views.toLocaleString()+" views</span></div></div>";
  card.querySelector(".card-title").textContent=item.title;card.querySelector(".card-desc").textContent=item.desc;card.querySelector(".meta span").textContent=item.creator+" · "+item.price;
+ if(item.videoUrl){const video=document.createElement("video");video.className="feed-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";video.addEventListener("click",e=>e.stopPropagation());video.addEventListener("keydown",e=>e.stopPropagation());card.insertBefore(video,card.querySelector(".card-info"));}
  const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
 });
-function showDetails(item){document.getElementById("detailThumb").innerHTML=makeThumb(item);document.getElementById("detailTitle").textContent=item.title;document.getElementById("detailDescription").textContent=item.desc;document.getElementById("detailMeta").textContent=item.type+" · "+item.creator+" · "+item.price;document.getElementById("detailOverlay").classList.add("open");}
+function showDetails(item){document.getElementById("detailThumb").innerHTML=makeThumb(item);const oldVideo=document.getElementById("detailVideo");if(oldVideo)oldVideo.remove();if(item.videoUrl){const video=document.createElement("video");video.id="detailVideo";video.className="detail-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";document.getElementById("detailThumb").after(video);}document.getElementById("detailTitle").textContent=item.title;document.getElementById("detailDescription").textContent=item.desc;document.getElementById("detailMeta").textContent=item.type+" · "+item.creator+" · "+item.price;document.getElementById("detailOverlay").classList.add("open");}
 
 const readerPanel=document.getElementById("readerPanel");
 const readerLaunch=document.getElementById("readerLaunch");
@@ -296,6 +301,10 @@ function fileAsDataUrl(file){return new Promise((resolve,reject)=>{if(!file){res
 function newUploadItem(type,title,desc,price,thumb,language,author,category){
  return {type,title,desc,price,language:language||"",author:author||"",category:category||"Other",icon:type==="Book"?"📘":type==="Course"?"🎓":"💎",colors:type==="Book"?["#174d68","#273a78"]:type==="Course"?["#185b55","#284b88"]:["#67418c","#284d83"],creator:"Creator",views:0,thumbnail:thumb||""};
 }
+const videoDbName="reb_product_video_db";
+function saveVideoBlob(id,blob){return new Promise((resolve,reject)=>{const req=indexedDB.open(videoDbName,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("videos"))req.result.createObjectStore("videos");};req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction("videos","readwrite");tx.objectStore("videos").put(blob,id);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};};});}
+function loadVideoBlob(id){return new Promise((resolve,reject)=>{const req=indexedDB.open(videoDbName,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("videos"))req.result.createObjectStore("videos");};req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,get=db.transaction("videos","readonly").objectStore("videos").get(id);get.onsuccess=()=>{db.close();resolve(get.result||null);};get.onerror=()=>{db.close();reject(get.error);};};});}
+async function restoreVideoUrls(list){for(const item of list){if(item.videoId&&!item.videoUrl){try{const blob=await loadVideoBlob(item.videoId);if(blob)item.videoUrl=URL.createObjectURL(blob);}catch(err){console.warn("Could not restore product video",err);}}}renderHomeFeed();}
 uploadForm.addEventListener("submit",async e=>{
  e.preventDefault();const msg=document.getElementById("uploadMessage");msg.textContent="Preparing your content…";
  try{
@@ -316,15 +325,18 @@ uploadForm.addEventListener("submit",async e=>{
    additions.push(newUploadItem("Course",title,desc,coursePrice==="Paid"?"Paid · "+courseAmount:coursePrice,thumb,"","",category));
   }
   if(uploadKind==="digital"){
-   const title=document.getElementById("digitalTitle").value.trim(),desc=document.getElementById("digitalDesc").value.trim();
-   if(!title||!desc)throw new Error("Please complete the product name and description.");
+   const title=document.getElementById("digitalTitle").value.trim(),desc=document.getElementById("digitalDesc").value.trim(),category=document.getElementById("digitalCategory").value;
+   if(!title||!desc||!category)throw new Error("Please complete the product name, description and category.");
    const digitalPrice=document.getElementById("digitalPrice").value,digitalAmount=document.getElementById("digitalAmount").value;if(digitalPrice==="Paid"&&!(Number(digitalAmount)>0))throw new Error("Enter a valid product price.");
-   additions.push(newUploadItem("Digital Product",title,desc,digitalPrice==="Paid"?"Paid · "+digitalAmount:digitalPrice,"",""));
+   const product=newUploadItem("Digital Product",title,desc,digitalPrice==="Paid"?"Paid · "+digitalAmount:digitalPrice,"","","",category);
+   const videoFile=document.getElementById("digitalVideo").files[0];
+   if(videoFile){if(!videoFile.type.startsWith("video/"))throw new Error("Please select a valid video file.");if(videoFile.size>100*1024*1024)throw new Error("Product video must be 100 MB or smaller.");product.videoId="product-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);await saveVideoBlob(product.videoId,videoFile);product.videoUrl=URL.createObjectURL(videoFile);}
+   additions.push(product);
   }
-  const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");const combined=saved.concat(additions);
+  const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");const combined=saved.concat(additions.map(({videoUrl,...item})=>item));
   try{localStorage.setItem(localUploadKey,JSON.stringify(combined));}catch(storageError){throw new Error("This upload is too large for this browser's temporary storage. Please use a smaller thumbnail.");}
   additions.forEach(item=>{items.unshift(item);});
-  renderHomeFeed();msg.textContent="Published on this browser. Shared online publishing will work after the database is connected.";
+  renderHomeFeed();msg.textContent="Published on this browser. "+(additions.some(item=>item.videoId)?"Your product video is attached. ":"")+"Shared online publishing will work after the database is connected.";
   uploadForm.reset();updateAds("bookPrice","bookAds","bookAmount");updateAds("coursePrice","courseAds","courseAmount");document.getElementById("digitalAmount").hidden=true;
   setTimeout(closeUpload,1800);
  }catch(err){msg.textContent=err.message||"Could not publish. Please try again.";}
@@ -344,6 +356,11 @@ function renderCourseCategories(){
 document.getElementById("courseSearchForm").addEventListener("submit",e=>{e.preventDefault();courseSearchTerm=document.getElementById("courseSearchInput").value.trim().toLocaleLowerCase();renderHomeFeed();});
 document.getElementById("courseSearchInput").addEventListener("input",e=>{courseSearchTerm=e.target.value.trim().toLocaleLowerCase();renderHomeFeed();});
 const bookCategoryNames=["All Books","Fiction","Non-Fiction","Literature","Education","Academic & Textbooks","Science","Technology","Programming","Business","Finance","History","Biography","Self-Help","Personal Development","Children","Poetry","Mystery","Thriller","Romance","Fantasy","Religion & Spirituality","Language Learning","Arts & Design","Travel","Health & Wellness","Other"];
+const digitalCategoryNames=["All Digital Products","Website & Website Templates","Mobile Apps & Applications","Software & Desktop Tools","AI Tools & AI Prompts","Graphics & Graphic Design","Templates & Presentation Designs","Video Editing & Animation","Audio, Music & Sound Effects","E-books & Digital Documents","Business & Entrepreneurship","Excel, Sheets & Data Templates","Digital Marketing & SEO","Programming & Source Code","Games & Game Assets","Plugins & Extensions","Fonts, Icons & UI Kits","3D Models & Digital Art","Photography & Stock Images","Educational Resources","Other Digital Products"];
+let activeDigitalCategory="All Digital Products",digitalSearchTerm="";
+const digitalTools=document.createElement("section");digitalTools.id="digitalTools";digitalTools.className="book-tools";digitalTools.setAttribute("aria-label","Digital product search and categories");digitalTools.innerHTML='<form class="book-search" id="digitalSearchForm"><input id="digitalSearchInput" type="search" placeholder="Search product, creator or category…" aria-label="Search digital products"><button type="submit">Search</button></form><div class="book-categories" id="digitalCategories"></div><div class="book-results" id="digitalResults" aria-live="polite"></div>';document.querySelector("main").insertBefore(digitalTools,document.getElementById("homeFeed"));
+function renderDigitalCategories(){const root=document.getElementById("digitalCategories");root.innerHTML="";digitalCategoryNames.forEach(category=>{const b=document.createElement("button");b.type="button";b.className="book-category"+(activeDigitalCategory===category?" active":"");b.textContent=category;b.setAttribute("aria-pressed",String(activeDigitalCategory===category));b.addEventListener("click",()=>{activeDigitalCategory=category;renderHomeFeed();});root.append(b);});}
+document.getElementById("digitalSearchForm").addEventListener("submit",e=>{e.preventDefault();digitalSearchTerm=document.getElementById("digitalSearchInput").value.trim().toLocaleLowerCase();renderHomeFeed();});document.getElementById("digitalSearchInput").addEventListener("input",e=>{digitalSearchTerm=e.target.value.trim().toLocaleLowerCase();renderHomeFeed();});
 let activeBookCategory="All Books",bookSearchTerm="";
 const bookTools=document.getElementById("bookTools"),bookCategories=document.getElementById("bookCategories");
 function renderBookCategories(){
@@ -368,9 +385,11 @@ function renderHomeFeed(){
   if(activeCourseCategory!=="All Courses")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeCourseCategory);
   if(courseSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.category,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(courseSearchTerm)));
  }
+ if(activeFeedFilter==="Digital Product"){if(activeDigitalCategory!=="All Digital Products")visibleItems=visibleItems.filter(item=>(item.category||"Other Digital Products")===activeDigitalCategory);if(digitalSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.category,item.desc,item.creator].some(value=>String(value||"").toLocaleLowerCase().includes(digitalSearchTerm)));}
  const mixed=visibleItems.slice().sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
  bookTools.classList.toggle("open",activeFeedFilter==="Book");
  courseTools.classList.toggle("open",activeFeedFilter==="Course");
+ digitalTools.classList.toggle("open",activeFeedFilter==="Digital Product");
  if(activeFeedFilter==="Book"){
   renderBookCategories();
   document.getElementById("bookResults").textContent=mixed.length+" book"+(mixed.length===1?"":"s")+" found";
@@ -379,6 +398,7 @@ function renderHomeFeed(){
   renderCourseCategories();
   document.getElementById("courseResults").textContent=mixed.length+" course"+(mixed.length===1?"":"s")+" found";
  }
+ if(activeFeedFilter==="Digital Product"){renderDigitalCategories();document.getElementById("digitalResults").textContent=mixed.length+" digital product"+(mixed.length===1?"":"s")+" found";}
  const heading=document.querySelector(".feed-heading h1");
  const subtitle=document.querySelector(".feed-heading p");
  heading.textContent=activeFeedFilter==="All"?"Home":activeFeedFilter==="Digital Product"?"Digital Products":activeFeedFilter+"s";
@@ -394,7 +414,7 @@ function renderHomeFeed(){
   const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
  });
 }
-function restoreLocalUploads(){try{const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");saved.forEach(x=>{if(x&&x.title&&x.type)items.unshift(x);});}catch(e){console.warn("Could not restore local uploads",e);}}
+function restoreLocalUploads(){try{const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");saved.forEach(x=>{if(x&&x.title&&x.type)items.unshift(x);});restoreVideoUrls(saved);}catch(e){console.warn("Could not restore local uploads",e);}}
 restoreLocalUploads();renderHomeFeed();
 document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll("nav button").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
@@ -403,7 +423,7 @@ document.querySelectorAll("nav button").forEach(button=>button.addEventListener(
  if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
  if(label==="Book"){activeFeedFilter="Book";activeBookCategory="All Books";bookSearchTerm="";document.getElementById("bookSearchInput").value="";renderHomeFeed();return;}
  if(label==="Course"){activeFeedFilter="Course";activeCourseCategory="All Courses";courseSearchTerm="";document.getElementById("courseSearchInput").value="";renderHomeFeed();return;}
- if(label==="Digital Product"){activeFeedFilter="Digital Product";renderHomeFeed();return;}
+ if(label==="Digital Product"){activeFeedFilter="Digital Product";activeDigitalCategory="All Digital Products";digitalSearchTerm="";document.getElementById("digitalSearchInput").value="";renderHomeFeed();return;}
  if(label==="Profile"){alert("Profile page will be connected in the next step.");}
 }));
 
