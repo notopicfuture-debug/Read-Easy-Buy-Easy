@@ -10,7 +10,7 @@
 body{min-height:100vh;padding-bottom:86px}header{display:flex;justify-content:center;padding:18px 14px 12px}
 .logo{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,520px);min-height:72px;padding:12px 18px;border:1px solid #31556a;border-radius:16px;background:linear-gradient(110deg,#173b48,#1b2d50);font-size:clamp(19px,4vw,27px);font-weight:850;text-align:center}.logo-icon{font-size:32px}.logo-accent{color:#ffd27a}
 main{width:min(850px,94%);margin:0 auto}.feed-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:12px 0 16px}.feed-heading h1{font-size:25px;margin:0}.feed-heading p{margin:3px 0 0;color:#9fb1c8;font-size:13px}.sort-label{color:#65e2d0;font-size:12px;font-weight:700;white-space:nowrap}
-.feed{display:grid;gap:16px}.feed-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.feed-filter{border:1px solid #405873;border-radius:999px;background:#14243a;color:#b8c9dc;padding:8px 13px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}.feed-filter.active{background:#174b55;border-color:#65e2d0;color:#9af5e9}.feed-card{overflow:hidden;border:1px solid #293d58;border-radius:15px;background:#121f32;cursor:pointer;transition:border-color .18s,transform .18s}.feed-card:hover{border-color:#65e2d0;transform:translateY(-2px)}
+.feed{display:grid;gap:16px}.feed-card{overflow:hidden;border:1px solid #293d58;border-radius:15px;background:#121f32;cursor:pointer;transition:border-color .18s,transform .18s}.feed-card:hover{border-color:#65e2d0;transform:translateY(-2px)}
 .thumb{height:190px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2));}
 .thumb:before,.thumb:after{content:"";position:absolute;border:1px solid #ffffff25;border-radius:50%;width:210px;height:210px}.thumb:before{left:-65px;top:-110px}.thumb:after{right:-75px;bottom:-140px;width:270px;height:270px}
 .thumb-icon{font-size:76px;filter:drop-shadow(0 10px 14px #0005);z-index:1}.kind{position:absolute;left:12px;top:12px;padding:5px 9px;border-radius:20px;background:#071321c9;color:#eaf5ff;font-size:10px;font-weight:800;letter-spacing:.6px}
@@ -50,7 +50,6 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
 <header><div class="logo" aria-label="Read Easy. Buy Easy."><span class="logo-icon" aria-hidden="true">📚</span><span>Read Easy. <span class="logo-accent">Buy Easy.</span></span></div></header>
 <main>
  <div class="feed-heading"><div><h1>Home</h1><p>Books, digital products and courses picked for you.</p></div><span class="sort-label">★ Popular first</span></div>
- <div class="feed-filters" role="group" aria-label="Filter homepage content"><button class="feed-filter active" type="button" data-filter="all" aria-pressed="true">All</button><button class="feed-filter" type="button" data-filter="learning" aria-pressed="false">📚 Books &amp; Courses</button><button class="feed-filter" type="button" data-filter="product" aria-pressed="false">💎 Digital Products</button></div>
  <section id="homeFeed" class="feed" aria-label="Popular books, courses and digital products"></section>
  <p class="empty-note">New uploads will appear in this feed when creator uploads and the website's shared content database are connected.</p>
 </main>
@@ -107,18 +106,12 @@ while(Object.values(grouped).some(list=>list.length)){
 }
 function makeThumb(item){return '<div class="thumb" style="--c1:'+item.colors[0]+';--c2:'+item.colors[1]+'"><span class="kind">'+item.type.toUpperCase()+'</span><span class="thumb-icon" aria-hidden="true">'+item.icon+'</span></div>'}
 const feed=document.getElementById("homeFeed");
-const feedCards=[];
 mixed.forEach(item=>{
  const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
  card.innerHTML=makeThumb(item)+'<div class="card-info"><h2 class="card-title"></h2><p class="card-desc"></p><div class="meta"><span></span><span class="popularity">★ '+item.views.toLocaleString()+" views</span></div></div>";
  card.querySelector(".card-title").textContent=item.title;card.querySelector(".card-desc").textContent=item.desc;card.querySelector(".meta span").textContent=item.creator+" · "+item.price;
- const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);feedCards.push({card,item});
+ const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
 });
-document.querySelectorAll(".feed-filter").forEach(button=>button.addEventListener("click",()=>{
- const filter=button.dataset.filter;
- document.querySelectorAll(".feed-filter").forEach(b=>{const active=b===button;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
- feedCards.forEach(({card,item})=>{card.hidden=filter==="learning"?!["Book","Course"].includes(item.type):filter==="product"?item.type!=="Digital Product":false;});
-}));
 function showDetails(item){document.getElementById("detailThumb").innerHTML=makeThumb(item);document.getElementById("detailTitle").textContent=item.title;document.getElementById("detailDescription").textContent=item.desc;document.getElementById("detailMeta").textContent=item.type+" · "+item.creator+" · "+item.price;document.getElementById("detailOverlay").classList.add("open");}
 
 const readerPanel=document.getElementById("readerPanel");
