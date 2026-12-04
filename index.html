@@ -107,20 +107,20 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
     <div class="upload-field"><label for="bookDesc">Book description</label><textarea id="bookDesc" name="bookDesc" maxlength="1000" placeholder="Describe your book"></textarea></div>
     <div class="upload-field"><label for="bookThumb">Book thumbnail</label><input id="bookThumb" name="bookThumb" type="file" accept="image/*"></div>
     <div class="upload-field"><label for="bookLanguage">Book language</label><select id="bookLanguage" name="bookLanguage"><option value="">Select language</option><option>English</option><option>বাংলা</option><option>العربية</option><option>हिन्दी</option><option>اردو</option><option>中文</option><option>Español</option><option>Français</option><option>Português</option><option>Русский</option><option>日本語</option><option>한국어</option><option>Other</option></select></div>
-    <div class="upload-field"><label for="bookPrice">Book price</label><select id="bookPrice" name="bookPrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><div class="ads-note" id="bookAds">Available Ads Earning</div></div>
+    <div class="upload-field"><label for="bookPrice">Book price</label><select id="bookPrice" name="bookPrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><input id="bookAmount" type="number" min="0.01" step="0.01" placeholder="Enter price amount" hidden><div class="ads-note" id="bookAds">Available Ads Earning</div></div>
    </div>
    <div id="courseFields" class="upload-section" hidden>
     <h3>🎓 Course details</h3>
     <div class="upload-field"><label for="courseTitle">Course title</label><input id="courseTitle" name="courseTitle" maxlength="120" placeholder="Enter course title"></div>
     <div class="upload-field"><label for="courseDesc">Course description</label><textarea id="courseDesc" name="courseDesc" maxlength="1000" placeholder="Describe your course"></textarea></div>
     <div class="upload-field"><label for="courseThumb">Course thumbnail</label><input id="courseThumb" name="courseThumb" type="file" accept="image/*"></div>
-    <div class="upload-field"><label for="coursePrice">Course price</label><select id="coursePrice" name="coursePrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><div class="ads-note" id="courseAds">Available Ads Earning</div></div>
+    <div class="upload-field"><label for="coursePrice">Course price</label><select id="coursePrice" name="coursePrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><input id="courseAmount" type="number" min="0.01" step="0.01" placeholder="Enter price amount" hidden><div class="ads-note" id="courseAds">Available Ads Earning</div></div>
    </div>
    <div id="digitalFields" class="upload-section" hidden>
     <h3>💎 Digital product details</h3>
     <div class="upload-field"><label for="digitalTitle">Product name</label><input id="digitalTitle" name="digitalTitle" maxlength="120" placeholder="Enter product name"></div>
     <div class="upload-field"><label for="digitalDesc">Product description</label><textarea id="digitalDesc" name="digitalDesc" maxlength="1000" placeholder="Describe your digital product"></textarea></div>
-    <div class="upload-field"><label for="digitalPrice">Product price</label><select id="digitalPrice" name="digitalPrice"><option value="Free">Free</option><option value="Paid">Paid</option></select></div>
+    <div class="upload-field"><label for="digitalPrice">Product price</label><select id="digitalPrice" name="digitalPrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><input id="digitalAmount" type="number" min="0.01" step="0.01" placeholder="Enter price amount" hidden></div>
    </div>
    <div class="upload-actions"><button class="publish" type="submit">Publish</button><button id="backUploadOptions" type="button">Back</button></div>
    <p id="uploadMessage" role="status"></p>
@@ -261,9 +261,10 @@ function chooseUpload(kind){
  document.getElementById("uploadIntro").textContent=kind==="both"?"Complete the book and course details below.":"Add the details for your content.";
  document.getElementById("uploadMessage").textContent="";
 }
-function updateAds(priceId,noteId){document.getElementById(noteId).textContent=document.getElementById(priceId).value==="Free"?"Available Ads Earning":"No Ads";}
-document.getElementById("bookPrice").addEventListener("change",()=>updateAds("bookPrice","bookAds"));
-document.getElementById("coursePrice").addEventListener("change",()=>updateAds("coursePrice","courseAds"));
+function updateAds(priceId,noteId,amountId){const paid=document.getElementById(priceId).value==="Paid";document.getElementById(noteId).textContent=paid?"No Ads":"Available Ads Earning";if(amountId){const amount=document.getElementById(amountId);amount.hidden=!paid;amount.required=paid;}}
+document.getElementById("bookPrice").addEventListener("change",()=>updateAds("bookPrice","bookAds","bookAmount"));
+document.getElementById("coursePrice").addEventListener("change",()=>updateAds("coursePrice","courseAds","courseAmount"));
+document.getElementById("digitalPrice").addEventListener("change",()=>{const paid=document.getElementById("digitalPrice").value==="Paid",amount=document.getElementById("digitalAmount");amount.hidden=!paid;amount.required=paid;});
 uploadOptions.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>chooseUpload(b.dataset.kind)));
 document.getElementById("backUploadOptions").addEventListener("click",()=>{uploadForm.classList.remove("open");uploadOptions.style.display="grid";});
 document.getElementById("closeUpload").addEventListener("click",closeUpload);
@@ -280,24 +281,24 @@ uploadForm.addEventListener("submit",async e=>{
    const title=document.getElementById("bookTitle").value.trim(),desc=document.getElementById("bookDesc").value.trim(),language=document.getElementById("bookLanguage").value;
    if(!title||!desc||!language)throw new Error("Please complete the book name, description and language.");
    const thumb=await fileAsDataUrl(document.getElementById("bookThumb").files[0]);
-   additions.push(newUploadItem("Book",title,desc,document.getElementById("bookPrice").value,thumb,language));
+   const bookPrice=document.getElementById("bookPrice").value,bookAmount=document.getElementById("bookAmount").value;if(bookPrice==="Paid"&&!(Number(bookAmount)>0))throw new Error("Enter a valid book price.");\n   additions.push(newUploadItem("Book",title,desc,bookPrice==="Paid"?"Paid · "+bookAmount:bookPrice,thumb,language));
   }
   if(uploadKind==="course"||uploadKind==="both"){
    const title=document.getElementById("courseTitle").value.trim(),desc=document.getElementById("courseDesc").value.trim();
    if(!title||!desc)throw new Error("Please complete the course title and description.");
    const thumb=await fileAsDataUrl(document.getElementById("courseThumb").files[0]);
-   additions.push(newUploadItem("Course",title,desc,document.getElementById("coursePrice").value,thumb,""));
+   const coursePrice=document.getElementById("coursePrice").value,courseAmount=document.getElementById("courseAmount").value;if(coursePrice==="Paid"&&!(Number(courseAmount)>0))throw new Error("Enter a valid course price.");\n   additions.push(newUploadItem("Course",title,desc,coursePrice==="Paid"?"Paid · "+courseAmount:coursePrice,thumb,""));
   }
   if(uploadKind==="digital"){
    const title=document.getElementById("digitalTitle").value.trim(),desc=document.getElementById("digitalDesc").value.trim();
    if(!title||!desc)throw new Error("Please complete the product name and description.");
-   additions.push(newUploadItem("Digital Product",title,desc,document.getElementById("digitalPrice").value,"",""));
+   const digitalPrice=document.getElementById("digitalPrice").value,digitalAmount=document.getElementById("digitalAmount").value;if(digitalPrice==="Paid"&&!(Number(digitalAmount)>0))throw new Error("Enter a valid product price.");\n   additions.push(newUploadItem("Digital Product",title,desc,digitalPrice==="Paid"?"Paid · "+digitalAmount:digitalPrice,"",""));
   }
   const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");const combined=saved.concat(additions);
   try{localStorage.setItem(localUploadKey,JSON.stringify(combined));}catch(storageError){throw new Error("This upload is too large for this browser's temporary storage. Please use a smaller thumbnail.");}
   additions.forEach(item=>{items.unshift(item);});
   renderHomeFeed();msg.textContent="Published on this browser. Shared online publishing will work after the database is connected.";
-  uploadForm.reset();updateAds("bookPrice","bookAds");updateAds("coursePrice","courseAds");
+  uploadForm.reset();updateAds("bookPrice","bookAds","bookAmount");updateAds("coursePrice","courseAds","courseAmount");document.getElementById("digitalAmount").hidden=true;
   setTimeout(closeUpload,1800);
  }catch(err){msg.textContent=err.message||"Could not publish. Please try again.";}
 });
