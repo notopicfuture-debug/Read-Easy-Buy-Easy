@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Read Easy. Buy Easy. — read and publish eBooks, translate, discover digital products, and buy or publish online courses.">
+<meta name="theme-color" content="#0b1220">
+<title>Read Easy. Buy Easy. — Read, Publish, Learn & Shop</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#16243a;--text:#edf4ff;--muted:#a8b6ca;--line:#293951;--cyan:#65e2d0;--gold:#ffd27a}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
+header{position:sticky;top:0;z-index:20;background:#0b1220ed;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}.nav{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-weight:800;font-size:17px;white-space:nowrap}.brand .spark,.brand .amp{color:var(--cyan)}nav{display:flex;gap:20px;align-items:center}nav a{color:var(--muted);font-size:13px}nav a:hover,.text-link:hover{color:var(--cyan)}.lang{border:1px solid var(--line);border-radius:30px;padding:7px 12px;background:var(--panel);color:var(--text);cursor:pointer}
+.hero{padding:88px 0 72px;background:radial-gradient(ellipse at 75% 15%,#214b6255,transparent 42%),radial-gradient(ellipse at 15% 80%,#293f7850,transparent 40%)}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(38px,6vw,66px);line-height:1.08;letter-spacing:-2px;max-width:800px;margin:15px 0}.hero p{max-width:680px;color:var(--muted);font-size:18px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;border-radius:10px;font-weight:750;background:var(--cyan);color:#08201f}.btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}.btn:hover{transform:translateY(-1px)}
+section{padding:65px 0}.section-head{margin-bottom:25px}.section-head h2{font-size:clamp(27px,4vw,37px);line-height:1.2;margin:5px 0}.section-head p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.card{background:linear-gradient(145deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:16px;padding:22px;min-height:220px;display:flex;flex-direction:column}.card:hover{border-color:#477b83}.icon{font-size:29px}.tag{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.8px;margin-top:12px}.card h3{font-size:19px;line-height:1.3;margin:7px 0}.card p{color:var(--muted);margin:0 0 15px;font-size:14px}.card .more{margin-top:auto;color:var(--gold);font-weight:700;font-size:14px}.card .more:hover{text-decoration:underline}
+.searchbar{width:100%;max-width:520px;margin:0 0 22px;padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;outline:none}.searchbar:focus{border-color:var(--cyan)}.tool-note{color:var(--muted);font-size:13px;margin-top:15px}
+.banner{background:linear-gradient(110deg,#173b48,#1b2d50);border:1px solid #31556a;border-radius:19px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:24px}.banner h2{margin:0 0 7px}.banner p{margin:0;color:#c3d2e5;max-width:690px}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.group-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:23px}.group-box h3{margin:0 0 15px}.mini-item{padding:13px 0;border-top:1px solid var(--line)}.mini-item h4{margin:0 0 4px}.mini-item p{margin:0;color:var(--muted);font-size:14px}.coming{display:inline-block;margin-top:7px;color:var(--gold);font-size:13px;font-weight:700}
+.about-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:28px}.about-grid p,.note{color:var(--muted)}.note{background:var(--panel);border:1px solid var(--line);padding:21px;border-radius:15px;font-size:14px}.note strong{color:var(--text)}.contact-link{color:var(--cyan);text-decoration:underline}footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:13px}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.bn{display:none}body.bengali .en{display:none}body.bengali .bn{display:inline}body.bengali .bn.block{display:block}
+
+/* Marketplace category launcher */
+.marketplace{padding:24px 0 28px;background:linear-gradient(180deg,#101c2d,#0b1220);border-bottom:1px solid var(--line)}
+.marketplace-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.marketplace-head h2{font-size:17px;margin:0}.marketplace-head p{margin:0;color:var(--muted);font-size:12px}
+.category-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.category-tile{min-width:0;min-height:104px;padding:13px 7px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;background:linear-gradient(145deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:13px;transition:transform .2s,border-color .2s,background .2s}
+.category-tile:hover{transform:translateY(-3px);border-color:var(--cyan);background:var(--panel2)}.category-logo{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#20384a;color:var(--cyan);font-size:22px;box-shadow:inset 0 0 0 1px #426070}.category-tile strong{font-size:11px;line-height:1.25;overflow-wrap:anywhere}.category-tile small{font-size:9px;color:var(--muted);line-height:1.2}
+.brand-mark{display:inline-grid;place-items:center;vertical-align:middle;width:34px;height:34px;margin-right:7px;border-radius:11px;background:linear-gradient(135deg,#65e2d0,#ffd27a);color:#0b1220;font-size:20px;box-shadow:0 0 18px #65e2d033}
+@media(max-width:850px){.category-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:560px){.marketplace{padding:17px 0 20px}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.category-tile{min-height:94px;padding:10px 5px}.category-logo{width:35px;height:35px}.category-tile strong{font-size:10px}.marketplace-head p{display:none}}
+
+@media(max-width:850px){.nav{padding:12px 0;flex-wrap:wrap}.brand{font-size:15px}nav{order:3;width:100%;overflow:auto;gap:17px;padding:5px 0}nav a{white-space:nowrap}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.hero{padding:62px 0 52px}.grid,.two-col,.about-grid{grid-template-columns:1fr}.banner{align-items:flex-start;flex-direction:column}section{padding:52px 0}.card{min-height:190px}}
+
+
+/* Separate Bengali and English book libraries */
+.book-menu-title{display:block;padding:9px 11px 6px;color:#91a9c5;font-size:11px}
+.book-language-chooser{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.book-language-button{padding:11px 18px;border:1px solid #46627f;border-radius:12px;background:linear-gradient(135deg,#182d48,#17213a);color:#eaf4ff;font:700 14px system-ui;cursor:pointer}
+.book-language-button.active,.book-language-button:hover{border-color:#70e3d4;background:linear-gradient(110deg,#167f83,#4059a8);color:#fff}
+
+/* Colorful book categories and dropdown */
+.nav-dropdown{position:relative}.nav-book-button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:8px 2px}.nav-book-button:hover,.nav-book-button[aria-expanded="true"]{color:var(--cyan)}
+.books-dropdown{position:absolute;top:calc(100% + 13px);left:0;z-index:50;width:245px;padding:8px;background:#14243a;border:1px solid #38516d;border-radius:14px;box-shadow:0 16px 38px #0008}
+.books-dropdown[hidden]{display:none}.books-dropdown button{display:block;width:100%;padding:11px 12px;border:0;border-radius:9px;background:transparent;color:var(--text);text-align:left;font:600 13px/1.35 system-ui;cursor:pointer}.books-dropdown button:hover{background:#25445b;color:#75ead9}
+.book-category-panel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px;margin:0 0 22px}
+.book-category-chip{min-width:0;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px 7px;border:1px solid #354b69;border-radius:13px;background:linear-gradient(145deg,#172b43,#111d31);color:#e8f1ff;font:700 12px/1.3 system-ui;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+.book-category-chip:before{content:"";width:42px;height:42px;display:grid;place-items:center;border-radius:12px;font-size:22px;line-height:1;background:var(--category-bg);box-shadow:inset 0 0 0 1px var(--category-border);content:attr(data-icon)}
+.book-category-chip[data-book-category="all"]{--category-bg:linear-gradient(135deg,#245a70,#263b75);--category-border:#4d8ca4}
+.book-category-chip[data-book-category="digital"]{--category-bg:linear-gradient(135deg,#176b77,#244b8b);--category-border:#4ca9b4}
+.book-category-chip[data-book-category="ai"]{--category-bg:linear-gradient(135deg,#5540a0,#263d83);--category-border:#8975e8}
+.book-category-chip[data-book-category="islamic"]{--category-bg:linear-gradient(135deg,#17694f,#245b65);--category-border:#52b995}
+.book-category-chip[data-book-category="story"]{--category-bg:linear-gradient(135deg,#8a4d35,#703b68);--category-border:#d58a69}
+.book-category-chip[data-book-category="learning"]{--category-bg:linear-gradient(135deg,#805b20,#74416c);--category-border:#d9ad57}
+.book-category-chip:hover,.book-category-chip.active{transform:translateY(-3px);border-color:#70e3d4;box-shadow:0 7px 20px #1b9c9840;background:linear-gradient(145deg,#203d58,#172a43);color:#fff}
+@media(max-width:850px){.book-category-panel{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.book-category-panel{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.book-category-chip{min-height:92px;padding:9px 5px;font-size:11px}.book-category-chip:before{width:36px;height:36px;font-size:19px}}
+#bookGrid .card{position:relative;overflow:hidden;background:linear-gradient(145deg,#182d48,#17213a 70%,#242344);border-color:#344c70}
+#bookGrid .card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#55e0ce,#648cff,#bd83ef,#ffbf69)}
+#bookGrid .card:nth-child(5n+1) .icon{color:#72e5d5}#bookGrid .card:nth-child(5n+2) .icon{color:#a995ff}#bookGrid .card:nth-child(5n+3) .icon{color:#ffbd72}
+#bookGrid .tag{color:#8de9dc}
+#bookEmpty{display:none;padding:28px;text-align:center;border:1px dashed #52708e;border-radius:15px;background:#14243a;color:#c7d8ee}
+#bookEmpty strong{display:block;color:#fff;font-size:18px;margin-bottom:5px}
+@media(max-width:850px){.nav-dropdown{order:0}.books-dropdown{left:auto;right:-95px;top:calc(100% + 8px)}}
+@media(max-width:560px){.books-dropdown{position:fixed;top:125px;left:4%;right:4%;width:92%;max-height:65vh;overflow:auto}}
+
+
+/* Larger centered background logo in the website header */
+.brand{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:10px;flex:0 1 390px;width:min(100%,390px);min-width:0;min-height:82px;padding:12px 16px;border:1px solid #31556a;border-radius:15px;background:linear-gradient(110deg,#173b48e8,#1b2d50e8);box-shadow:0 5px 20px #0003;white-space:normal;font-size:20px;line-height:1.2;text-align:center;overflow:hidden}
+.brand::after{content:"✦";position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);font-size:112px;line-height:1;color:#65e2d0;opacity:.16;pointer-events:none}
+.brand-mark{flex:0 0 42px;width:42px;height:42px;margin:0;border-radius:13px;font-size:25px}
+.brand-name{display:block;min-width:0}
+.brand-market{color:var(--gold)}
+@media(max-width:850px){.nav{align-items:center}.brand{flex-basis:350px;width:min(100%,350px);min-height:74px;font-size:17px;max-width:calc(100% - 75px)}.brand-mark{flex-basis:38px;width:38px;height:38px}.brand::after{font-size:100px}}
+@media(max-width:560px){.nav{gap:9px}.brand{flex-basis:calc(100% - 62px);width:calc(100% - 62px);min-height:68px;font-size:14px;line-height:1.25;padding:8px 10px;border-radius:12px}.brand-mark{flex-basis:32px;width:32px;height:32px;font-size:20px}.brand::after{font-size:88px}}
+
+/* Centered brand at top with a two-sided language selector underneath */
+header .nav{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:15px 0 12px}
+header .brand{align-self:center;flex:none;width:min(100%,520px);max-width:100%;min-height:92px;justify-content:center;text-align:center}
+header .brand::after{left:50%;right:auto;top:50%;transform:translate(-50%,-50%);font-size:128px}
+header .language-switch{display:flex;align-items:center;justify-content:center;gap:0;width:min(100%,300px);min-height:48px;padding:5px 9px;border:1px solid #31556a;border-radius:14px;background:linear-gradient(110deg,#14263b,#172c43);box-shadow:0 5px 18px #0003}
+header .language-option{flex:1;min-width:0;border:0;border-radius:9px;padding:9px 12px;background:transparent;color:var(--muted);font:700 15px/1.2 inherit;cursor:pointer;transition:background .2s,color .2s}
+header .language-option.active{background:linear-gradient(135deg,#65e2d0,#a2e9db);color:#08201f;box-shadow:0 2px 9px #65e2d033}
+header .language-divider{display:flex;align-items:center;gap:5px;color:var(--cyan);padding:0 5px}
+header .language-divider span{display:block;width:13px;height:1px;background:#65e2d0aa}
+header .language-divider b{font-size:21px;line-height:1;font-weight:600}
+header nav{order:3;display:flex;justify-content:center;flex-wrap:wrap;width:100%;gap:20px;padding:5px 0 2px}
+@media(max-width:850px){header .nav{padding:12px 0;gap:10px}header .brand{width:min(100%,460px);min-height:80px;font-size:17px}header .brand::after{font-size:112px}header nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;gap:17px;padding:5px 0}header nav a{white-space:nowrap}}
+@media(max-width:560px){header .brand{width:100%;min-height:72px;font-size:14px;padding:8px 10px}header .brand::after{font-size:92px}header .language-switch{width:min(100%,270px);min-height:44px}header .language-option{font-size:14px;padding:8px 10px}header .language-divider span{width:10px}header nav{gap:15px}}
+
+
+/* Read Easy marketplace additions */
+.upload-hero{padding:24px 0;background:linear-gradient(120deg,#123b45,#202e54);border-block:1px solid #31556a}
+.upload-hero-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.upload-hero h2{margin:0 0 5px;font-size:clamp(20px,3vw,28px)}.upload-hero p{margin:0;color:#c3d2e5}
+.upload-open{border:0;border-radius:12px;padding:13px 20px;background:var(--cyan);color:#08201f;font:800 15px system-ui;cursor:pointer;box-shadow:0 6px 20px #0003}
+.course-strip{background:linear-gradient(120deg,#172b43,#18233c);border:1px solid var(--line);border-radius:17px;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.upload-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:14px;background:#020817d9;backdrop-filter:blur(8px)}
+.upload-modal.open{display:flex}.upload-dialog{width:min(720px,100%);max-height:92vh;overflow:auto;background:#101d30;border:1px solid #3b5674;border-radius:20px;box-shadow:0 25px 80px #0009;padding:22px}
+.upload-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.upload-dialog-head h2{margin:0;font-size:23px}.upload-close{border:1px solid var(--line);background:#1a2a40;color:var(--text);border-radius:10px;width:39px;height:39px;font-size:23px;cursor:pointer}
+.upload-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 20px}.upload-type{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:13px;background:#16263c;color:var(--text);cursor:pointer;font:700 14px system-ui}.upload-type span:first-child{font-size:25px}.upload-type small{display:block;color:var(--muted);font-weight:400;margin-top:3px}.upload-type.active{border-color:var(--cyan);background:#1a3946;box-shadow:0 0 0 1px #65e2d055}
+.upload-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.upload-field{display:flex;flex-direction:column;gap:6px}.upload-field.full{grid-column:1/-1}.upload-field label{font-size:13px;color:#c6d5e8;font-weight:700}.upload-field input,.upload-field select,.upload-field textarea{width:100%;padding:11px 12px;border:1px solid #344b68;border-radius:10px;background:#0c1728;color:var(--text);font:14px system-ui;outline:none}.upload-field textarea{min-height:85px;resize:vertical}.upload-field input:focus,.upload-field select:focus,.upload-field textarea:focus{border-color:var(--cyan)}.upload-field input[type=file]{padding:9px}
+.price-choice{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.price-option{padding:13px;border:1px solid var(--line);border-radius:12px;background:#15263b;color:var(--text);cursor:pointer;text-align:center;font-weight:750}.price-option.active{border-color:var(--cyan);background:#173c42}.earning-status{grid-column:1/-1;border:1px solid #3b705f;border-radius:12px;background:#12342e;padding:13px;color:#b8f2d9}.earning-status.paid{border-color:#755b3d;background:#392b1b;color:#ffdfa9}.earning-status strong{display:block;font-size:17px;margin-bottom:3px}.upload-submit{grid-column:1/-1;border:0;border-radius:11px;background:var(--cyan);color:#08201f;padding:13px;font:800 15px system-ui;cursor:pointer}.upload-message{display:none;margin-top:12px;padding:12px;border-radius:10px;background:#173c42;color:#b8f2d9;font-size:13px}.creator-list{display:grid;gap:9px;margin-top:15px}.creator-item{border:1px solid var(--line);border-radius:12px;padding:12px;background:#14243a}.creator-item strong{display:block}.creator-item small{color:var(--muted)}
+@media(max-width:560px){.upload-dialog{padding:16px}.upload-types{grid-template-columns:1fr}.upload-form{grid-template-columns:1fr}.upload-field.full,.earning-status,.upload-submit{grid-column:1}.upload-hero-inner{align-items:flex-start}.upload-open{width:100%}}
+
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="#home" aria-label="Read Easy. Buy Easy."><span class="brand-mark" aria-hidden="true">📚</span><span class="brand-name">Read Easy. <span class="brand-market">Buy Easy.</span></span></a>
+<nav aria-label="Main navigation"><a href="#home">Home</a><div class="nav-dropdown"><button class="nav-book-button" id="booksMenuButton" type="button" aria-expanded="false" aria-controls="booksDropdown">Books <span>▾</span></button><div class="books-dropdown" id="booksDropdown" hidden><strong class="book-menu-title">Choose book language / বইয়ের ভাষা বেছে নিন</strong><button type="button" data-book-language="bn">🇧🇩 বাংলা বই</button><button type="button" data-book-language="en">🇬🇧 English Books</button></div></div><a href="#tools">Translate</a><a href="#products">Digital Products</a><a href="#courses">Courses</a><a href="#upload-center">Upload +</a><a href="#about">About</a></nav>
+<div class="language-switch" role="group" aria-label="Choose website language"><button class="language-option active" id="langBn" type="button" aria-pressed="true">বাংলা</button><span class="language-divider" aria-hidden="true"><span></span><b>⇄</b><span></span></span><button class="language-option" id="langEn" type="button" aria-pressed="false">English</button></div>
+</div></header>
+<section class="marketplace" aria-label="Marketplace categories"><div class="wrap"><div class="marketplace-head"><h2 class="en">Explore Marketplace</h2><h2 class="bn block">মার্কেটপ্লেস বিভাগসমূহ</h2><p class="en">Choose a category to explore</p><p class="bn">আপনার পছন্দের বিভাগ বেছে নিন</p></div><div class="category-grid">
+<a class="category-tile" href="#home"><span class="category-logo">🚀</span><strong>AI Future</strong><small>Ideas & trends</small></a>
+<a class="category-tile" href="#tools"><span class="category-logo">🤖</span><strong>AI Tools</strong><small>Explore tools</small></a>
+<a class="category-tile" href="#products"><span class="category-logo">💎</span><strong>Digital Products</strong><small>Templates & more</small></a>
+<a class="category-tile" href="#books"><span class="category-logo">📚</span><strong>Free Books</strong><small>Read & learn</small></a>
+<a class="category-tile" href="#books"><span class="category-logo">📖</span><strong>eBooks</strong><small>Digital library</small></a>
+<a class="category-tile" href="#tools"><span class="category-logo">⚡</span><strong>AI Software</strong><small>Smart software</small></a>
+<a class="category-tile" href="#products"><span class="category-logo">🔗</span><strong>Affiliate</strong><small>Recommended</small></a>
+<a class="category-tile" href="#courses"><span class="category-logo">🎓</span><strong>Online Courses</strong><small>Learn & teach</small></a>
+</div></div></section>
+<main>
+<section class="upload-hero" id="upload-center"><div class="wrap upload-hero-inner"><div><div class="eyebrow">CREATOR CENTER</div><h2>Publish your knowledge. Share your creations.</h2><p>Upload a book, digital product, course, or a book with its course.</p></div><button class="upload-open" type="button" id="openUpload">＋ Upload / আপলোড করুন</button></div></section>
+<section class="hero" id="home"><div class="wrap">
+<div class="eyebrow en">READ • LEARN • BUILD • GROW</div><div class="eyebrow bn block">পড়ুন • শিখুন • তৈরি করুন • এগিয়ে যান</div>
+<h1 class="en">Knowledge for a smarter digital future.</h1><h1 class="bn block">স্মার্ট ডিজিটাল ভবিষ্যতের জন্য জ্ঞান।</h1>
+<p class="en">Discover digital books, learn practical skills and explore AI tools that can help you create, work and grow.</p><p class="bn block">ডিজিটাল বই পড়ুন, ব্যবহারিক দক্ষতা শিখুন এবং কাজ, সৃষ্টি ও উন্নতিতে সহায়ক AI টুল আবিষ্কার করুন।</p>
+<div class="actions"><a class="btn en" href="#books">Explore Free Books</a><a class="btn bn block" href="#books">বিনামূল্যে বই দেখুন</a><a class="btn secondary en" href="#tools">Explore AI Tools</a><a class="btn secondary bn block" href="#tools">AI টুল দেখুন</a></div>
+</div></section>
+<section id="books"><div class="wrap"><div class="section-head"><div class="eyebrow">THE DIGITAL LIBRARY</div><h2 class="en">Free Digital Books</h2><h2 class="bn block">বিনামূল্যে ডিজিটাল বই</h2><p class="en">Learning resources for curious minds. Download links will appear when each book is published.</p><p class="bn block">জানতে আগ্রহী পাঠকদের জন্য শেখার উপকরণ। বই প্রকাশিত হলে ডাউনলোড লিংক যোগ করা হবে।</p></div>
+<div class="book-language-chooser" aria-label="Choose book language"><button class="book-language-button active" type="button" data-book-language="bn">🇧🇩 বাংলা বই</button><button class="book-language-button" type="button" data-book-language="en">🇬🇧 English Books</button></div>
+<div class="book-category-panel" aria-label="Book categories"><button class="book-category-chip active" type="button" data-book-category="all" data-icon="📚" data-label-bn="সব বই" data-label-en="All Books">সব বই</button><button class="book-category-chip" type="button" data-book-category="digital" data-icon="📘" data-label-bn="ডিজিটাল বই" data-label-en="Digital Books">ডিজিটাল বই</button><button class="book-category-chip" type="button" data-book-category="ai" data-icon="🤖" data-label-bn="এআই ফিউচার বই" data-label-en="AI Future Books">এআই ফিউচার বই</button><button class="book-category-chip" type="button" data-book-category="islamic" data-icon="🕌" data-label-bn="ইসলামিক বই" data-label-en="Islamic Books">ইসলামিক বই</button><button class="book-category-chip" type="button" data-book-category="story" data-icon="📖" data-label-bn="গল্পের বই" data-label-en="Story Books">গল্পের বই</button><button class="book-category-chip" type="button" data-book-category="learning" data-icon="🎓" data-label-bn="শিক্ষণীয় বই" data-label-en="Educational Books">শিক্ষণীয় বই</button></div>
+<input class="searchbar" id="bookSearch" type="search" placeholder="বইয়ের নাম বা বিষয় লিখে খুঁজুন..." aria-label="Search books">
+<div class="grid" id="bookGrid">
+<article class="card searchable-book" data-lang="en" data-category="ai"><div class="icon">📘</div><span class="tag">AI • BEGINNER</span><h3>AI Future: A Beginner’s Guide</h3><p>Understand artificial intelligence, everyday uses and the skills shaping tomorrow.</p><span class="more">Coming soon</span></article>
+<article class="card searchable-book" data-lang="en" data-category="ai"><div class="icon">🤖</div><span class="tag">AI AGENTS</span><h3>Build Your First AI Agent</h3><p>A practical introduction to AI agents, workflows and task automation.</p><span class="more">Coming soon</span></article>
+<article class="card searchable-book" data-lang="en" data-category="learning"><div class="icon">🌐</div><span class="tag">DIGITAL SKILLS</span><h3>Start Your Digital Journey</h3><p>Learn the foundations of online tools, digital creativity and responsible growth.</p><span class="more">Coming soon</span></article>
+</div>
+<div class="grid" id="bookGridBn" hidden>
+<article class="card searchable-book" data-lang="bn" data-category="ai"><div class="icon">📘</div><span class="tag">এআই • নতুনদের জন্য</span><h3>এআই ভবিষ্যৎ: নতুনদের জন্য নির্দেশিকা</h3><p>কৃত্রিম বুদ্ধিমত্তা, দৈনন্দিন ব্যবহার এবং ভবিষ্যতের গুরুত্বপূর্ণ দক্ষতা সম্পর্কে জানুন।</p><span class="more">শীঘ্রই আসছে</span></article>
+<article class="card searchable-book" data-lang="bn" data-category="ai"><div class="icon">🤖</div><span class="tag">এআই এজেন্ট</span><h3>আপনার প্রথম এআই এজেন্ট তৈরি করুন</h3><p>এআই এজেন্ট, কাজের ধারা এবং স্বয়ংক্রিয়ভাবে কাজ সম্পন্ন করার প্রাথমিক ধারণা।</p><span class="more">শীঘ্রই আসছে</span></article>
+<article class="card searchable-book" data-lang="bn" data-category="learning"><div class="icon">🌐</div><span class="tag">ডিজিটাল দক্ষতা</span><h3>আপনার ডিজিটাল যাত্রা শুরু করুন</h3><p>অনলাইন টুল, ডিজিটাল সৃজনশীলতা এবং দায়িত্বশীলভাবে এগিয়ে যাওয়ার ভিত্তি শিখুন।</p><span class="more">শীঘ্রই আসছে</span></article>
+</div><div id="bookEmpty" role="status"><strong>এই বিভাগে এখনো বই আপলোড করা হয়নি</strong>শিগগিরই এই ক্যাটাগরিতে বই যোগ করা হবে।</div><p class="tool-note en">Books will be added here as downloadable files after publication.</p><p class="tool-note bn block">বই প্রকাশের পর এখানে ডাউনলোড করার ব্যবস্থা যোগ করা হবে।</p>
+</div></section>
+<section id="tools"><div class="wrap"><div class="section-head"><div class="eyebrow">TOOLS & RESOURCES</div><h2 class="en">Explore AI Tools</h2><h2 class="bn block">AI টুলস আবিষ্কার করুন</h2><p class="en">Visit official websites to learn about popular tools. Availability and pricing are controlled by each provider.</p><p class="bn block">জনপ্রিয় টুল সম্পর্কে জানতে তাদের অফিসিয়াল ওয়েবসাইট দেখুন। ব্যবহার ও মূল্য নির্ধারণ করে সংশ্লিষ্ট প্রতিষ্ঠান।</p></div>
+<input class="searchbar" id="toolSearch" type="search" placeholder="Search AI tools..." aria-label="Search AI tools">
+<div class="grid" id="toolGrid">
+<article class="card searchable-tool"><div class="icon">✍️</div><span class="tag">AI ASSISTANT</span><h3>ChatGPT</h3><p>Ask questions, brainstorm ideas, write, learn and work with AI.</p><a class="more" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Official website ↗</a></article>
+<article class="card searchable-tool"><div class="icon">🎨</div><span class="tag">DESIGN</span><h3>Canva</h3><p>Create presentations, social posts, documents and visual designs.</p><a class="more" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">Official website ↗</a></article>
+<article class="card searchable-tool"><div class="icon">📝</div><span class="tag">WRITING</span><h3>Grammarly</h3><p>Writing assistance for clarity, spelling, grammar and tone.</p><a class="more" href="https://www.grammarly.com/" target="_blank" rel="noopener noreferrer">Official website ↗</a></article>
+<article class="card searchable-tool"><div class="icon">📚</div><span class="tag">PRODUCTIVITY</span><h3>Notion</h3><p>Organize notes, projects, documents and team knowledge.</p><a class="more" href="https://www.notion.com/" target="_blank" rel="noopener noreferrer">Official website ↗</a></article>
+<article class="card searchable-tool"><div class="icon">🖼️</div><span class="tag">IMAGE GENERATION</span><h3>Adobe Firefly</h3><p>Explore generative AI features for creative image and design workflows.</p><a class="more" href="https://www.adobe.com/products/firefly.html" target="_blank" rel="noopener noreferrer">Official website ↗</a></article>
+<article class="card searchable-tool"><div class="icon">⚙️</div><span class="tag">AUTOMATION</span><h3>Zapier</h3><p>Connect apps and automate repetitive tasks and workflows.</p><a class="more" href="https://zapier.com/" target="_blank" rel="noopener noreferrer">Official website ↗</a></article>
+</div><p class="tool-note">External links open the providers’ official websites. Product names belong to their respective owners.</p>
+</div></section>
+<section id="courses"><div class="wrap"><div class="section-head"><div class="eyebrow">LEARN • TEACH • GROW</div><h2>Online Courses</h2><p>Buy courses, learn at your own pace, and publish your own lessons.</p></div><div class="course-strip"><div><h3 style="margin:0 0 5px">Learn a new skill or become a course creator</h3><p style="margin:0;color:var(--muted)">Video lessons, PDFs, audio and downloadable learning materials.</p></div><button class="upload-open" type="button" id="courseUpload">＋ Upload a Course</button></div></div></section>
+<section id="products"><div class="wrap"><div class="section-head"><div class="eyebrow">SHOP & DISCOVER</div><h2 class="en">Digital Products</h2><h2 class="bn block">ডিজিটাল পণ্য</h2><p class="en">Discover eBooks, AI software, online services, templates and digital learning resources. Verified offers and affiliate links will be added when available.</p><p class="bn block">ই-বুক, এআই সফটওয়্যার, অনলাইন সেবা, টেমপ্লেট এবং ডিজিটাল শিক্ষাসামগ্রী আবিষ্কার করুন। যাচাই করা অফার ও অ্যাফিলিয়েট লিংক পাওয়া গেলে যোগ করা হবে।</p></div>
+<div class="two-col">
+<div class="group-box"><h3>🇧🇩 Bangladesh</h3><div class="mini-item"><h4>Digital Products</h4><p>ই-বুক, AI সফটওয়্যার, অনলাইন সেবা, টেমপ্লেট ও ডিজিটাল শিক্ষাসামগ্রী।</p><span class="coming">Verified links coming soon</span></div></div>
+<div class="group-box"><h3>🌍 International</h3><div class="mini-item"><h4>Digital Products</h4><p>AI platforms, business software, productivity tools, eBooks and templates.</p><span class="coming">Verified links coming soon</span></div></div>
+</div><p class="tool-note">We will clearly label affiliate links. No affiliate relationship is implied by the ordinary official tool links above.</p>
+</div></section>
+<section><div class="wrap"><div class="banner"><div><h2 class="en">Learn something new. Create something meaningful.</h2><h2 class="bn block">নতুন কিছু শিখুন। অর্থবহ কিছু তৈরি করুন।</h2><p class="en">Our goal is to make digital knowledge easier to access for everyone.</p><p class="bn block">সবার জন্য ডিজিটাল জ্ঞানকে আরও সহজলভ্য করাই আমাদের লক্ষ্য।</p></div><a class="btn" href="#about">Our Mission</a></div></div></section>
+<section id="about"><div class="wrap about-grid"><div><div class="eyebrow">WHO WE ARE</div><h2 class="en">About This Platform</h2><h2 class="bn block">আমাদের সম্পর্কে</h2><p class="en">Read Easy. Buy Easy. is an educational platform focused on accessible digital books, practical learning and helpful AI resources. We aim to publish original content in English and Bengali and make useful technology easier to understand.</p><p class="bn block">Read Easy. Buy Easy. একটি শিক্ষামূলক প্ল্যাটফর্ম। এখানে সহজলভ্য ডিজিটাল বই, ব্যবহারিক শিক্ষা এবং উপকারী AI রিসোর্স তুলে ধরার লক্ষ্য রয়েছে। আমরা বাংলা ও ইংরেজিতে নিজস্ব কনটেন্ট প্রকাশ করতে চাই।</p></div><aside class="note"><strong>Affiliate disclosure</strong><p>Some links on this website may be affiliate links in the future. If you buy through a clearly identified affiliate link, the site may earn a commission at no extra cost to you. We aim to recommend relevant products honestly.</p><p class="bn block">ভবিষ্যতে এই ওয়েবসাইটের কিছু লিংক অ্যাফিলিয়েট লিংক হতে পারে। চিহ্নিত অ্যাফিলিয়েট লিংকের মাধ্যমে কিনলে আপনার অতিরিক্ত খরচ ছাড়াই সাইট কমিশন পেতে পারে।</p></aside></div></section>
+<section id="contact"><div class="wrap"><div class="eyebrow">GET IN TOUCH</div><h2 class="en">Contact</h2><h2 class="bn block">যোগাযোগ</h2><p class="en" style="color:var(--muted)">For questions, suggestions or collaboration, please use your preferred contact email. The site owner should replace this placeholder before publishing: <strong>your-email@example.com</strong>.</p><p class="bn block" style="color:var(--muted)">প্রশ্ন, পরামর্শ বা সহযোগিতার জন্য যোগাযোগের ইমেইল ঠিকানা এখানে বসাতে হবে। প্রকাশের আগে <strong>your-email@example.com</strong> পরিবর্তন করুন।</p></div></section>
+</main>
+
+<div class="upload-modal" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+ <div class="upload-dialog">
+  <div class="upload-dialog-head"><div><div class="eyebrow">CREATOR DASHBOARD</div><h2 id="uploadTitle">＋ Upload Center</h2></div><button class="upload-close" id="closeUpload" type="button" aria-label="Close">×</button></div>
+  <strong>What would you like to upload?</strong>
+  <div class="upload-types" role="group" aria-label="Choose upload type">
+   <button class="upload-type active" type="button" data-kind="book"><span>📚</span><span>Book<small>PDF / EPUB e-book</small></span></button>
+   <button class="upload-type" type="button" data-kind="product"><span>💎</span><span>Digital Product<small>Templates, software, files</small></span></button>
+   <button class="upload-type" type="button" data-kind="course"><span>🎓</span><span>Online Course<small>Video lessons and materials</small></span></button>
+   <button class="upload-type" type="button" data-kind="bookcourse"><span>📖</span><span>Book + Course<small>Attach a course to a book</small></span></button>
+  </div>
+  <form id="creatorUploadForm" class="upload-form">
+   <div class="upload-field"><label for="contentTitle">Title / Name *</label><input id="contentTitle" required maxlength="120" placeholder="Enter title or product name"></div>
+   <div class="upload-field"><label for="contentCategory">Category *</label><select id="contentCategory" required><option value="">Choose a category</option><option>Education</option><option>Technology & AI</option><option>Business</option><option>Story & Literature</option><option>Design</option><option>Software & Development</option><option>Marketing</option><option>Other</option></select></div>
+   <div class="upload-field"><label for="contentLanguage">Language</label><select id="contentLanguage"><option>English</option><option>বাংলা</option><option>Other</option></select></div>
+   <div class="upload-field"><label for="creatorName">Author / Creator</label><input id="creatorName" placeholder="Your name"></div>
+   <div class="upload-field full"><label for="contentDescription">Description *</label><textarea id="contentDescription" required maxlength="1500" placeholder="Describe what readers or learners will get"></textarea></div>
+   <div class="upload-field full"><label id="mainFileLabel" for="contentFile">Upload book file (PDF / EPUB) *</label><input id="contentFile" type="file" accept=".pdf,.epub" required></div>
+   <div class="upload-field full" id="courseFileWrap" hidden><label for="courseFile">Course files (video, PDF, audio or ZIP)</label><input id="courseFile" type="file" accept="video/*,audio/*,.pdf,.zip" multiple></div>
+   <div class="upload-field full"><label>Choose pricing</label><div class="price-choice"><button class="price-option active" type="button" data-price="free">Free</button><button class="price-option" type="button" data-price="paid">Paid</button></div></div>
+   <div class="upload-field" id="priceField" hidden><label for="contentPrice">Your price (BDT)</label><input id="contentPrice" type="number" min="1" step="1" placeholder="Enter your price"></div>
+   <div class="upload-field" id="budgetField" hidden><label for="contentBudget">Optional budget / promotion budget (BDT)</label><input id="contentBudget" type="number" min="0" step="1" placeholder="Enter budget if applicable"></div>
+   <div class="earning-status" id="earningStatus"><strong>Available Ads Earning</strong>Free content can be eligible for ad revenue sharing. Earnings depend on valid monetized views and the advertising program.</div>
+   <button class="upload-submit" type="submit">Continue to Publish</button>
+  </form>
+  <div class="upload-message" id="uploadMessage" role="status"></div>
+  <p class="tool-note">Prototype preview: this GitHub Pages site currently has no secure server for storing uploads, user accounts, payments or paying creator earnings. Selected files stay on your device; connect a backend before accepting real uploads or payments.</p>
+  <div class="creator-list" id="creatorList" aria-live="polite"></div>
+ </div>
+</div>
+
+<footer><div class="wrap foot"><span>© <span id="year"></span> Read Easy. Buy Easy.</span><span>Learn freely. Build wisely.</span><a href="#home">Back to top ↑</a></div></footer>
+<script>
+const langBn=document.getElementById('langBn');const langEn=document.getElementById('langEn');
+function setSiteLanguage(isBn){
+ document.body.classList.toggle('bengali',isBn);document.documentElement.lang=isBn?'bn':'en';
+ langBn.classList.toggle('active',isBn);langEn.classList.toggle('active',!isBn);
+ langBn.setAttribute('aria-pressed',String(isBn));langEn.setAttribute('aria-pressed',String(!isBn));
+ const set=(selector,bn,en)=>{const el=document.querySelector(selector);if(el)el.textContent=isBn?bn:en;};
+ const setAll=(selector,bn,en)=>document.querySelectorAll(selector).forEach(el=>el.textContent=isBn?bn:en);
+ const nav=[['header nav>a:nth-of-type(1)','হোম','Home'],['#booksMenuButton','বই','Books'],['header nav>a[href="#tools"]','এআই টুলস','AI Tools'],['header nav>a[href="#products"]','পণ্য','Products'],['header nav>a[href="#about"]','আমাদের সম্পর্কে','About'],['header nav>a[href="#contact"]','যোগাযোগ','Contact']];
+ nav.forEach(([q,b,e])=>set(q,b,e));
+ const categories=[
+  ['.category-tile:nth-child(1) strong','এআই ভবিষ্যৎ','AI Future'],['.category-tile:nth-child(1) small','ধারণা ও প্রবণতা','Ideas & trends'],
+  ['.category-tile:nth-child(2) strong','এআই টুলস','AI Tools'],['.category-tile:nth-child(2) small','টুল দেখুন','Explore tools'],
+  ['.category-tile:nth-child(3) strong','ডিজিটাল পণ্য','Digital Products'],['.category-tile:nth-child(3) small','টেমপ্লেট ও আরও','Templates & more'],
+  ['.category-tile:nth-child(4) strong','বিনামূল্যে বই','Free Books'],['.category-tile:nth-child(4) small','পড়ুন ও শিখুন','Read & learn'],
+  ['.category-tile:nth-child(5) strong','ই-বুক','eBooks'],['.category-tile:nth-child(5) small','ডিজিটাল লাইব্রেরি','Digital library'],
+  ['.category-tile:nth-child(6) strong','এআই সফটওয়্যার','AI Software'],['.category-tile:nth-child(6) small','স্মার্ট সফটওয়্যার','Smart software'],
+  ['.category-tile:nth-child(7) strong','অ্যাফিলিয়েট','Affiliate'],['.category-tile:nth-child(7) small','প্রস্তাবিত','Recommended'],
+  ['.category-tile:nth-child(8) strong','এআই শিক্ষা','AI Learning'],['.category-tile:nth-child(8) small','দক্ষতা শিখুন','Learn skills']];
+ categories.forEach(([q,b,e])=>set(q,b,e));
+ set('#toolSearch','এআই টুল খুঁজুন...','Search AI tools...');
+ const toolCopy=[
+  ['AI সহকারী','প্রশ্ন করুন, আইডিয়া তৈরি করুন, লিখুন, শিখুন এবং এআই দিয়ে কাজ করুন।','AI ASSISTANT','Ask questions, brainstorm ideas, write, learn and work with AI.','অফিশিয়াল ওয়েবসাইট ↗','Official website ↗'],
+  ['ডিজাইন','প্রেজেন্টেশন, সামাজিক মাধ্যমের পোস্ট, ডকুমেন্ট ও ভিজ্যুয়াল ডিজাইন তৈরি করুন।','ডিজাইন','Create presentations, social posts, documents and visual designs.','অফিশিয়াল ওয়েবসাইট ↗','Official website ↗'],
+  ['লেখালেখি','লেখার স্পষ্টতা, বানান, ব্যাকরণ ও ভাষার ধরন উন্নত করতে সহায়তা করে।','লেখালেখি','Writing assistance for clarity, spelling, grammar and tone.','অফিশিয়াল ওয়েবসাইট ↗','Official website ↗'],
+  ['উৎপাদনশীলতা','নোট, প্রজেক্ট, ডকুমেন্ট এবং দলের জ্ঞান গুছিয়ে রাখুন।','উৎপাদনশীলতা','Organize notes, projects, documents and team knowledge.','অফিশিয়াল ওয়েবসাইট ↗','Official website ↗'],
+  ['ছবি তৈরি','সৃজনশীল ছবি ও ডিজাইন তৈরির জেনারেটিভ এআই সুবিধা ব্যবহার করুন।','ছবি তৈরি','Explore generative AI features for creative image and design workflows.','অফিশিয়াল ওয়েবসাইট ↗','Official website ↗'],
+  ['স্বয়ংক্রিয়করণ','বিভিন্ন অ্যাপ যুক্ত করুন এবং বারবার করতে হয় এমন কাজ স্বয়ংক্রিয় করুন।','স্বয়ংক্রিয়করণ','Connect apps and automate repetitive tasks and workflows.','অফিশিয়াল ওয়েবসাইট ↗','Official website ↗']
+ ];
+ document.querySelectorAll('.searchable-tool').forEach((card,i)=>{const d=toolCopy[i];if(!d)return;card.querySelector('.tag').textContent=isBn?d[0]:d[2];card.querySelector('p').textContent=isBn?d[1]:d[3];card.querySelector('.more').textContent=isBn?d[4]:d[5];});
+ setAll('.tool-note','বাহ্যিক লিংকগুলো সংশ্লিষ্ট প্রতিষ্ঠানের অফিসিয়াল ওয়েবসাইটে নিয়ে যাবে। পণ্যের নাম তাদের নিজ নিজ মালিকের সম্পত্তি।','External links open the providers’ official websites. Product names belong to their respective owners.');
+ set('.banner .btn','আমাদের লক্ষ্য','Our Mission');
+ set('.group-box:first-child h3','🇧🇩 বাংলাদেশ','🇧🇩 Bangladesh');set('.group-box:last-child h3','🌍 আন্তর্জাতিক','🌍 International');
+ document.querySelectorAll('.group-box .mini-item h4').forEach(el=>el.textContent=isBn?'ডিজিটাল পণ্য':'Digital Products');
+ document.querySelectorAll('.group-box .coming').forEach(el=>el.textContent=isBn?'যাচাইকৃত লিংক শিগগিরই':'Verified links coming soon');
+ set('.group-box:first-child .mini-item p','ই-বুক, এআই সফটওয়্যার, অনলাইন সেবা, টেমপ্লেট ও ডিজিটাল শিক্ষাসামগ্রী।','eBooks, AI software, online services, templates and digital learning resources.');
+ set('.group-box:last-child .mini-item p','এআই প্ল্যাটফর্ম, ব্যবসায়িক সফটওয়্যার, উৎপাদনশীলতার টুল, ই-বুক ও টেমপ্লেট।','AI platforms, business software, productivity tools, eBooks and templates.');
+ setAll('#products .tool-note','অ্যাফিলিয়েট লিংক থাকলে তা স্পষ্টভাবে চিহ্নিত করা হবে। উপরের সাধারণ অফিসিয়াল টুল লিংকগুলো কোনো অ্যাফিলিয়েট সম্পর্ক বোঝায় না।','We will clearly label affiliate links. No affiliate relationship is implied by the ordinary official tool links above.');
+ set('.about-grid .eyebrow','আমরা কারা','WHO WE ARE');set('#contact .eyebrow','যোগাযোগ করুন','GET IN TOUCH');
+ set('footer .foot span:last-child','মুক্তভাবে শিখুন। বিচক্ষণভাবে গড়ুন।','Learn freely. Build wisely.');
+ set('footer .foot a','উপরে ফিরে যান ↑','Back to top ↑');
+ const year=document.getElementById('bookSearch');if(year)year.placeholder=isBn?'বইয়ের নাম বা বিষয় লিখে খুঁজুন...':'Search books by title or topic...';
+ const ts=document.getElementById('toolSearch');if(ts)ts.placeholder=isBn?'এআই টুল খুঁজুন...':'Search AI tools...';
+}
+langBn.addEventListener('click',()=>setSiteLanguage(true));langEn.addEventListener('click',()=>setSiteLanguage(false));setSiteLanguage(false);
+document.getElementById('year').textContent=new Date().getFullYear();
+function addSearch(inputId,cardSelector){const input=document.getElementById(inputId);input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();document.querySelectorAll(cardSelector).forEach(card=>{card.hidden=!card.textContent.toLowerCase().includes(q);});});}
+addSearch('toolSearch','.searchable-tool');
+let selectedBookCategory='all';let selectedBookLanguage='bn';
+function filterBooks(category){selectedBookCategory=category;const query=document.getElementById('bookSearch').value.trim().toLowerCase();let visible=0;document.querySelectorAll('.searchable-book').forEach(card=>{const languageMatch=card.dataset.lang===selectedBookLanguage;const categoryMatch=category==='all'||card.dataset.category===category;const queryMatch=card.textContent.toLowerCase().includes(query);card.hidden=!(languageMatch&&categoryMatch&&queryMatch);if(!card.hidden)visible++;});document.getElementById('bookEmpty').style.display=visible?'none':'block';document.querySelectorAll('.book-category-chip').forEach(button=>button.classList.toggle('active',button.dataset.bookCategory===category));document.querySelectorAll('.book-language-button').forEach(button=>button.classList.toggle('active',button.dataset.bookLanguage===selectedBookLanguage));document.querySelectorAll('.book-category-chip').forEach(button=>button.textContent=button.dataset[selectedBookLanguage==='bn'?'labelBn':'labelEn']);document.getElementById('bookSearch').placeholder=selectedBookLanguage==='bn'?'বইয়ের নাম বা বিষয় লিখে খুঁজুন...':'Search books by title or topic...';}
+function chooseBookLanguage(language){selectedBookLanguage=language;filterBooks('all');const menu=document.getElementById('booksDropdown');menu.hidden=true;document.getElementById('booksMenuButton').setAttribute('aria-expanded','false');document.getElementById('books').scrollIntoView({behavior:'smooth'});}
+document.querySelectorAll('[data-book-language]').forEach(button=>button.addEventListener('click',()=>chooseBookLanguage(button.dataset.bookLanguage)));
+document.querySelectorAll('[data-book-category]').forEach(button=>button.addEventListener('click',()=>{filterBooks(button.dataset.bookCategory);const menu=document.getElementById('booksDropdown');menu.hidden=true;document.getElementById('booksMenuButton').setAttribute('aria-expanded','false');document.getElementById('books').scrollIntoView({behavior:'smooth'});}));
+document.getElementById('bookSearch').addEventListener('input',()=>filterBooks(selectedBookCategory));
+filterBooks('all');
+const booksMenuButton=document.getElementById('booksMenuButton');const booksDropdown=document.getElementById('booksDropdown');
+booksMenuButton.addEventListener('click',()=>{booksDropdown.hidden=!booksDropdown.hidden;booksMenuButton.setAttribute('aria-expanded',String(!booksDropdown.hidden));});
+document.addEventListener('click',event=>{if(!event.target.closest('.nav-dropdown')){booksDropdown.hidden=true;booksMenuButton.setAttribute('aria-expanded','false');}});
+
+
+/* Upload Center prototype interactions */
+(()=>{
+ const modal=document.getElementById('uploadModal');if(!modal)return;
+ const form=document.getElementById('creatorUploadForm');
+ const typeButtons=[...document.querySelectorAll('.upload-type')];
+ const priceButtons=[...document.querySelectorAll('.price-option')];
+ const title=document.getElementById('contentTitle'),file=document.getElementById('contentFile');
+ const fileLabel=document.getElementById('mainFileLabel'),courseWrap=document.getElementById('courseFileWrap');
+ const priceField=document.getElementById('priceField'),budgetField=document.getElementById('budgetField');
+ const priceInput=document.getElementById('contentPrice'),status=document.getElementById('earningStatus');
+ const message=document.getElementById('uploadMessage'),list=document.getElementById('creatorList');
+ let kind='book',pricing='free';
+ const labels={book:['Upload book file (PDF / EPUB) *','.pdf,.epub'],product:['Upload product file (ZIP, PDF, images or other files) *','.zip,.pdf,.png,.jpg,.jpeg,.svg'],course:['Upload course preview or main file (video / PDF) *','video/*,audio/*,.pdf,.zip'],bookcourse:['Upload book file (PDF / EPUB) *','.pdf,.epub']};
+ function open(){modal.classList.add('open');document.body.style.overflow='hidden';}
+ function close(){modal.classList.remove('open');document.body.style.overflow='';}
+ document.getElementById('openUpload').addEventListener('click',open);
+ document.getElementById('courseUpload').addEventListener('click',()=>{chooseKind('course');open();});
+ document.getElementById('closeUpload').addEventListener('click',close);
+ modal.addEventListener('click',e=>{if(e.target===modal)close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close();});
+ function chooseKind(k){kind=k;typeButtons.forEach(b=>b.classList.toggle('active',b.dataset.kind===k));fileLabel.textContent=labels[k][0];file.accept=labels[k][1];file.required=true;courseWrap.hidden=!(k==='course'||k==='bookcourse');document.getElementById('courseFile').required=false;}
+ typeButtons.forEach(b=>b.addEventListener('click',()=>chooseKind(b.dataset.kind)));
+ function choosePrice(p){pricing=p;priceButtons.forEach(b=>b.classList.toggle('active',b.dataset.price===p));const paid=p==='paid';priceField.hidden=!paid;priceInput.required=paid;budgetField.hidden=!paid;status.classList.toggle('paid',paid);status.innerHTML=paid?'<strong>No Ads</strong>Paid content will not be monetized with display ads. Buyers pay the price you set.':'<strong>Available Ads Earning</strong>Free content can be eligible for ad revenue sharing. Earnings depend on valid monetized views and the advertising program.';}
+ priceButtons.forEach(b=>b.addEventListener('click',()=>choosePrice(b.dataset.price)));
+ form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const item={title:title.value.trim(),kind,pricing,price:pricing==='paid'?priceInput.value:'Free',category:document.getElementById('contentCategory').value,created:new Date().toLocaleString()};const card=document.createElement('div');card.className='creator-item';const strong=document.createElement('strong');strong.textContent=item.title;const small=document.createElement('small');small.textContent=item.kind+' • '+item.category+' • '+item.price+' • '+(pricing==='free'?'Available Ads Earning':'No Ads');card.append(strong,small);list.prepend(card);message.style.display='block';message.textContent='Your upload details are ready in this browser preview. To publish files publicly, connect secure file storage and a backend.';});
+ chooseKind('book');choosePrice('free');
+})();
+
+</script>
+</body>
+</html>
