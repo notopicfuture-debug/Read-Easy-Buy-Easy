@@ -281,18 +281,21 @@ uploadForm.addEventListener("submit",async e=>{
    const title=document.getElementById("bookTitle").value.trim(),desc=document.getElementById("bookDesc").value.trim(),language=document.getElementById("bookLanguage").value;
    if(!title||!desc||!language)throw new Error("Please complete the book name, description and language.");
    const thumb=await fileAsDataUrl(document.getElementById("bookThumb").files[0]);
-   const bookPrice=document.getElementById("bookPrice").value,bookAmount=document.getElementById("bookAmount").value;if(bookPrice==="Paid"&&!(Number(bookAmount)>0))throw new Error("Enter a valid book price.");\n   additions.push(newUploadItem("Book",title,desc,bookPrice==="Paid"?"Paid · "+bookAmount:bookPrice,thumb,language));
+   const bookPrice=document.getElementById("bookPrice").value,bookAmount=document.getElementById("bookAmount").value;if(bookPrice==="Paid"&&!(Number(bookAmount)>0))throw new Error("Enter a valid book price.");
+   additions.push(newUploadItem("Book",title,desc,bookPrice==="Paid"?"Paid · "+bookAmount:bookPrice,thumb,language));
   }
   if(uploadKind==="course"||uploadKind==="both"){
    const title=document.getElementById("courseTitle").value.trim(),desc=document.getElementById("courseDesc").value.trim();
    if(!title||!desc)throw new Error("Please complete the course title and description.");
    const thumb=await fileAsDataUrl(document.getElementById("courseThumb").files[0]);
-   const coursePrice=document.getElementById("coursePrice").value,courseAmount=document.getElementById("courseAmount").value;if(coursePrice==="Paid"&&!(Number(courseAmount)>0))throw new Error("Enter a valid course price.");\n   additions.push(newUploadItem("Course",title,desc,coursePrice==="Paid"?"Paid · "+courseAmount:coursePrice,thumb,""));
+   const coursePrice=document.getElementById("coursePrice").value,courseAmount=document.getElementById("courseAmount").value;if(coursePrice==="Paid"&&!(Number(courseAmount)>0))throw new Error("Enter a valid course price.");
+   additions.push(newUploadItem("Course",title,desc,coursePrice==="Paid"?"Paid · "+courseAmount:coursePrice,thumb,""));
   }
   if(uploadKind==="digital"){
    const title=document.getElementById("digitalTitle").value.trim(),desc=document.getElementById("digitalDesc").value.trim();
    if(!title||!desc)throw new Error("Please complete the product name and description.");
-   const digitalPrice=document.getElementById("digitalPrice").value,digitalAmount=document.getElementById("digitalAmount").value;if(digitalPrice==="Paid"&&!(Number(digitalAmount)>0))throw new Error("Enter a valid product price.");\n   additions.push(newUploadItem("Digital Product",title,desc,digitalPrice==="Paid"?"Paid · "+digitalAmount:digitalPrice,"",""));
+   const digitalPrice=document.getElementById("digitalPrice").value,digitalAmount=document.getElementById("digitalAmount").value;if(digitalPrice==="Paid"&&!(Number(digitalAmount)>0))throw new Error("Enter a valid product price.");
+   additions.push(newUploadItem("Digital Product",title,desc,digitalPrice==="Paid"?"Paid · "+digitalAmount:digitalPrice,"",""));
   }
   const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");const combined=saved.concat(additions);
   try{localStorage.setItem(localUploadKey,JSON.stringify(combined));}catch(storageError){throw new Error("This upload is too large for this browser's temporary storage. Please use a smaller thumbnail.");}
