@@ -81,6 +81,14 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
   <div class="book-categories" id="bookCategories" aria-label="Book categories"></div>
   <div class="book-results" id="bookResults" aria-live="polite"></div>
  </section>
+ <section id="courseTools" class="book-tools" aria-label="Course search and categories">
+  <form class="book-search" id="courseSearchForm">
+   <input id="courseSearchInput" type="search" placeholder="Search by course name or category…" aria-label="Search courses by name or category">
+   <button type="submit">Search</button>
+  </form>
+  <div class="book-categories" id="courseCategories" aria-label="Course categories"></div>
+  <div class="book-results" id="courseResults" aria-live="polite"></div>
+ </section>
  <section id="homeFeed" class="feed" aria-label="Popular books, courses and digital products"></section>
  <p class="empty-note">New uploads will appear in this feed when creator uploads and the website's shared content database are connected.</p>
 </main>
@@ -132,6 +140,7 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
     <div class="upload-field"><label for="courseTitle">Course title</label><input id="courseTitle" name="courseTitle" maxlength="120" placeholder="Enter course title"></div>
     <div class="upload-field"><label for="courseDesc">Course description</label><textarea id="courseDesc" name="courseDesc" maxlength="1000" placeholder="Describe your course"></textarea></div>
     <div class="upload-field"><label for="courseThumb">Course thumbnail</label><input id="courseThumb" name="courseThumb" type="file" accept="image/*"></div>
+    <div class="upload-field"><label for="courseCategory">Course category</label><select id="courseCategory" name="courseCategory"><option value="">Select course category</option><option>Academic & Education</option><option>Business & Entrepreneurship</option><option>Marketing</option><option>Finance & Accounting</option><option>Technology</option><option>Programming & Software</option><option>Artificial Intelligence</option><option>Data Science</option><option>Design & Creativity</option><option>Photography & Video</option><option>Personal Development</option><option>Health & Fitness</option><option>Language Learning</option><option>Science</option><option>Mathematics</option><option>Arts & Music</option><option>Career & Professional Skills</option><option>Teaching & Training</option><option>Other</option></select></div>
     <div class="upload-field"><label for="coursePrice">Course price</label><select id="coursePrice" name="coursePrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><input id="courseAmount" type="number" min="0.01" step="0.01" placeholder="Enter price amount" hidden><div class="ads-note" id="courseAds">Available Ads Earning</div></div>
    </div>
    <div id="digitalFields" class="upload-section" hidden>
@@ -302,8 +311,9 @@ uploadForm.addEventListener("submit",async e=>{
    const title=document.getElementById("courseTitle").value.trim(),desc=document.getElementById("courseDesc").value.trim();
    if(!title||!desc)throw new Error("Please complete the course title and description.");
    const thumb=await fileAsDataUrl(document.getElementById("courseThumb").files[0]);
+   const category=document.getElementById("courseCategory").value;if(!category)throw new Error("Please select a course category.");
    const coursePrice=document.getElementById("coursePrice").value,courseAmount=document.getElementById("courseAmount").value;if(coursePrice==="Paid"&&!(Number(courseAmount)>0))throw new Error("Enter a valid course price.");
-   additions.push(newUploadItem("Course",title,desc,coursePrice==="Paid"?"Paid · "+courseAmount:coursePrice,thumb,""));
+   additions.push(newUploadItem("Course",title,desc,coursePrice==="Paid"?"Paid · "+courseAmount:coursePrice,thumb,"","",category));
   }
   if(uploadKind==="digital"){
    const title=document.getElementById("digitalTitle").value.trim(),desc=document.getElementById("digitalDesc").value.trim();
@@ -320,6 +330,19 @@ uploadForm.addEventListener("submit",async e=>{
  }catch(err){msg.textContent=err.message||"Could not publish. Please try again.";}
 });
 let activeFeedFilter="All";
+const courseCategoryNames=["All Courses","Academic & Education","Business & Entrepreneurship","Marketing","Finance & Accounting","Technology","Programming & Software","Artificial Intelligence","Data Science","Design & Creativity","Photography & Video","Personal Development","Health & Fitness","Language Learning","Science","Mathematics","Arts & Music","Career & Professional Skills","Teaching & Training","Other"];
+let activeCourseCategory="All Courses",courseSearchTerm="";
+const courseTools=document.getElementById("courseTools"),courseCategories=document.getElementById("courseCategories");
+function renderCourseCategories(){
+ courseCategories.innerHTML="";
+ courseCategoryNames.forEach(category=>{
+  const b=document.createElement("button");b.type="button";b.className="book-category"+(activeCourseCategory===category?" active":"");b.textContent=category;
+  b.setAttribute("aria-pressed",String(activeCourseCategory===category));
+  b.addEventListener("click",()=>{activeCourseCategory=category;renderHomeFeed();});courseCategories.append(b);
+ });
+}
+document.getElementById("courseSearchForm").addEventListener("submit",e=>{e.preventDefault();courseSearchTerm=document.getElementById("courseSearchInput").value.trim().toLocaleLowerCase();renderHomeFeed();});
+document.getElementById("courseSearchInput").addEventListener("input",e=>{courseSearchTerm=e.target.value.trim().toLocaleLowerCase();renderHomeFeed();});
 const bookCategoryNames=["All Books","Fiction","Non-Fiction","Literature","Education","Academic & Textbooks","Science","Technology","Programming","Business","Finance","History","Biography","Self-Help","Personal Development","Children","Poetry","Mystery","Thriller","Romance","Fantasy","Religion & Spirituality","Language Learning","Arts & Design","Travel","Health & Wellness","Other"];
 let activeBookCategory="All Books",bookSearchTerm="";
 const bookTools=document.getElementById("bookTools"),bookCategories=document.getElementById("bookCategories");
@@ -341,11 +364,20 @@ function renderHomeFeed(){
   if(activeBookCategory!=="All Books")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeBookCategory);
   if(bookSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.author,item.category,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(bookSearchTerm)));
  }
+ if(activeFeedFilter==="Course"){
+  if(activeCourseCategory!=="All Courses")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeCourseCategory);
+  if(courseSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.category,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(courseSearchTerm)));
+ }
  const mixed=visibleItems.slice().sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
  bookTools.classList.toggle("open",activeFeedFilter==="Book");
+ courseTools.classList.toggle("open",activeFeedFilter==="Course");
  if(activeFeedFilter==="Book"){
   renderBookCategories();
   document.getElementById("bookResults").textContent=mixed.length+" book"+(mixed.length===1?"":"s")+" found";
+ }
+ if(activeFeedFilter==="Course"){
+  renderCourseCategories();
+  document.getElementById("courseResults").textContent=mixed.length+" course"+(mixed.length===1?"":"s")+" found";
  }
  const heading=document.querySelector(".feed-heading h1");
  const subtitle=document.querySelector(".feed-heading p");
@@ -370,7 +402,7 @@ document.querySelectorAll("nav button").forEach(button=>button.addEventListener(
  if(label==="Upload"){openUpload();return;}
  if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
  if(label==="Book"){activeFeedFilter="Book";activeBookCategory="All Books";bookSearchTerm="";document.getElementById("bookSearchInput").value="";renderHomeFeed();return;}
- if(label==="Course"){activeFeedFilter="Course";renderHomeFeed();return;}
+ if(label==="Course"){activeFeedFilter="Course";activeCourseCategory="All Courses";courseSearchTerm="";document.getElementById("courseSearchInput").value="";renderHomeFeed();return;}
  if(label==="Digital Product"){activeFeedFilter="Digital Product";renderHomeFeed();return;}
  if(label==="Profile"){alert("Profile page will be connected in the next step.");}
 }));
