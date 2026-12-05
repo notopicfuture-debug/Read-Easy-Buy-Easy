@@ -48,10 +48,8 @@ footer{color:#71869f;text-align:center;font-size:11px;padding:18px 0}
    <p class="muted" style="margin:8px 0">Tap the camera icons to choose photos from your phone or computer.</p>
   </div>
   <div class="field"><label for="pageName">Your Name</label><input id="pageName" maxlength="80" required placeholder="Your account name"></div>
-  <div class="field"><label for="pageHandle">Your Handle</label><input id="pageHandle" maxlength="30" required pattern="[A-Za-z0-9_\.]+" placeholder="yourhandle"><small class="muted">Automatically created from your account name. You can edit it later.</small></div>
-  <div class="field"><label for="pageDescription">Description</label><textarea id="pageDescription" maxlength="500" placeholder="Tell people about your page"></textarea></div>
-  <div class="verify-line"><strong>Email Verification</strong><p id="emailVerifyText" class="muted">Checking your email verification status…</p><div class="action-row"><button type="button" id="sendVerification" class="secondary">Send Verification Email</button><button type="button" id="checkVerification" class="secondary">I Have Verified — Check Again</button></div></div>
-  <div class="action-row"><button id="createCreatorPage" type="submit" disabled>Create Page</button></div>
+  <div class="field"><label for="pageHandle">Your Handle</label><div class="handle-input-wrap"><input id="pageHandle" maxlength="30" required pattern="[A-Za-z0-9_\\. ]+" placeholder="yourhandle"></div><small class="muted">The @ symbol is fixed. Your handle is automatically created from your account name.</small></div><div class="field"><label for="pageDescription">Description</label><textarea id="pageDescription" maxlength="500" placeholder="Tell people about your page"></textarea></div>
+  <div class="verify-line"><strong>Extra Email Verification</strong><p id="emailVerifyText" class="muted">Send a fresh verification code to your email before creating your page.</p><div class="action-row"><button type="button" id="sendVerification" class="secondary">Send Verification Code</button></div><div class="field"><label for="emailVerificationCode">6-Digit Verification Code</label><input id="emailVerificationCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter the 6-digit code"></div><div class="action-row"><button type="button" id="checkVerification" class="secondary">Verify Code</button></div></div><div class="action-row"><button id="createCreatorPage" type="submit" disabled>Create Page</button></div>
   <p id="setupStatus" class="muted" role="status" aria-live="polite"></p>
  </form>
 </section>
@@ -265,11 +263,13 @@ async function load(){
  el("totalLikes").textContent=fmt(likesTotal);el("totalComments").textContent=fmt(commentsTotal);el("totalViews").textContent="—";
  if(!commentsRoot.childNodes.length)commentsRoot.textContent="No comments yet.";
 }
+let reauthVerifiedUserId=null;
 function updateVerification(user){
- const verified=!!(user.email_confirmed_at||user.confirmed_at||user.user_metadata?.email_verified===true);
- el("emailVerifyText").textContent=verified?"Your email is verified. You can create your Creator Page.":"Your email is not verified yet. Verify your email before creating your page.";
+ const accountEmailVerified=!!(user.email_confirmed_at||user.confirmed_at||user.user_metadata?.email_verified===true);
+ const verified=reauthVerifiedUserId===user.id;
+ el("emailVerifyText").textContent=verified?"Your email address has been re-verified. You can create your Creator Page.":accountEmailVerified?"Your sign-in email is already verified. Enter a fresh code below to verify again before creating your page.":"Verify your email address first, then enter the 6-digit code here.";
  el("createCreatorPage").disabled=!verified;
- el("sendVerification").disabled=verified;
+ el("sendVerification").disabled=!user.email;
  return verified;
 }
 async function uploadCreatorImage(file,uid,kind){
@@ -285,13 +285,28 @@ async function uploadCreatorImage(file,uid,kind){
 async function refreshUser(){const {data:{user}}=await supabase.auth.getUser();if(user)updateVerification(user);return user;}
 el("sendVerification").addEventListener("click",async()=>{
  const user=await refreshUser();if(!user?.email){el("setupStatus").textContent="No email address is available for this account.";return;}
- const {error}=await supabase.auth.resend({type:"signup",email:user.email,options:{emailRedirectTo:location.href}});
- el("setupStatus").textContent=error?"Could not send verification email: "+error.message:"Verification email sent. Open the email link, then return here and check again.";
+ reauthVerifiedUserId=null;updateVerification(user);
+ const button=el("sendVerification");button.disabled=true;el("setupStatus").textContent="Sending a fresh verification code…";
+ const {error}=await supabase.auth.reauthenticate();
+ button.disabled=false;
+ el("setupStatus").textContent=error?"Could not send verification code: "+error.message:"A 6-digit verification code has been sent to "+user.email+". Check your inbox and spam folder.";
 });
-el("checkVerification").addEventListener("click",refreshUser);
+el("checkVerification").addEventListener("click",async()=>{
+ const user=await refreshUser();if(!user?.email){el("setupStatus").textContent="No email address is available for this account.";return;}
+ const token=el("emailVerificationCode").value.trim();
+ if(!/^[0-9]{6}$/.test(token)){el("setupStatus").textContent="Enter the 6-digit code sent to your email.";return;}
+ const button=el("checkVerification");button.disabled=true;el("setupStatus").textContent="Verifying your code…";
+ const {data,error}=await supabase.auth.verifyOtp({email:user.email,token,type:"email"});
+ button.disabled=false;
+ if(error){reauthVerifiedUserId=null;updateVerification(user);el("setupStatus").textContent="Verification failed: "+error.message;return;}
+ const verifiedUser=data?.user||user;
+ if(verifiedUser.id!==user.id){reauthVerifiedUserId=null;updateVerification(user);el("setupStatus").textContent="The code belongs to a different account. Please sign in again.";return;}
+ reauthVerifiedUserId=user.id;updateVerification(user);
+ el("setupStatus").textContent="Email re-verification successful. You can now create your Creator Page.";
+});
 el("creatorSetupForm").addEventListener("submit",async event=>{
  event.preventDefault();const user=await refreshUser();if(!user)return;
- if(!updateVerification(user)){el("setupStatus").textContent="Email verification is required before creating a Creator Page.";return;}
+ if(reauthVerifiedUserId!==user.id||!updateVerification(user)){el("setupStatus").textContent="Please send a fresh email verification code and verify it before creating your Creator Page.";return;}
  const pageName=el("pageName").value.trim(),handle=el("pageHandle").value.trim().toLowerCase().replace(/^@/,"");
  if(!pageName||! /^[a-z0-9_.]{3,30}$/.test(handle)){el("setupStatus").textContent="Enter a page name and a handle with 3–30 letters, numbers, periods, or underscores.";return;}
  const button=el("createCreatorPage");button.disabled=true;el("setupStatus").textContent="Creating your Creator Page…";
