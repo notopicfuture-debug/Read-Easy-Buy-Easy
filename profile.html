@@ -52,10 +52,10 @@ button.secondary{background:#1b2d45;border-color:var(--line)}button:disabled{opa
 <button class="tab" id="savedTab" type="button" role="tab" aria-selected="false">♡ সেভ করা ভিডিও</button>
 </div>
 <div id="historyPanel" role="tabpanel">
-<div class="media-empty"><span class="emoji">◷</span><strong>এখনো দেখার ইতিহাস নেই</strong><br>আপনি ভিডিও দেখা শুরু করলে সেগুলো এখানে দেখা যাবে।</div>
+<div class="media-empty" id="historyEmpty"><span class="emoji">◷</span><strong>এখনো দেখার ইতিহাস নেই</strong><br>হোম পেজে কনটেন্ট খুললে ইতিহাস এখানে দেখা যাবে।</div><div id="historyList"></div>
 </div>
 <div id="savedPanel" class="hidden" role="tabpanel">
-<div class="media-empty"><span class="emoji">♡</span><strong>এখনো কোনো ভিডিও সেভ করা হয়নি</strong><br>ভিডিওতে Save চাপলে পরে এখান থেকে দেখতে পারবেন।</div>
+<div class="media-empty" id="savedEmpty"><span class="emoji">♡</span><strong>এখনো কোনো কনটেন্ট সেভ করা হয়নি</strong><br>হোম পেজে কনটেন্ট খুলে Save চাপলে এখানে পাবেন।</div><div id="savedList"></div>
 </div>
 </section>
 
@@ -81,35 +81,17 @@ document.getElementById("settingsToggle").addEventListener("click",()=>{const p=
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 const status=document.getElementById("status"),signedOut=document.getElementById("signedOut"),signedIn=document.getElementById("signedIn");
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
-provider.setCustomParameters({prompt:"select_account"});
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
 document.getElementById("googleLogin").addEventListener("click",async()=>{try{status.textContent="Google সাইন-ইন পেজ খোলা হচ্ছে…";await signInWithRedirect(auth,provider);}catch(e){status.textContent=readableError(e);}});
 try{await getRedirectResult(auth);}catch(e){status.textContent=readableError(e);}
-onAuthStateChanged(auth,async user=>{
- signedOut.classList.toggle("hidden",!!user);signedIn.classList.toggle("hidden",!user);
- if(!user)return;
- document.getElementById("avatar").src=user.photoURL||"";
- document.getElementById("userEmail").textContent=user.email||"";
- try{const snap=await getDoc(doc(db,"users",user.uid));const data=snap.exists()?snap.data():{};
- const name=data.displayName||user.displayName||"আমার প্রোফাইল";
- document.getElementById("profileName").textContent=name;
- document.getElementById("displayName").value=name;
- document.getElementById("bio").value=data.bio||"";
- if(!snap.exists())await setDoc(doc(db,"users",user.uid),{displayName:user.displayName||"",email:user.email||"",photoURL:user.photoURL||"",bio:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
- status.textContent="আপনি সাইন ইন করেছেন। এটি আপনার ব্যক্তিগত প্রোফাইল।";
- }catch(e){status.textContent="প্রোফাইল ডেটা পড়া যায়নি: "+readableError(e)+" Firebase Firestore Rules পরীক্ষা করুন।";}
-});
-document.getElementById("profileForm").addEventListener("submit",async e=>{
- e.preventDefault();const user=auth.currentUser;if(!user)return;
- const button=document.getElementById("saveProfile");button.disabled=true;status.textContent="সংরক্ষণ হচ্ছে…";
- try{await setDoc(doc(db,"users",user.uid),{displayName:document.getElementById("displayName").value.trim(),email:user.email||"",photoURL:user.photoURL||"",bio:document.getElementById("bio").value.trim(),updatedAt:serverTimestamp()},{merge:true});document.getElementById("profileName").textContent=document.getElementById("displayName").value.trim();status.textContent="আপনার প্রোফাইল সফলভাবে সংরক্ষিত হয়েছে।";}
- catch(err){status.textContent="সংরক্ষণ করা যায়নি: "+readableError(err)+" Firestore Rules পরীক্ষা করুন.";}
- finally{button.disabled=false;}
-});
+function makeCard(data){const card=document.createElement("article");card.style.cssText="padding:13px;margin:10px 0;border:1px solid #405873;border-radius:12px;background:#0d1a2a";const title=document.createElement("strong");title.textContent=data.title||"Untitled content";title.style.display="block";const desc=document.createElement("p");desc.className="muted";desc.textContent=data.desc||"";const meta=document.createElement("small");meta.style.color="#9fb1c8";meta.textContent=[data.type,data.creator,data.price].filter(Boolean).join(" · ");card.append(title,desc,meta);return card;}
+async function loadPersonalLists(user){for(const spec of [{collection:"watchHistory",list:"historyList",empty:"historyEmpty",date:"lastViewedAt"},{collection:"savedVideos",list:"savedList",empty:"savedEmpty",date:"savedAt"}]){const root=document.getElementById(spec.list),empty=document.getElementById(spec.empty);root.replaceChildren();try{const q=query(collection(db,"users",user.uid,spec.collection),orderBy(spec.date,"desc"),limit(50));const snap=await getDocs(q);empty.classList.toggle("hidden",!snap.empty);snap.forEach(entry=>root.append(makeCard(entry.data())));}catch(e){empty.classList.remove("hidden");empty.textContent="তথ্য লোড করা যায়নি: "+readableError(e);}}}
+onAuthStateChanged(auth,async user=>{signedOut.classList.toggle("hidden",!!user);signedIn.classList.toggle("hidden",!user);if(!user)return;document.getElementById("avatar").src=user.photoURL||"";document.getElementById("userEmail").textContent=user.email||"";try{const snap=await getDoc(doc(db,"users",user.uid)),data=snap.exists()?snap.data():{};const name=data.displayName||user.displayName||"আমার প্রোফাইল";document.getElementById("profileName").textContent=name;document.getElementById("displayName").value=name;document.getElementById("bio").value=data.bio||"";if(!snap.exists())await setDoc(doc(db,"users",user.uid),{displayName:user.displayName||"",email:user.email||"",photoURL:user.photoURL||"",bio:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});await loadPersonalLists(user);status.textContent="আপনি সাইন ইন করেছেন। এটি আপনার ব্যক্তিগত প্রোফাইল।";}catch(e){status.textContent="প্রোফাইল ডেটা পড়া যায়নি: "+readableError(e)+" Firebase Firestore Rules পরীক্ষা করুন।";}});
+document.getElementById("profileForm").addEventListener("submit",async e=>{e.preventDefault();const user=auth.currentUser;if(!user)return;const button=document.getElementById("saveProfile");button.disabled=true;status.textContent="সংরক্ষণ হচ্ছে…";try{await setDoc(doc(db,"users",user.uid),{displayName:document.getElementById("displayName").value.trim(),email:user.email||"",photoURL:user.photoURL||"",bio:document.getElementById("bio").value.trim(),updatedAt:serverTimestamp()},{merge:true});document.getElementById("profileName").textContent=document.getElementById("displayName").value.trim();status.textContent="আপনার প্রোফাইল সফলভাবে সংরক্ষিত হয়েছে।";}catch(err){status.textContent="সংরক্ষণ করা যায়নি: "+readableError(err)+" Firestore Rules পরীক্ষা করুন.";}finally{button.disabled=false;}});
 document.getElementById("logout").addEventListener("click",async()=>{try{await signOut(auth);status.textContent="আপনি সাইন আউট করেছেন।";}catch(e){status.textContent=readableError(e);}});
-function readableError(e){if(e.code==="auth/unauthorized-domain")return "এই ওয়েবসাইটের ডোমেইন Firebase Authentication → Settings → Authorized domains-এ যোগ করুন।";if(e.code==="auth/operation-not-allowed")return "Firebase Authentication-এ Google provider চালু করুন।";if(e.code==="permission-denied")return "Firestore Security Rules-এ আপনার নিজের users ডকুমেন্টে read/write অনুমতি দিন।";return e.message||"একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।";}
+function readableError(e){if(e.code==="auth/unauthorized-domain")return "এই ওয়েবসাইটের ডোমেইন Firebase Authentication → Settings → Authorized domains-এ যোগ করুন।";if(e.code==="auth/operation-not-allowed")return "Firebase Authentication-এ Google provider চালু করুন।";if(e.code==="permission-denied")return "Firestore Security Rules আপডেট ও Publish করুন।";return e.message||"একটি সমস্যা হয়েছে।";}
 </script>
 </body></html>
