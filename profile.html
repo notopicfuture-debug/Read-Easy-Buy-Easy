@@ -85,7 +85,7 @@ const status=document.getElementById("status"),signedOut=document.getElementById
 const googleLogin=document.getElementById("googleLogin");
 googleLogin.addEventListener("click",async()=>{
   googleLogin.disabled=true;status.textContent="Google সাইন-ইন পেজ খোলা হচ্ছে…";
-  const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:"select_account"}}});
+  const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://notopicfuture-debug.github.io/Read-Easy-Buy-Easy/profile.html",queryParams:{prompt:"select_account"}}});
   if(error){status.textContent="সাইন-ইন করা যায়নি: "+error.message;googleLogin.disabled=false;}
 });
 function makeCard(data){
