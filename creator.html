@@ -244,11 +244,14 @@ async function load(){
  el("editCoverPreview").src=el("creatorCoverPreview").src;
  const statusRoot=el("creatorStatusDetails");statusRoot.replaceChildren();
  statusRoot.append(card("Page Name",page.page_name),card("Handle","@"+page.handle),card("Email",session.user.email||""),card("Page Status",page.status==="active"?"Active":"Draft"));
- const {data:posts,error}=await supabase.from("content_posts").select("*").eq("user_id",session.user.id).order("created_at",{ascending:false});
+ void loadDashboardData(session.user,page);
+}
+async function loadDashboardData(user,page){
+ const {data:posts,error}=await supabase.from("content_posts").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
  if(error){el("creatorUploads").textContent="Could not load uploads: "+error.message;return;}
  allCreatorPosts=posts||[];renderCategory();
- const uploads=el("creatorUploads"),analytics=el("creatorAnalytics"),commentsRoot=el("creatorComments");analytics.replaceChildren();commentsRoot.replaceChildren();
- let likesTotal=0,commentsTotal=0,sharesTotal=0;
+ const analytics=el("creatorAnalytics"),commentsRoot=el("creatorComments");analytics.replaceChildren();commentsRoot.replaceChildren();
+ let likesTotal=0,commentsTotal=0;
  for(const post of allCreatorPosts){
   const [likes,comments,shares,rows]=await Promise.all([
    supabase.from("content_likes").select("id",{count:"exact",head:true}).eq("post_id",post.id),
@@ -256,7 +259,7 @@ async function load(){
    supabase.from("content_shares").select("id",{count:"exact",head:true}).eq("post_id",post.id),
    supabase.from("content_comments").select("body,user_id,created_at").eq("post_id",post.id).order("created_at",{ascending:false}).limit(10)
   ]);
-  const l=likes.count||0,n=comments.count||0,sh=shares.count||0;likesTotal+=l;commentsTotal+=n;sharesTotal+=sh;
+  const l=likes.count||0,n=comments.count||0,sh=shares.count||0;likesTotal+=l;commentsTotal+=n;
   analytics.append(card(post.title,"Views: Not available · Likes: "+fmt(l)+" · Comments: "+fmt(n)+" · Shares: "+fmt(sh)));
   for(const row of rows.data||[]){const {data:profile}=await supabase.from("public_profiles").select("display_name").eq("id",row.user_id).maybeSingle();commentsRoot.append(card(profile?.display_name||"User",row.body+" · "+post.title));}
  }
@@ -275,19 +278,56 @@ async function uploadCreatorImage(file,uid,kind){
 }
 async function refreshUser(){const {data:{user}}=await supabase.auth.getUser();return user;}
 el("creatorSetupForm").addEventListener("submit",async event=>{
- event.preventDefault();const user=await refreshUser();if(!user)return;
-
- const pageName=el("pageName").value.trim(),handle=el("pageHandle").value.trim().toLowerCase().replace(/^@/,"");
- if(!pageName||! /^[a-z0-9_.]{3,30}$/.test(handle)){el("setupStatus").textContent="Enter a page name and a handle with 3–30 letters, numbers, periods, or underscores.";return;}
- const button=el("createCreatorPage");button.disabled=true;el("setupStatus").textContent="Creating your Creator Page…";
+ event.preventDefault();
+ const button=el("createCreatorPage");
+ if(button.disabled)return;
+ button.disabled=true;
+ el("setupStatus").textContent="Creating your Creator Page…";
  try{
-  const logo=await uploadCreatorImage(el("pageAvatar").files[0],user.id,"profile");
-  const cover=await uploadCreatorImage(el("pageCover").files[0],user.id,"cover");
-  const {error}=await supabase.from("creator_pages").insert({user_id:user.id,page_name:pageName,handle,bio:el("pageDescription").value.trim(),logo_url:logo||(user.user_metadata?.avatar_url||user.user_metadata?.picture||null),cover_url:cover||null,status:"active"});
+  const {data:{session},error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw sessionError;
+  const user=session?.user;
+  if(!user)throw new Error("Your session expired. Please sign in again.");
+  const pageName=el("pageName").value.trim(),handle=el("pageHandle").value.trim().toLowerCase().replace(/^@/,"");
+  if(!pageName||! /^[a-z0-9_.]{3,30}$/.test(handle))throw new Error("Enter a page name and a handle with 3–30 letters, numbers, periods, or underscores.");
+
+  // If a page was already created (for example after a retry), open it instead of inserting a duplicate.
+  const {data:existing,error:existingError}=await supabase.from("creator_pages").select("*").eq("user_id",user.id).maybeSingle();
+  if(existingError)throw existingError;
+  if(existing){
+   currentCreatorPage=existing;currentCreatorUser=user;
+   el("pageSetup").classList.add("hidden");el("creatorDashboard").classList.remove("hidden");
+   el("creatorPageTitle").textContent=existing.page_name;el("creatorHandle").textContent="@"+existing.handle;
+   el("creatorPageDescription").textContent=existing.bio||"Manage your creator content and audience.";
+   el("creatorAvatarPreview").src=existing.logo_url||"";el("creatorCoverPreview").src=existing.cover_url||"";
+   el("setupStatus").textContent="Your Creator Page is ready.";
+   void loadDashboardData(user,existing);
+   return;
+  }
+  const [logo,cover]=await Promise.all([
+   uploadCreatorImage(el("pageAvatar").files[0],user.id,"profile"),
+   uploadCreatorImage(el("pageCover").files[0],user.id,"cover")
+  ]);
+  const {data:page,error}=await supabase.from("creator_pages").insert({
+   user_id:user.id,page_name:pageName,handle,bio:el("pageDescription").value.trim(),
+   logo_url:logo||(user.user_metadata?.avatar_url||user.user_metadata?.picture||null),
+   cover_url:cover||null,status:"active"
+  }).select("*").single();
   if(error)throw error;
-  el("setupStatus").textContent="Your Creator Page has been created.";
-  await load();
- }catch(error){el("setupStatus").textContent="Could not create page: "+error.message;button.disabled=false;}
+  currentCreatorPage=page;currentCreatorUser=user;
+  el("pageSetup").classList.add("hidden");el("creatorDashboard").classList.remove("hidden");
+  el("creatorPageTitle").textContent=page.page_name;el("creatorHandle").textContent="@"+page.handle;
+  el("creatorPageDescription").textContent=page.bio||"Manage your creator content and audience.";
+  el("creatorAvatarPreview").src=page.logo_url||"";el("creatorCoverPreview").src=page.cover_url||"";
+  el("editAvatarPreview").src=el("creatorAvatarPreview").src;el("editCoverPreview").src=el("creatorCoverPreview").src;
+  el("setupStatus").textContent="Your Creator Page has been created successfully.";
+  // Dashboard data loads in the background; page creation does not wait for analytics or comments.
+  void loadDashboardData(user,page);
+ }catch(error){
+  el("setupStatus").textContent="Could not create page: "+(error.message||"Please try again.");
+ }finally{
+  button.disabled=false;
+ }
 });
 load();supabase.auth.onAuthStateChange(()=>load());
 </script></body></html>
