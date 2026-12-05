@@ -79,19 +79,56 @@ savedTab.addEventListener("click",()=>{savedTab.classList.add("active");historyT
 document.getElementById("settingsToggle").addEventListener("click",()=>{const p=document.getElementById("settingsPanel"),open=p.classList.toggle("hidden")===false;document.getElementById("settingsToggle").setAttribute("aria-expanded",String(open));document.getElementById("settingsArrow").textContent=open?"−":"＋";});
 </script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
 const status=document.getElementById("status"),signedOut=document.getElementById("signedOut"),signedIn=document.getElementById("signedIn");
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
-document.getElementById("googleLogin").addEventListener("click",async()=>{try{status.textContent="Google সাইন-ইন পেজ খোলা হচ্ছে…";await signInWithRedirect(auth,provider);}catch(e){status.textContent=readableError(e);}});
-try{await getRedirectResult(auth);}catch(e){status.textContent=readableError(e);}
-function makeCard(data){const card=document.createElement("article");card.style.cssText="padding:13px;margin:10px 0;border:1px solid #405873;border-radius:12px;background:#0d1a2a";const title=document.createElement("strong");title.textContent=data.title||"Untitled content";title.style.display="block";const desc=document.createElement("p");desc.className="muted";desc.textContent=data.desc||"";const meta=document.createElement("small");meta.style.color="#9fb1c8";meta.textContent=[data.type,data.creator,data.price].filter(Boolean).join(" · ");card.append(title,desc,meta);return card;}
-async function loadPersonalLists(user){for(const spec of [{collection:"watchHistory",list:"historyList",empty:"historyEmpty",date:"lastViewedAt"},{collection:"savedVideos",list:"savedList",empty:"savedEmpty",date:"savedAt"}]){const root=document.getElementById(spec.list),empty=document.getElementById(spec.empty);root.replaceChildren();try{const q=query(collection(db,"users",user.uid,spec.collection),orderBy(spec.date,"desc"),limit(50));const snap=await getDocs(q);empty.classList.toggle("hidden",!snap.empty);snap.forEach(entry=>root.append(makeCard(entry.data())));}catch(e){empty.classList.remove("hidden");empty.textContent="তথ্য লোড করা যায়নি: "+readableError(e);}}}
-onAuthStateChanged(auth,async user=>{signedOut.classList.toggle("hidden",!!user);signedIn.classList.toggle("hidden",!user);if(!user)return;document.getElementById("avatar").src=user.photoURL||"";document.getElementById("userEmail").textContent=user.email||"";try{const snap=await getDoc(doc(db,"users",user.uid)),data=snap.exists()?snap.data():{};const name=data.displayName||user.displayName||"আমার প্রোফাইল";document.getElementById("profileName").textContent=name;document.getElementById("displayName").value=name;document.getElementById("bio").value=data.bio||"";if(!snap.exists())await setDoc(doc(db,"users",user.uid),{displayName:user.displayName||"",email:user.email||"",photoURL:user.photoURL||"",bio:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});await loadPersonalLists(user);status.textContent="আপনি সাইন ইন করেছেন। এটি আপনার ব্যক্তিগত প্রোফাইল।";}catch(e){status.textContent="প্রোফাইল ডেটা পড়া যায়নি: "+readableError(e)+" Firebase Firestore Rules পরীক্ষা করুন।";}});
-document.getElementById("profileForm").addEventListener("submit",async e=>{e.preventDefault();const user=auth.currentUser;if(!user)return;const button=document.getElementById("saveProfile");button.disabled=true;status.textContent="সংরক্ষণ হচ্ছে…";try{await setDoc(doc(db,"users",user.uid),{displayName:document.getElementById("displayName").value.trim(),email:user.email||"",photoURL:user.photoURL||"",bio:document.getElementById("bio").value.trim(),updatedAt:serverTimestamp()},{merge:true});document.getElementById("profileName").textContent=document.getElementById("displayName").value.trim();status.textContent="আপনার প্রোফাইল সফলভাবে সংরক্ষিত হয়েছে।";}catch(err){status.textContent="সংরক্ষণ করা যায়নি: "+readableError(err)+" Firestore Rules পরীক্ষা করুন.";}finally{button.disabled=false;}});
-document.getElementById("logout").addEventListener("click",async()=>{try{await signOut(auth);status.textContent="আপনি সাইন আউট করেছেন।";}catch(e){status.textContent=readableError(e);}});
-function readableError(e){if(e.code==="auth/unauthorized-domain")return "এই ওয়েবসাইটের ডোমেইন Firebase Authentication → Settings → Authorized domains-এ যোগ করুন।";if(e.code==="auth/operation-not-allowed")return "Firebase Authentication-এ Google provider চালু করুন।";if(e.code==="permission-denied")return "Firestore Security Rules আপডেট ও Publish করুন।";return e.message||"একটি সমস্যা হয়েছে।";}
+const googleLogin=document.getElementById("googleLogin");
+googleLogin.addEventListener("click",async()=>{
+  googleLogin.disabled=true;status.textContent="Google সাইন-ইন পেজ খোলা হচ্ছে…";
+  const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/profile.html",queryParams:{prompt:"select_account"}}});
+  if(error){status.textContent="সাইন-ইন করা যায়নি: "+error.message;googleLogin.disabled=false;}
+});
+function makeCard(data){
+ const card=document.createElement("article");card.style.cssText="padding:13px;margin:10px 0;border:1px solid #405873;border-radius:12px;background:#0d1a2a";
+ const title=document.createElement("strong");title.textContent=data.title||"Untitled content";title.style.display="block";
+ const desc=document.createElement("p");desc.className="muted";desc.textContent=data.description||"";
+ const meta=document.createElement("small");meta.style.color="#9fb1c8";meta.textContent=[data.type,data.creator,data.price].filter(Boolean).join(" · ");
+ card.append(title,desc,meta);return card;
+}
+async function loadPersonalLists(user){
+ for(const spec of [{table:"watch_history",list:"historyList",empty:"historyEmpty",date:"last_viewed_at"},{table:"saved_items",list:"savedList",empty:"savedEmpty",date:"saved_at"}]){
+  const root=document.getElementById(spec.list),empty=document.getElementById(spec.empty);root.replaceChildren();
+  const {data,error}=await supabase.from(spec.table).select("*").eq("user_id",user.id).order(spec.date,{ascending:false}).limit(50);
+  if(error){empty.classList.remove("hidden");empty.textContent="তথ্য লোড করা যায়নি: "+error.message;continue;}
+  empty.classList.toggle("hidden",data.length!==0);data.forEach(entry=>root.append(makeCard(entry)));
+ }
+}
+async function showUser(user){
+ signedOut.classList.toggle("hidden",!!user);signedIn.classList.toggle("hidden",!user);
+ if(!user)return;
+ const meta=user.user_metadata||{},name=meta.full_name||meta.name||"আমার প্রোফাইল",avatar=meta.avatar_url||meta.picture||"";
+ document.getElementById("avatar").src=avatar;document.getElementById("userEmail").textContent=user.email||"";
+ const {data:existing,error:readError}=await supabase.from("profiles").select("*").eq("id",user.id).maybeSingle();
+ if(readError){status.textContent="প্রোফাইল পড়া যায়নি: "+readError.message;return;}
+ const row={id:user.id,display_name:existing?.display_name||name,email:user.email||"",avatar_url:existing?.avatar_url||avatar,bio:existing?.bio||"",updated_at:new Date().toISOString()};
+ const {error:saveError}=await supabase.from("profiles").upsert(row,{onConflict:"id"});
+ if(saveError){status.textContent="প্রোফাইল তৈরি করা যায়নি: "+saveError.message;return;}
+ document.getElementById("profileName").textContent=row.display_name;document.getElementById("displayName").value=row.display_name;document.getElementById("bio").value=row.bio;
+ await loadPersonalLists(user);status.textContent="আপনি সাইন ইন করেছেন। এটি আপনার ব্যক্তিগত প্রোফাইল।";
+}
+document.getElementById("profileForm").addEventListener("submit",async e=>{
+ e.preventDefault();const {data:{user}}=await supabase.auth.getUser();if(!user)return;
+ const button=document.getElementById("saveProfile");button.disabled=true;status.textContent="সংরক্ষণ হচ্ছে…";
+ const displayName=document.getElementById("displayName").value.trim();
+ const {error}=await supabase.from("profiles").upsert({id:user.id,display_name:displayName,email:user.email||"",avatar_url:user.user_metadata?.avatar_url||user.user_metadata?.picture||"",bio:document.getElementById("bio").value.trim(),updated_at:new Date().toISOString()},{onConflict:"id"});
+ if(error)status.textContent="সংরক্ষণ করা যায়নি: "+error.message;
+ else{document.getElementById("profileName").textContent=displayName;status.textContent="আপনার প্রোফাইল সফলভাবে সংরক্ষিত হয়েছে।";}
+ button.disabled=false;
+});
+document.getElementById("logout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();status.textContent=error?"সাইন আউট করা যায়নি: "+error.message:"আপনি সাইন আউট করেছেন।";});
+const {data:{session},error}=await supabase.auth.getSession();
+if(error)status.textContent="সেশন যাচাই করা যায়নি: "+error.message;
+await showUser(session?.user||null);
+supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);});
 </script>
 </body></html>
