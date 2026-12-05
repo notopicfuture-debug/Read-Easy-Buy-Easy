@@ -104,7 +104,7 @@ async function load(){
   const l=likes.count||0,c=comments.count||0,sh=shares.count||0;likesTotal+=l;commentsTotal+=c;sharesTotal+=sh;
   uploads.append(card(post.title,post.content_type+" · "+post.price+" · "+new Date(post.created_at).toLocaleDateString()));
   analytics.append(card(post.title,"Likes: "+fmt(l)+" · Comments: "+fmt(c)+" · Shares: "+fmt(sh)));
-  for(const row of rows.data||[]){const {data:profile}=await supabase.from("profiles").select("display_name").eq("id",row.user_id).maybeSingle();commentsRoot.append(card(profile?.display_name||"User",row.body+" · "+post.title));}
+  for(const row of rows.data||[]){const {data:profile}=await supabase.from("public_profiles").select("display_name").eq("id",row.user_id).maybeSingle();commentsRoot.append(card(profile?.display_name||"User",row.body+" · "+post.title));}
  }
  el("totalLikes").textContent=fmt(likesTotal);el("totalComments").textContent=fmt(commentsTotal);el("totalViews").textContent="0";
  if(!commentsRoot.childNodes.length)commentsRoot.textContent="এখনো কোনো মন্তব্য নেই।";
