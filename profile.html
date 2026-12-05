@@ -122,12 +122,6 @@ async function showUser(user){
  document.getElementById("profileName").textContent=row.display_name;document.getElementById("displayName").value=row.display_name;document.getElementById("avatarUrl").value=row.avatar_url||"";document.getElementById("bio").value=row.bio;document.getElementById("bioCount").textContent=String(row.bio.length);document.getElementById("accountEmail").value=user.email||"";document.getElementById("avatar").src=row.avatar_url||"";
 
  await loadPersonalLists(user);
- const {count:connectorCount}=await supabase.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",user.id);
- document.getElementById("connectorCount").textContent=Number(connectorCount||0).toLocaleString();
- const {data:connectors}=await supabase.from("connections").select("connector_id,created_at").eq("creator_id",user.id).order("created_at",{ascending:false}).limit(100);
- const ids=(connectors||[]).map(x=>x.connector_id);const list=document.getElementById("connectorList");list.replaceChildren();
- if(!ids.length)list.textContent="No one has connected with you yet.";
- else{const {data:people}=await supabase.from("public_profiles").select("id,display_name,avatar_url").in("id",ids);for(const person of people||[]){const row=document.createElement("div");row.style.cssText="padding:9px 0;border-bottom:1px solid #405873";row.textContent=person.display_name||"User";list.append(row);}}
  const {data:notices}=await supabase.from("notifications").select("id,message,is_read,created_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(30);
  const noticeRoot=document.getElementById("notificationList");noticeRoot.replaceChildren();
  if(!notices?.length)noticeRoot.textContent="No notifications yet.";
