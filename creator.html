@@ -7,7 +7,15 @@
 <style>
 :root{--bg:#0b1220;--panel:#14243a;--panel2:#0d1a2a;--line:#405873;--text:#edf4ff;--muted:#a9bad0;--mint:#65e2d0;--gold:#ffd27a}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:15px 14px 40px}
-main{width:min(980px,100%);margin:0 auto}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:13px;font-weight:700}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:12px;font:inherit}.field textarea{min-height:90px;resize:vertical}.setup-card{max-width:680px;margin:24px auto}.preview-cover{width:100%;height:130px;object-fit:cover;border-radius:12px;background:#20334c}.preview-avatar{width:76px;height:76px;object-fit:cover;border-radius:50%;border:3px solid #477b7c;background:#20334c;margin-top:-38px;margin-left:16px;position:relative}.action-row{display:flex;gap:10px;flex-wrap:wrap}.action-row button{border:1px solid #24b8a5;border-radius:10px;background:#087d70;color:white;padding:11px 14px;font:inherit;font-weight:700}.action-row button.secondary{background:#1b2d45;border-color:var(--line)}.verify-line{padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);margin:12px 0}.category-tabs{display:flex;gap:7px;overflow-x:auto;padding:8px 0 12px}.category-tabs button{flex:0 0 auto;border:1px solid var(--line);border-radius:10px;background:#15243a;color:#c8d7e8;padding:9px 12px;font:inherit;font-size:12px;font-weight:700}.category-tabs button.active{background:#164b4a;border-color:var(--mint);color:#9af5e9}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-weight:850;font-size:18px}.brand span{color:var(--gold)}a{color:var(--mint);text-decoration:none}
+main{width:min(980px,100%);margin:0 auto}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:13px;font-weight:700}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:12px;font:inherit}.field textarea{min-height:90px;resize:vertical}.setup-card{max-width:680px;margin:24px auto}.preview-cover{width:100%;height:130px;object-fit:cover;border-radius:12px;background:#20334c}.preview-avatar{width:76px;height:76px;object-fit:cover;border-radius:50%;border:3px solid #477b7c;background:#20334c;margin-top:-38px;margin-left:16px;position:relative}
+.cover-upload-box{display:flex;position:relative;width:100%;height:150px;cursor:pointer;border:2px dashed #66819d;border-radius:12px;background:#0d1a2a;overflow:hidden;align-items:center;justify-content:center}
+.cover-upload-box .preview-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22}
+.upload-camera{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#edf4ff;font-size:26px;text-shadow:0 1px 5px #000}
+.upload-camera small{font-size:12px;font-weight:750}
+.avatar-upload-box{position:relative;display:flex;width:88px;height:88px;margin-top:12px;cursor:pointer;align-items:center;justify-content:center;border:2px dashed #66819d;border-radius:50%;background:#0d1a2a}
+.avatar-upload-box .preview-avatar{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;opacity:.25}
+.avatar-camera{font-size:23px}
+.action-row{display:flex;gap:10px;flex-wrap:wrap}.action-row button{border:1px solid #24b8a5;border-radius:10px;background:#087d70;color:white;padding:11px 14px;font:inherit;font-weight:700}.action-row button.secondary{background:#1b2d45;border-color:var(--line)}.verify-line{padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);margin:12px 0}.category-tabs{display:flex;gap:7px;overflow-x:auto;padding:8px 0 12px}.category-tabs button{flex:0 0 auto;border:1px solid var(--line);border-radius:10px;background:#15243a;color:#c8d7e8;padding:9px 12px;font:inherit;font-size:12px;font-weight:700}.category-tabs button.active{background:#164b4a;border-color:var(--mint);color:#9af5e9}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-weight:850;font-size:18px}.brand span{color:var(--gold)}a{color:var(--mint);text-decoration:none}
 .hero{padding:20px;border:1px solid #397b78;border-radius:19px;background:linear-gradient(120deg,#153d46,#1b2d50);display:flex;justify-content:space-between;align-items:center;gap:16px}.eyebrow{font-size:11px;letter-spacing:1.6px;color:#9af5e9;font-weight:800}.hero h1{font-size:clamp(23px,4vw,32px);margin:5px 0}.hero p{color:#c2d7df;font-size:13px;margin:0;line-height:1.5}.hero-icon{font-size:42px;flex:0 0 auto}
 .notice{margin:13px 0;padding:11px 13px;border:1px solid #53627b;border-radius:11px;background:#111e31;color:#b8c9dc;font-size:12px;line-height:1.55}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:14px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}.stat .ico{font-size:19px}.stat strong{display:block;font-size:23px;margin:5px 0 1px}.stat span{font-size:12px;color:var(--muted)}
@@ -27,12 +35,17 @@ footer{color:#71869f;text-align:center;font-size:11px;padding:18px 0}
  <div class="eyebrow">CREATE YOUR CREATOR PAGE</div><h1 style="margin:6px 0">Set Up Your Page</h1><p class="muted">Your name and handle are filled from your signed-in account. You can edit them later.</p>
  <form id="creatorSetupForm">
   <div style="position:relative;margin:14px 0 18px">
-   <img id="setupCoverPreview" class="preview-cover" alt="Cover photo preview">
-   <label for="pageCover" style="display:inline-block;margin-top:8px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12px;font-weight:700;cursor:pointer">Upload Cover Photo</label>
+   <label for="pageCover" class="cover-upload-box" aria-label="Choose cover photo">
+    <img id="setupCoverPreview" class="preview-cover" alt="Cover photo preview">
+    <span class="upload-camera"><span aria-hidden="true">📷</span><small>Upload Cover Photo</small></span>
+   </label>
    <input id="pageCover" type="file" accept="image/png,image/jpeg,image/webp" style="display:none">
-   <img id="setupAvatarPreview" class="preview-avatar" alt="Profile picture preview">
-   <div><label for="pageAvatar" style="display:inline-block;margin-top:8px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12px;font-weight:700;cursor:pointer">Upload Profile Picture</label>
-   <input id="pageAvatar" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"></div>
+   <label for="pageAvatar" class="avatar-upload-box" aria-label="Choose profile picture">
+    <img id="setupAvatarPreview" class="preview-avatar" alt="Profile picture preview">
+    <span class="upload-camera avatar-camera" aria-hidden="true">📷</span>
+   </label>
+   <input id="pageAvatar" type="file" accept="image/png,image/jpeg,image/webp" style="display:none">
+   <p class="muted" style="margin:8px 0">Tap the camera icons to choose photos from your phone or computer.</p>
   </div>
   <div class="field"><label for="pageName">Your Name</label><input id="pageName" maxlength="80" required placeholder="Your account name"></div>
   <div class="field"><label for="pageHandle">Your Handle</label><input id="pageHandle" maxlength="30" required pattern="[A-Za-z0-9_\.]+" placeholder="yourhandle"><small class="muted">Automatically created from your account name. You can edit it later.</small></div>
@@ -45,11 +58,17 @@ footer{color:#71869f;text-align:center;font-size:11px;padding:18px 0}
 <div id="creatorDashboard" class="hidden">
 <div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><a href="profile.html">← My Profile</a></div>
 <section class="panel" style="padding:0;overflow:hidden">
- <img id="creatorCoverPreview" class="preview-cover" alt="Creator cover photo">
+ <label for="editPageCover" class="cover-upload-box" style="border:0;border-radius:0;height:150px" aria-label="Change cover photo">
+  <img id="creatorCoverPreview" class="preview-cover" alt="Creator cover photo">
+  <span class="upload-camera">📷<small>Change Cover Photo</small></span>
+ </label>
  <div style="padding:0 17px 16px">
   <div class="action-row" style="margin-top:9px"><button type="button" class="secondary" id="editCreatorProfile">Edit Profile</button></div>
   <div style="display:flex;align-items:center;gap:12px">
-   <img id="creatorAvatarPreview" class="preview-avatar" alt="Creator profile picture" style="margin:0;width:76px;height:76px">
+   <label for="editPageAvatar" class="avatar-upload-box" style="margin:0;flex:0 0 76px;width:76px;height:76px" aria-label="Change profile picture">
+   <img id="creatorAvatarPreview" class="preview-avatar" alt="Creator profile picture" style="margin:0;width:76px;height:76px;opacity:.35">
+   <span class="upload-camera avatar-camera">📷</span>
+  </label>
    <div><div class="eyebrow">CREATOR SPACE</div><h1 id="creatorPageTitle" style="margin:4px 0">Your Creator Page</h1><p id="creatorHandle" class="muted" style="margin:0"></p></div>
   </div>
   <p id="creatorPageDescription" class="muted">Manage your content, audience, comments, and earnings in one place.</p>
@@ -60,8 +79,8 @@ footer{color:#71869f;text-align:center;font-size:11px;padding:18px 0}
  <div class="field"><label for="editPageName">Name</label><input id="editPageName" maxlength="80"></div>
  <div class="field"><label for="editPageHandle">Handle</label><input id="editPageHandle" maxlength="30" pattern="[A-Za-z0-9_\\.]+"></div>
  <div class="field"><label for="editPageBio">Description</label><textarea id="editPageBio" maxlength="500"></textarea></div>
- <div class="field"><label for="editPageAvatar">Profile Picture</label><input id="editPageAvatar" type="file" accept="image/png,image/jpeg,image/webp"></div>
- <div class="field"><label for="editPageCover">Cover Photo</label><input id="editPageCover" type="file" accept="image/png,image/jpeg,image/webp"></div>
+ <div class="field"><label>Profile Picture</label><label for="editPageAvatar" class="avatar-upload-box" style="margin:0"><img id="editAvatarPreview" class="preview-avatar" alt="Profile picture preview" style="margin:0;width:100%;height:100%;opacity:.3"><span class="upload-camera avatar-camera">📷</span></label><input id="editPageAvatar" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"></div>
+ <div class="field"><label>Cover Photo</label><label for="editPageCover" class="cover-upload-box"><img id="editCoverPreview" class="preview-cover" alt="Cover photo preview" style="opacity:.25"><span class="upload-camera">📷<small>Choose Cover Photo</small></span></label><input id="editPageCover" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"></div>
  <div class="action-row"><button type="button" id="saveCreatorProfile">Save Changes</button><button type="button" class="secondary" id="cancelCreatorEdit">Cancel</button></div>
  <p id="editProfileStatus" class="muted" role="status"></p>
 </section>
@@ -138,7 +157,9 @@ function previewFile(inputId, imageId){
  });
 }
 previewFile("pageAvatar","setupAvatarPreview");previewFile("pageCover","setupCoverPreview");
-previewFile("editPageAvatar","creatorAvatarPreview");previewFile("editPageCover","creatorCoverPreview");
+previewFile("editPageAvatar","editAvatarPreview");previewFile("editPageCover","editCoverPreview");
+el("editPageAvatar").addEventListener("change",()=>{const file=el("editPageAvatar").files?.[0];if(file)el("creatorAvatarPreview").src=URL.createObjectURL(file);});
+el("editPageCover").addEventListener("change",()=>{const file=el("editPageCover").files?.[0];if(file)el("creatorCoverPreview").src=URL.createObjectURL(file);});
 el("editCreatorProfile").addEventListener("click",()=>{
  el("editPageName").value=currentCreatorPage?.page_name||"";
  el("editPageHandle").value=currentCreatorPage?.handle||"";
@@ -160,8 +181,8 @@ el("saveCreatorProfile").addEventListener("click",async()=>{
   currentCreatorPage=data;
   el("creatorPageTitle").textContent=data.page_name;el("creatorHandle").textContent="@"+data.handle;
   el("creatorPageDescription").textContent=data.bio||"Manage your creator content and audience.";
-  if(data.logo_url)el("creatorAvatarPreview").src=data.logo_url;
-  if(data.cover_url)el("creatorCoverPreview").src=data.cover_url;
+  if(data.logo_url){el("creatorAvatarPreview").src=data.logo_url;el("editAvatarPreview").src=data.logo_url;}
+  if(data.cover_url){el("creatorCoverPreview").src=data.cover_url;el("editCoverPreview").src=data.cover_url;}
   el("editCreatorPanel").classList.add("hidden");el("editProfileStatus").textContent="Profile updated.";
  }catch(error){el("editProfileStatus").textContent="Could not save changes: "+error.message;}
  button.disabled=false;
@@ -205,6 +226,8 @@ async function load(){
  el("creatorPageDescription").textContent=page.bio||"Manage your creator content and audience.";
  el("creatorAvatarPreview").src=page.logo_url||session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture||"";
  el("creatorCoverPreview").src=page.cover_url||"";
+ el("editAvatarPreview").src=el("creatorAvatarPreview").src;
+ el("editCoverPreview").src=el("creatorCoverPreview").src;
  const statusRoot=el("creatorStatusDetails");statusRoot.replaceChildren();
  statusRoot.append(card("Page Name",page.page_name),card("Handle","@"+page.handle),card("Email",session.user.email||""),card("Page Status",page.status==="active"?"Active":"Draft"));
  const {data:posts,error}=await supabase.from("content_posts").select("*").eq("user_id",session.user.id).order("created_at",{ascending:false});
