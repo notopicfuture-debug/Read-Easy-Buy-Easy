@@ -344,7 +344,8 @@ uploadForm.addEventListener("submit",async e=>{
   }
   const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");const combined=saved.concat(additions.map(({videoUrl,pdfUrl,fileUrl,materialUrl,...item})=>item));
   try{localStorage.setItem(localUploadKey,JSON.stringify(combined));}catch(storageError){throw new Error("This upload is too large for this browser's temporary storage. Please use a smaller thumbnail.");}
-  additions.forEach(item=>{items.unshift(item);});\n  window.dispatchEvent(new CustomEvent("reb:uploads-ready",{detail:{items:additions}}));
+  additions.forEach(item=>{items.unshift(item);});
+  window.dispatchEvent(new CustomEvent("reb:uploads-ready",{detail:{items:additions}}));
   renderHomeFeed();msg.textContent="Published on this browser. "+(additions.some(item=>item.videoId)?"Your product video is attached. ":"")+"Shared online publishing will work after the database is connected.";
   uploadForm.reset();updateAds("bookPrice","bookAds","bookAmount");updateAds("coursePrice","courseAds","courseAmount");document.getElementById("digitalAmount").hidden=true;
   setTimeout(closeUpload,1800);
@@ -422,7 +423,8 @@ function renderHomeFeed(){
   card.querySelector(".card-title").textContent=item.title;card.querySelector(".card-desc").textContent=item.desc;card.querySelector(".meta span").textContent=(item.author?item.author+" · ":"")+(item.creator||"Creator")+" · "+item.price;
   const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
  });
- window.dispatchEvent(new CustomEvent("reb:feed-rendered"));\n}
+ window.dispatchEvent(new CustomEvent("reb:feed-rendered"));
+}
 function restoreLocalUploads(){try{const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");saved.forEach(x=>{if(x&&x.title&&x.type)items.unshift(x);});restoreVideoUrls(saved);}catch(e){console.warn("Could not restore local uploads",e);}}
 restoreLocalUploads();renderHomeFeed();
 document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{
