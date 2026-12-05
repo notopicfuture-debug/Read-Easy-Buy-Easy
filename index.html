@@ -430,7 +430,7 @@ restoreLocalUploads();renderHomeFeed();
 document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll("nav button").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
  const label=button.querySelector(".label").textContent;
- if(label==="Upload"){openUpload();return;}
+ if(label==="Upload"){window.location.href="creator.html";return;}
  if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
  if(label==="Book"){activeFeedFilter="Book";activeBookCategory="All Books";bookSearchTerm="";document.getElementById("bookSearchInput").value="";renderHomeFeed();return;}
  if(label==="Course"){activeFeedFilter="Course";activeCourseCategory="All Courses";courseSearchTerm="";document.getElementById("courseSearchInput").value="";renderHomeFeed();return;}
@@ -503,6 +503,13 @@ async function renderPost(post){
 }
 async function loadRemotePosts(){if(loadingPosts)return;loadingPosts=true;try{let allowedIds=null;if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)throw connectionError;allowedIds=[socialUser.id,...(connections||[]).map(x=>x.creator_id)];}let query=supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(50);if(allowedIds)query=query.in("user_id",allowedIds);const {data,error}=await query;if(error)throw error;remotePosts=data||[];const cards=await Promise.all(remotePosts.map(renderPost));feedRoot.querySelectorAll("[data-remote-post-id]").forEach(x=>x.remove());feedRoot.prepend(...cards);}catch(e){console.warn("Social feed unavailable:",e.message);}finally{loadingPosts=false;}}
 window.addEventListener("reb:uploads-ready",e=>publishItems(e.detail.items||[]));window.addEventListener("reb:feed-rendered",()=>{if(remotePosts.length)loadRemotePosts();});
-const {data:{session}}=await supabase.auth.getSession();socialUser=session?.user||null;supabase.auth.onAuthStateChange((_e,session)=>{socialUser=session?.user||null;loadRemotePosts();});await loadRemotePosts();
+const {data:{session}}=await supabase.auth.getSession();socialUser=session?.user||null;
+if(new URLSearchParams(location.search).get("creatorUpload")==="1"){
+ if(!socialUser){location.href="profile.html";throw new Error("Sign in required");}
+ const {data:creatorPage,error:creatorPageError}=await supabase.from("creator_pages").select("id").eq("user_id",socialUser.id).maybeSingle();
+ if(creatorPageError||!creatorPage){location.href="creator.html";throw new Error("A Creator Page is required before uploading.");}
+ openUpload();
+}
+supabase.auth.onAuthStateChange((_e,session)=>{socialUser=session?.user||null;loadRemotePosts();});await loadRemotePosts();
 </script></body>
 </html>
