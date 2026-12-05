@@ -287,7 +287,7 @@ el("sendVerification").addEventListener("click",async()=>{
  const user=await refreshUser();if(!user?.email){el("setupStatus").textContent="No email address is available for this account.";return;}
  reauthVerifiedUserId=null;updateVerification(user);
  const button=el("sendVerification");button.disabled=true;el("setupStatus").textContent="Sending a fresh verification code…";
- const {error}=await supabase.auth.reauthenticate();
+ const {error}=await supabase.auth.signInWithOtp({email:user.email,options:{shouldCreateUser:false}});
  button.disabled=false;
  el("setupStatus").textContent=error?"Could not send verification code: "+error.message:"A 6-digit verification code has been sent to "+user.email+". Check your inbox and spam folder.";
 });
