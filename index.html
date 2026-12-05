@@ -432,7 +432,7 @@ document.querySelectorAll("nav button").forEach(button=>button.addEventListener(
  if(label==="Book"){activeFeedFilter="Book";activeBookCategory="All Books";bookSearchTerm="";document.getElementById("bookSearchInput").value="";renderHomeFeed();return;}
  if(label==="Course"){activeFeedFilter="Course";activeCourseCategory="All Courses";courseSearchTerm="";document.getElementById("courseSearchInput").value="";renderHomeFeed();return;}
  if(label==="Digital Product"){activeFeedFilter="Digital Product";activeDigitalCategory="All Digital Products";digitalSearchTerm="";document.getElementById("digitalSearchInput").value="";renderHomeFeed();return;}
- if(label==="Profile"){alert("Profile page will be connected in the next step.");}
+ if(label==="Profile"){window.location.href="profile.html";return;}
 }));
 
 </script>
