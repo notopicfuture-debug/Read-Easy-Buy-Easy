@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1220">
@@ -7,7 +7,7 @@
 <style>
 :root{--bg:#0b1220;--panel:#14243a;--panel2:#0d1a2a;--line:#405873;--text:#edf4ff;--muted:#a9bad0;--mint:#65e2d0;--gold:#ffd27a}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:15px 14px 40px}
-main{width:min(980px,100%);margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-weight:850;font-size:18px}.brand span{color:var(--gold)}a{color:var(--mint);text-decoration:none}
+main{width:min(980px,100%);margin:0 auto}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:13px;font-weight:700}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:12px;font:inherit}.field textarea{min-height:90px;resize:vertical}.setup-card{max-width:680px;margin:24px auto}.preview-cover{width:100%;height:130px;object-fit:cover;border-radius:12px;background:#20334c}.preview-avatar{width:76px;height:76px;object-fit:cover;border-radius:50%;border:3px solid #477b7c;background:#20334c;margin-top:-38px;margin-left:16px;position:relative}.action-row{display:flex;gap:10px;flex-wrap:wrap}.action-row button{border:1px solid #24b8a5;border-radius:10px;background:#087d70;color:white;padding:11px 14px;font:inherit;font-weight:700}.action-row button.secondary{background:#1b2d45;border-color:var(--line)}.verify-line{padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);margin:12px 0}.category-tabs{display:flex;gap:7px;overflow-x:auto;padding:8px 0 12px}.category-tabs button{flex:0 0 auto;border:1px solid var(--line);border-radius:10px;background:#15243a;color:#c8d7e8;padding:9px 12px;font:inherit;font-size:12px;font-weight:700}.category-tabs button.active{background:#164b4a;border-color:var(--mint);color:#9af5e9}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-weight:850;font-size:18px}.brand span{color:var(--gold)}a{color:var(--mint);text-decoration:none}
 .hero{padding:20px;border:1px solid #397b78;border-radius:19px;background:linear-gradient(120deg,#153d46,#1b2d50);display:flex;justify-content:space-between;align-items:center;gap:16px}.eyebrow{font-size:11px;letter-spacing:1.6px;color:#9af5e9;font-weight:800}.hero h1{font-size:clamp(23px,4vw,32px);margin:5px 0}.hero p{color:#c2d7df;font-size:13px;margin:0;line-height:1.5}.hero-icon{font-size:42px;flex:0 0 auto}
 .notice{margin:13px 0;padding:11px 13px;border:1px solid #53627b;border-radius:11px;background:#111e31;color:#b8c9dc;font-size:12px;line-height:1.55}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:14px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}.stat .ico{font-size:19px}.stat strong{display:block;font-size:23px;margin:5px 0 1px}.stat span{font-size:12px;color:var(--muted)}
@@ -23,56 +23,74 @@ footer{color:#71869f;text-align:center;font-size:11px;padding:18px 0}
 .live-list{display:grid;gap:9px;margin-top:12px}.live-card{padding:12px;border:1px solid #405873;border-radius:12px;background:#0d1a2a}.live-card strong{display:block;margin-bottom:4px}.live-meta{color:#9fb1c8;font-size:12px;line-height:1.6}</style>
 </head>
 <body><main>
-<div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><a href="profile.html">← আমার প্রোফাইল</a></div>
+<section id="pageSetup" class="panel setup-card hidden">
+ <div class="eyebrow">CREATE YOUR CREATOR PAGE</div><h1 style="margin:6px 0">Set Up Your Page</h1><p class="muted">Complete your page details and verify your email before creating your Creator Page.</p>
+ <form id="creatorSetupForm">
+  <div class="field"><label for="pageName">Page Name</label><input id="pageName" maxlength="80" required placeholder="Enter your page name"></div>
+  <div class="field"><label for="pageHandle">Handle</label><input id="pageHandle" maxlength="30" required pattern="[A-Za-z0-9_\.]+" placeholder="yourhandle"><small class="muted">Use letters, numbers, periods, or underscores.</small></div>
+  <div class="field"><label for="pageDescription">Description</label><textarea id="pageDescription" maxlength="500" placeholder="Tell people about your page"></textarea></div>
+  <div class="field"><label for="pageAvatar">Profile Photo</label><input id="pageAvatar" type="file" accept="image/png,image/jpeg,image/webp"></div>
+  <div class="field"><label for="pageCover">Cover Photo</label><input id="pageCover" type="file" accept="image/png,image/jpeg,image/webp"></div>
+  <div class="verify-line"><strong>Email Verification</strong><p id="emailVerifyText" class="muted">Checking your email verification status…</p><div class="action-row"><button type="button" id="sendVerification" class="secondary">Send Verification Email</button><button type="button" id="checkVerification" class="secondary">I Have Verified — Check Again</button></div></div>
+  <div class="action-row"><button id="createCreatorPage" type="submit" disabled>Create Page</button></div>
+  <p id="setupStatus" class="muted" role="status" aria-live="polite"></p>
+ </form>
+</section>
+<div id="creatorDashboard" class="hidden">
+<div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><a href="profile.html">← My Profile</a></div>
 <section class="hero">
-<div><div class="eyebrow">CREATOR SPACE</div><h1>আপনার Create Page</h1><p>আপনার কনটেন্ট, দর্শক, মন্তব্য ও আয়ের হিসাব—সব এক জায়গায়।</p></div>
+<div><div class="eyebrow">CREATOR SPACE</div><h1 id="creatorPageTitle">Your Creator Page</h1><p id="creatorPageDescription">Manage your content, audience, comments, and earnings in one place.</p></div>
 <div class="hero-icon">✦</div>
 </section>
-<div class="notice">ড্যাশবোর্ডের ডিজাইন তৈরি করা হচ্ছে। Views, Likes, Comments, Uploads ও Wallet-এর বাস্তব তথ্য Supabase সংযোগের পর এখানে দেখানো হবে। এখন কোনো আয় বা পরিসংখ্যান দেখানো হচ্ছে না।</div>
+<div class="notice">Your creator workspace. Metrics are shown only when real data is available.</div>
 
 <section class="stats" aria-label="Creator overview">
-<div class="stat"><span class="ico">▶</span><strong id="totalViews">0</strong><span>মোট Views</span></div>
-<div class="stat"><span class="ico">♡</span><strong id="totalLikes">0</strong><span>মোট Likes</span></div>
-<div class="stat"><span class="ico">▤</span><strong id="totalComments">0</strong><span>মোট Comments</span></div>
-<div class="stat"><span class="ico">৳</span><strong>—</strong><span>মোট Earnings</span></div>
+<div class="stat"><span class="ico">▶</span><strong id="totalViews">0</strong><span>Total Views</span></div>
+<div class="stat"><span class="ico">♡</span><strong id="totalLikes">0</strong><span>Total Likes</span></div>
+<div class="stat"><span class="ico">▤</span><strong id="totalComments">0</strong><span>Total Comments</span></div>
+<div class="stat"><span class="ico">৳</span><strong>—</strong><span>Total Earnings</span></div>
 </section>
 
 <section class="quick" aria-label="Creator shortcuts">
-<a href="index.html"><span class="ico">＋</span><span><strong>নতুন কনটেন্ট আপলোড</strong><small>হোম পেজে গিয়ে Upload নির্বাচন করুন</small></span></a>
-<a href="#wallet" data-tab-link="wallet"><span class="ico">৳</span><span><strong>আমার Wallet</strong><small>আয় ও উত্তোলনের তথ্য</small></span></a>
+<a href="index.html"><span class="ico">＋</span><span><strong>Upload New Content</strong><small>Open the Home page and choose Upload</small></span></a>
+<a href="#wallet" data-tab-link="wallet"><span class="ico">৳</span><span><strong>My Wallet</strong><small>Earnings and withdrawal details</small></span></a>
 </section>
 
 <div class="tabs" role="tablist" aria-label="Creator dashboard sections">
-<button class="tab active" type="button" data-tab="uploads" role="tab" aria-selected="true">আমার Uploads</button>
+<button class="tab active" type="button" data-tab="uploads" role="tab" aria-selected="true">My Content</button>
 <button class="tab" type="button" data-tab="analytics" role="tab" aria-selected="false">Analytics</button>
 <button class="tab" type="button" data-tab="comments" role="tab" aria-selected="false">Comments</button>
-<button class="tab" type="button" data-tab="wallet" role="tab" aria-selected="false">Earnings & Wallet</button>
+<button class="tab" type="button" data-tab="wallet" role="tab" aria-selected="false">Wallet</button>
+<button class="tab" type="button" data-tab="status" role="tab" aria-selected="false">My Status</button>
 </div>
 
 <section class="panel" id="uploadsPanel" data-panel="uploads" role="tabpanel">
-<h2>আমার আপলোড করা কনটেন্ট</h2><p class="muted">বই, কোর্স, ভিডিও ও ডিজিটাল প্রোডাক্ট এক জায়গায় দেখা যাবে।</p>
-<div id="creatorUploads" class="live-list"><div class="empty">আপনার আপলোড লোড হচ্ছে…</div></div>
+<h2>My Content</h2><p class="muted">Choose a category to view the matching content on your Creator Page.</p>
+<div class="category-tabs" id="contentCategories"><button type="button" class="active" data-category="Book">My Book</button><button type="button" data-category="Course">My Course</button><button type="button" data-category="BookCourse">Book & Course</button><button type="button" data-category="Digital Product">Product</button><button type="button" data-category="ProductVideo">Product & Video</button></div>
+<div id="creatorUploads" class="live-list"><div class="empty">Loading your uploads…</div></div>
 </section>
 
 <section class="panel hidden" id="analyticsPanel" data-panel="analytics" role="tabpanel">
-<h2>কনটেন্টের পারফরম্যান্স</h2><p class="muted">প্রতিটি বই, কোর্স, ভিডিও ও পণ্যের Views, Likes এবং Comments আলাদাভাবে দেখা যাবে।</p>
-<div id="creatorAnalytics" class="live-list"><div class="empty">Analytics লোড হচ্ছে…</div></div>
+<h2>Content Analytics</h2><p class="muted">View performance, likes, and comments for each item.</p>
+<div id="creatorAnalytics" class="live-list"><div class="empty">Loading analytics…</div></div>
 </section>
 
 <section class="panel hidden" id="commentsPanel" data-panel="comments" role="tabpanel">
-<h2>দর্শকদের মন্তব্য</h2><p class="muted">কে কী মন্তব্য করেছে, কোন কনটেন্টে করেছে এবং আপনার উত্তর—সব এখানে দেখা যাবে।</p>
-<div id="creatorComments" class="live-list"><div class="empty">Comments লোড হচ্ছে…</div></div>
+<h2>Audience Comments</h2><p class="muted">See what viewers say and which content each comment belongs to.</p>
+<div id="creatorComments" class="live-list"><div class="empty">Loading comments…</div></div>
 </section>
 
 <section class="panel hidden" id="wallet" data-panel="wallet" role="tabpanel">
-<h2>Earnings & Wallet</h2><p class="muted">বই/কোর্স/ডিজিটাল পণ্য বিক্রি এবং অনুমোদিত বিজ্ঞাপন আয়ের হিসাব আলাদা করে দেখানো হবে।</p>
+<h2>Earnings & Wallet</h2><p class="muted">Track eligible ad revenue and sales of books, courses, and digital products separately.</p>
 <div class="wallet" style="margin-top:13px">
-<div class="wallet-main"><small>Available balance</small><strong>৳ 0</strong><small>বাস্তব পেমেন্ট ব্যবস্থা যুক্ত না হওয়া পর্যন্ত আয় গণনা হবে না</small></div>
+<div class="wallet-main"><small>Available balance</small><strong>৳ 0</strong><small>Earnings will appear after the payment system is connected.</small></div>
 <div class="wallet-side"><div><strong>৳ —</strong><small>Pending</small></div><div><strong>৳ —</strong><small>Total withdrawn</small></div></div>
 </div>
-<div class="empty"><span class="ico">⇄</span><strong>লেনদেনের ইতিহাস এখনো নেই</strong><br>পেমেন্ট ব্যবস্থা যুক্ত হলে প্রতিটি লেনদেন এখানে দেখা যাবে।</div>
+<div class="empty"><span class="ico">⇄</span><strong>No transactions yet</strong><br>Your transaction history will appear here when payments are enabled.</div>
 </section>
-<footer>Read Easy. Buy Easy. · Creator Dashboard preview</footer>
+<section class="panel hidden" id="statusPanel" data-panel="status" role="tabpanel"><h2>My Status</h2><p class="muted">Your Creator Page information and account status.</p><div id="creatorStatusDetails" class="live-list"></div></section>
+<footer>Read Easy. Buy Easy. · Creator Dashboard</footer>
+</div>
 </main>
 <script>
 const tabs=[...document.querySelectorAll("[data-tab]")],panels=[...document.querySelectorAll("[data-panel]")];
@@ -86,29 +104,93 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
 const el=id=>document.getElementById(id);const fmt=n=>Number(n||0).toLocaleString();
 function card(title,meta){const d=document.createElement("div");d.className="live-card";const h=document.createElement("strong");h.textContent=title;const p=document.createElement("div");p.className="live-meta";p.textContent=meta;d.append(h,p);return d;}
+let allCreatorPosts=[];
+let activeCategory="Book";
+function renderCategory(){
+ const root=el("creatorUploads");root.replaceChildren();
+ const match=post=>{
+  if(activeCategory==="Book")return post.content_type==="Book";
+  if(activeCategory==="Course")return post.content_type==="Course";
+  if(activeCategory==="BookCourse")return ["Book","Course"].includes(post.content_type);
+  if(activeCategory==="Digital Product")return post.content_type==="Digital Product";
+  if(activeCategory==="ProductVideo")return ["Digital Product","Video"].includes(post.content_type);
+  return false;
+ };
+ const selected=allCreatorPosts.filter(match);
+ if(!selected.length){root.textContent="No content in this category yet.";return;}
+ selected.forEach(post=>root.append(card(post.title,post.content_type+" · "+(post.price||"") +" · "+new Date(post.created_at).toLocaleDateString())));
+}
+document.querySelectorAll("[data-category]").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll("[data-category]").forEach(b=>b.classList.toggle("active",b===button));
+ activeCategory=button.dataset.category;renderCategory();
+}));
 async function load(){
- const {data:{session}}=await supabase.auth.getSession();if(!session?.user){el("creatorUploads").textContent="ড্যাশবোর্ড দেখতে Google দিয়ে সাইন ইন করুন।";return;}
- const uid=session.user.id;
- const {data:posts,error}=await supabase.from("content_posts").select("*").eq("user_id",uid).order("created_at",{ascending:false});
- if(error){el("creatorUploads").textContent="আপলোড লোড করা যায়নি: "+error.message;return;}
- const uploads=el("creatorUploads"),analytics=el("creatorAnalytics"),commentsRoot=el("creatorComments");uploads.replaceChildren();analytics.replaceChildren();commentsRoot.replaceChildren();
- if(!posts?.length){uploads.textContent="এখনো কোনো অনলাইন আপলোড নেই।";analytics.textContent="Analytics-এর জন্য কোনো কনটেন্ট নেই।";commentsRoot.textContent="এখনো কোনো মন্তব্য নেই।";return;}
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session?.user){location.href="profile.html";return;}
+ const {data:page,error:pageError}=await supabase.from("creator_pages").select("*").eq("user_id",session.user.id).maybeSingle();
+ if(pageError){el("setupStatus").textContent="Could not load Creator Page: "+pageError.message;el("pageSetup").classList.remove("hidden");return;}
+ if(!page){el("pageSetup").classList.remove("hidden");el("creatorDashboard").classList.add("hidden");updateVerification(session.user);return;}
+ el("pageSetup").classList.add("hidden");el("creatorDashboard").classList.remove("hidden");
+ el("creatorPageTitle").textContent=page.page_name;el("creatorPageDescription").textContent=page.bio||"Manage your creator content and audience.";
+ const statusRoot=el("creatorStatusDetails");statusRoot.replaceChildren();
+ statusRoot.append(card("Page Name",page.page_name),card("Handle","@"+page.handle),card("Email",session.user.email||""),card("Page Status",page.status==="active"?"Active":"Draft"));
+ const {data:posts,error}=await supabase.from("content_posts").select("*").eq("user_id",session.user.id).order("created_at",{ascending:false});
+ if(error){el("creatorUploads").textContent="Could not load uploads: "+error.message;return;}
+ allCreatorPosts=posts||[];renderCategory();
+ const uploads=el("creatorUploads"),analytics=el("creatorAnalytics"),commentsRoot=el("creatorComments");analytics.replaceChildren();commentsRoot.replaceChildren();
  let likesTotal=0,commentsTotal=0,sharesTotal=0;
- for(const post of posts){
+ for(const post of allCreatorPosts){
   const [likes,comments,shares,rows]=await Promise.all([
    supabase.from("content_likes").select("id",{count:"exact",head:true}).eq("post_id",post.id),
    supabase.from("content_comments").select("id",{count:"exact",head:true}).eq("post_id",post.id),
    supabase.from("content_shares").select("id",{count:"exact",head:true}).eq("post_id",post.id),
    supabase.from("content_comments").select("body,user_id,created_at").eq("post_id",post.id).order("created_at",{ascending:false}).limit(10)
   ]);
-  const l=likes.count||0,c=comments.count||0,sh=shares.count||0;likesTotal+=l;commentsTotal+=c;sharesTotal+=sh;
-  uploads.append(card(post.title,post.content_type+" · "+post.price+" · "+new Date(post.created_at).toLocaleDateString()));
-  analytics.append(card(post.title,"Likes: "+fmt(l)+" · Comments: "+fmt(c)+" · Shares: "+fmt(sh)));
+  const l=likes.count||0,n=comments.count||0,sh=shares.count||0;likesTotal+=l;commentsTotal+=n;sharesTotal+=sh;
+  analytics.append(card(post.title,"Views: Not available · Likes: "+fmt(l)+" · Comments: "+fmt(n)+" · Shares: "+fmt(sh)));
   for(const row of rows.data||[]){const {data:profile}=await supabase.from("public_profiles").select("display_name").eq("id",row.user_id).maybeSingle();commentsRoot.append(card(profile?.display_name||"User",row.body+" · "+post.title));}
  }
- el("totalLikes").textContent=fmt(likesTotal);el("totalComments").textContent=fmt(commentsTotal);el("totalViews").textContent="0";
- if(!commentsRoot.childNodes.length)commentsRoot.textContent="এখনো কোনো মন্তব্য নেই।";
- const stats=document.querySelector(".stats");const extra=document.createElement("div");extra.className="stat";extra.innerHTML='<span class="ico">↗</span><strong>'+fmt(sharesTotal)+'</strong><span>মোট Shares</span>';stats.append(extra);
+ el("totalLikes").textContent=fmt(likesTotal);el("totalComments").textContent=fmt(commentsTotal);el("totalViews").textContent="—";
+ if(!commentsRoot.childNodes.length)commentsRoot.textContent="No comments yet.";
 }
+function updateVerification(user){
+ const verified=!!(user.email_confirmed_at||user.confirmed_at||user.user_metadata?.email_verified===true);
+ el("emailVerifyText").textContent=verified?"Your email is verified. You can create your Creator Page.":"Your email is not verified yet. Verify your email before creating your page.";
+ el("createCreatorPage").disabled=!verified;
+ el("sendVerification").disabled=verified;
+ return verified;
+}
+async function uploadCreatorImage(file,uid,kind){
+ if(!file)return "";
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Please choose a JPG, PNG, or WEBP image.");
+ if(file.size>5*1024*1024)throw new Error("Each image must be 5 MB or smaller.");
+ const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+ const path=uid+"/"+kind+"-"+Date.now()+"."+ext;
+ const {error}=await supabase.storage.from("creator-media").upload(path,file,{upsert:true,contentType:file.type});
+ if(error)throw error;
+ return supabase.storage.from("creator-media").getPublicUrl(path).data.publicUrl;
+}
+async function refreshUser(){const {data:{user}}=await supabase.auth.getUser();if(user)updateVerification(user);return user;}
+el("sendVerification").addEventListener("click",async()=>{
+ const user=await refreshUser();if(!user?.email){el("setupStatus").textContent="No email address is available for this account.";return;}
+ const {error}=await supabase.auth.resend({type:"signup",email:user.email,options:{emailRedirectTo:location.href}});
+ el("setupStatus").textContent=error?"Could not send verification email: "+error.message:"Verification email sent. Open the email link, then return here and check again.";
+});
+el("checkVerification").addEventListener("click",refreshUser);
+el("creatorSetupForm").addEventListener("submit",async event=>{
+ event.preventDefault();const user=await refreshUser();if(!user)return;
+ if(!updateVerification(user)){el("setupStatus").textContent="Email verification is required before creating a Creator Page.";return;}
+ const pageName=el("pageName").value.trim(),handle=el("pageHandle").value.trim().toLowerCase().replace(/^@/,"");
+ if(!pageName||! /^[a-z0-9_.]{3,30}$/.test(handle)){el("setupStatus").textContent="Enter a page name and a handle with 3–30 letters, numbers, periods, or underscores.";return;}
+ const button=el("createCreatorPage");button.disabled=true;el("setupStatus").textContent="Creating your Creator Page…";
+ try{
+  const logo=await uploadCreatorImage(el("pageAvatar").files[0],user.id,"profile");
+  const cover=await uploadCreatorImage(el("pageCover").files[0],user.id,"cover");
+  const {error}=await supabase.from("creator_pages").insert({user_id:user.id,page_name:pageName,handle,bio:el("pageDescription").value.trim(),logo_url:logo,cover_url:cover,status:"active"});
+  if(error)throw error;
+  el("setupStatus").textContent="Your Creator Page has been created.";
+  await load();
+ }catch(error){el("setupStatus").textContent="Could not create page: "+error.message;button.disabled=false;}
+});
 load();supabase.auth.onAuthStateChange(()=>load());
 </script></body></html>
