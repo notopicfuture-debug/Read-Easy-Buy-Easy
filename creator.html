@@ -72,6 +72,10 @@ footer{color:#71869f;text-align:center;font-size:11px;padding:18px 0}
   <p id="creatorPageDescription" class="muted">Manage your content, audience, comments, and earnings in one place.</p>
  </div>
 </section>
+<section class="stats" aria-label="Creator connections">
+ <div class="stat"><span class="ico">↗</span><strong id="creatorConnectedCount">—</strong><span>Connected</span></div>
+ <div class="stat"><span class="ico">＋</span><strong id="creatorConnectorsCount">—</strong><span>Connectors</span></div>
+</section>
 <section class="panel hidden" id="editCreatorPanel">
  <h2>Edit Creator Profile</h2>
  <div class="field"><label for="editPageName">Name</label><input id="editPageName" maxlength="80"></div>
@@ -246,6 +250,22 @@ async function load(){
  statusRoot.append(card("Page Name",page.page_name),card("Handle","@"+page.handle),card("Email",session.user.email||""),card("Page Status",page.status==="active"?"Active":"Draft"));
  void loadDashboardData(session.user,page);
 }
+async function loadCreatorConnectionCounts(user){
+ const connectedEl=el("creatorConnectedCount"),connectorsEl=el("creatorConnectorsCount");
+ if(!connectedEl||!connectorsEl)return;
+ connectedEl.textContent="…";connectorsEl.textContent="…";
+ const [connected,connectors]=await Promise.all([
+  supabase.from("connections").select("creator_id",{count:"exact",head:true}).eq("connector_id",user.id),
+  supabase.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",user.id)
+ ]);
+ if(connected.error||connectors.error){
+  connectedEl.textContent="—";connectorsEl.textContent="—";
+  console.error("Could not load creator connection counts",connected.error||connectors.error);
+  return;
+ }
+ connectedEl.textContent=String(connected.count||0);
+ connectorsEl.textContent=String(connectors.count||0);
+}
 async function loadDashboardData(user,page){
  const {data:posts,error}=await supabase.from("content_posts").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
  if(error){el("creatorUploads").textContent="Could not load uploads: "+error.message;return;}
@@ -301,6 +321,7 @@ el("creatorSetupForm").addEventListener("submit",async event=>{
    el("creatorPageDescription").textContent=existing.bio||"Manage your creator content and audience.";
    el("creatorAvatarPreview").src=existing.logo_url||"";el("creatorCoverPreview").src=existing.cover_url||"";
    el("setupStatus").textContent="Your Creator Page is ready.";
+   void loadCreatorConnectionCounts(user);
    void loadDashboardData(user,existing);
    return;
   }
@@ -321,6 +342,7 @@ el("creatorSetupForm").addEventListener("submit",async event=>{
   el("creatorAvatarPreview").src=page.logo_url||"";el("creatorCoverPreview").src=page.cover_url||"";
   el("editAvatarPreview").src=el("creatorAvatarPreview").src;el("editCoverPreview").src=el("creatorCoverPreview").src;
   el("setupStatus").textContent="Your Creator Page has been created successfully.";
+  void loadCreatorConnectionCounts(user);
   // Dashboard data loads in the background; page creation does not wait for analytics or comments.
   void loadDashboardData(user,page);
  }catch(error){
