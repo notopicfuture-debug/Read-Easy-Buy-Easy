@@ -20,7 +20,7 @@ main{width:min(980px,100%);margin:0 auto}.top{display:flex;align-items:center;ju
 footer{color:#71869f;text-align:center;font-size:11px;padding:18px 0}
 @media(max-width:650px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:16px}.wallet{grid-template-columns:1fr}.wallet-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.quick{grid-template-columns:1fr}.stat{padding:12px}.stat strong{font-size:20px}}
-</style>
+.live-list{display:grid;gap:9px;margin-top:12px}.live-card{padding:12px;border:1px solid #405873;border-radius:12px;background:#0d1a2a}.live-card strong{display:block;margin-bottom:4px}.live-meta{color:#9fb1c8;font-size:12px;line-height:1.6}</style>
 </head>
 <body><main>
 <div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><a href="profile.html">← আমার প্রোফাইল</a></div>
@@ -31,9 +31,9 @@ footer{color:#71869f;text-align:center;font-size:11px;padding:18px 0}
 <div class="notice">ড্যাশবোর্ডের ডিজাইন তৈরি করা হচ্ছে। Views, Likes, Comments, Uploads ও Wallet-এর বাস্তব তথ্য Supabase সংযোগের পর এখানে দেখানো হবে। এখন কোনো আয় বা পরিসংখ্যান দেখানো হচ্ছে না।</div>
 
 <section class="stats" aria-label="Creator overview">
-<div class="stat"><span class="ico">▶</span><strong>—</strong><span>মোট Views</span></div>
-<div class="stat"><span class="ico">♡</span><strong>—</strong><span>মোট Likes</span></div>
-<div class="stat"><span class="ico">▤</span><strong>—</strong><span>মোট Comments</span></div>
+<div class="stat"><span class="ico">▶</span><strong id="totalViews">0</strong><span>মোট Views</span></div>
+<div class="stat"><span class="ico">♡</span><strong id="totalLikes">0</strong><span>মোট Likes</span></div>
+<div class="stat"><span class="ico">▤</span><strong id="totalComments">0</strong><span>মোট Comments</span></div>
 <div class="stat"><span class="ico">৳</span><strong>—</strong><span>মোট Earnings</span></div>
 </section>
 
@@ -51,23 +51,23 @@ footer{color:#71869f;text-align:center;font-size:11px;padding:18px 0}
 
 <section class="panel" id="uploadsPanel" data-panel="uploads" role="tabpanel">
 <h2>আমার আপলোড করা কনটেন্ট</h2><p class="muted">বই, কোর্স, ভিডিও ও ডিজিটাল প্রোডাক্ট এক জায়গায় দেখা যাবে।</p>
-<div class="empty"><span class="ico">▣</span><strong>এখনো কোনো আপলোড দেখানো যাচ্ছে না</strong><br>Supabase সংযোগ হলে আপনার সব আপলোড এখানে তালিকাভুক্ত হবে।</div>
+<div id="creatorUploads" class="live-list"><div class="empty">আপনার আপলোড লোড হচ্ছে…</div></div>
 </section>
 
 <section class="panel hidden" id="analyticsPanel" data-panel="analytics" role="tabpanel">
 <h2>কনটেন্টের পারফরম্যান্স</h2><p class="muted">প্রতিটি বই, কোর্স, ভিডিও ও পণ্যের Views, Likes এবং Comments আলাদাভাবে দেখা যাবে।</p>
-<div class="empty"><span class="ico">▥</span><strong>Analytics এখনো সংযুক্ত হয়নি</strong><br>বাস্তব ডেটা যুক্ত হলে এখানে কনটেন্টভিত্তিক রিপোর্ট দেখা যাবে।</div>
+<div id="creatorAnalytics" class="live-list"><div class="empty">Analytics লোড হচ্ছে…</div></div>
 </section>
 
 <section class="panel hidden" id="commentsPanel" data-panel="comments" role="tabpanel">
 <h2>দর্শকদের মন্তব্য</h2><p class="muted">কে কী মন্তব্য করেছে, কোন কনটেন্টে করেছে এবং আপনার উত্তর—সব এখানে দেখা যাবে।</p>
-<div class="empty"><span class="ico">☷</span><strong>এখনো কোনো মন্তব্য নেই</strong><br>Comments সিস্টেম যুক্ত হলে মন্তব্যগুলো এখানে দেখা ও উত্তর দেওয়া যাবে।</div>
+<div id="creatorComments" class="live-list"><div class="empty">Comments লোড হচ্ছে…</div></div>
 </section>
 
 <section class="panel hidden" id="wallet" data-panel="wallet" role="tabpanel">
 <h2>Earnings & Wallet</h2><p class="muted">বই/কোর্স/ডিজিটাল পণ্য বিক্রি এবং অনুমোদিত বিজ্ঞাপন আয়ের হিসাব আলাদা করে দেখানো হবে।</p>
 <div class="wallet" style="margin-top:13px">
-<div class="wallet-main"><small>Available balance</small><strong>৳ —</strong><small>পেমেন্ট ও আয়-হিসাব সংযোগের পর দেখানো হবে</small></div>
+<div class="wallet-main"><small>Available balance</small><strong>৳ 0</strong><small>বাস্তব পেমেন্ট ব্যবস্থা যুক্ত না হওয়া পর্যন্ত আয় গণনা হবে না</small></div>
 <div class="wallet-side"><div><strong>৳ —</strong><small>Pending</small></div><div><strong>৳ —</strong><small>Total withdrawn</small></div></div>
 </div>
 <div class="empty"><span class="ico">⇄</span><strong>লেনদেনের ইতিহাস এখনো নেই</strong><br>পেমেন্ট ব্যবস্থা যুক্ত হলে প্রতিটি লেনদেন এখানে দেখা যাবে।</div>
@@ -81,4 +81,34 @@ tabs.forEach(t=>t.addEventListener("click",()=>showTab(t.dataset.tab)));
 document.querySelectorAll("[data-tab-link]").forEach(a=>a.addEventListener("click",()=>showTab(a.dataset.tabLink)));
 if(location.hash==="#wallet")showTab("wallet");
 </script>
-</body></html>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+const el=id=>document.getElementById(id);const fmt=n=>Number(n||0).toLocaleString();
+function card(title,meta){const d=document.createElement("div");d.className="live-card";const h=document.createElement("strong");h.textContent=title;const p=document.createElement("div");p.className="live-meta";p.textContent=meta;d.append(h,p);return d;}
+async function load(){
+ const {data:{session}}=await supabase.auth.getSession();if(!session?.user){el("creatorUploads").textContent="ড্যাশবোর্ড দেখতে Google দিয়ে সাইন ইন করুন।";return;}
+ const uid=session.user.id;
+ const {data:posts,error}=await supabase.from("content_posts").select("*").eq("user_id",uid).order("created_at",{ascending:false});
+ if(error){el("creatorUploads").textContent="আপলোড লোড করা যায়নি: "+error.message;return;}
+ const uploads=el("creatorUploads"),analytics=el("creatorAnalytics"),commentsRoot=el("creatorComments");uploads.replaceChildren();analytics.replaceChildren();commentsRoot.replaceChildren();
+ if(!posts?.length){uploads.textContent="এখনো কোনো অনলাইন আপলোড নেই।";analytics.textContent="Analytics-এর জন্য কোনো কনটেন্ট নেই।";commentsRoot.textContent="এখনো কোনো মন্তব্য নেই।";return;}
+ let likesTotal=0,commentsTotal=0,sharesTotal=0;
+ for(const post of posts){
+  const [likes,comments,shares,rows]=await Promise.all([
+   supabase.from("content_likes").select("id",{count:"exact",head:true}).eq("post_id",post.id),
+   supabase.from("content_comments").select("id",{count:"exact",head:true}).eq("post_id",post.id),
+   supabase.from("content_shares").select("id",{count:"exact",head:true}).eq("post_id",post.id),
+   supabase.from("content_comments").select("body,user_id,created_at").eq("post_id",post.id).order("created_at",{ascending:false}).limit(10)
+  ]);
+  const l=likes.count||0,c=comments.count||0,sh=shares.count||0;likesTotal+=l;commentsTotal+=c;sharesTotal+=sh;
+  uploads.append(card(post.title,post.content_type+" · "+post.price+" · "+new Date(post.created_at).toLocaleDateString()));
+  analytics.append(card(post.title,"Likes: "+fmt(l)+" · Comments: "+fmt(c)+" · Shares: "+fmt(sh)));
+  for(const row of rows.data||[]){const {data:profile}=await supabase.from("profiles").select("display_name").eq("id",row.user_id).maybeSingle();commentsRoot.append(card(profile?.display_name||"User",row.body+" · "+post.title));}
+ }
+ el("totalLikes").textContent=fmt(likesTotal);el("totalComments").textContent=fmt(commentsTotal);el("totalViews").textContent="0";
+ if(!commentsRoot.childNodes.length)commentsRoot.textContent="এখনো কোনো মন্তব্য নেই।";
+ const stats=document.querySelector(".stats");const extra=document.createElement("div");extra.className="stat";extra.innerHTML='<span class="ico">↗</span><strong>'+fmt(sharesTotal)+'</strong><span>মোট Shares</span>';stats.append(extra);
+}
+load();supabase.auth.onAuthStateChange(()=>load());
+</script></body></html>
