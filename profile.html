@@ -15,6 +15,7 @@ button.secondary{background:#1b2d45;border-color:var(--line)}button:disabled{opa
 #googleLogin{width:100%;margin-top:10px}.profile-head{display:flex;align-items:center;gap:15px}.profile-head .avatar{margin:0;width:68px;height:68px;flex:0 0 68px}.profile-head h1{font-size:20px;margin:0 0 3px}.email{overflow-wrap:anywhere;color:#b7c8dc;font-size:12px}
 .creator-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-radius:15px;border:1px solid #397b78;background:linear-gradient(115deg,#153d46,#1b2d50);color:var(--text);margin-top:16px}
 .creator-link strong{display:block;font-size:16px}.creator-link small{display:block;color:#b8d4d7;font-size:12px;margin-top:3px}.creator-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#0d5b59;font-size:23px}
+.connection-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 2px}.connection-stat{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 9px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}.connection-stat strong{font-size:20px;color:var(--mint);font-variant-numeric:tabular-nums}.connection-stat span{font-size:13px;color:var(--muted);font-weight:650}
 .section-title{font-size:17px;margin:0 0 5px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0 12px}.tab{background:#0d1a2a;border:1px solid var(--line);color:#c5d4e6}.tab.active{background:#164b4a;border-color:var(--mint);color:#9af5e9}
 .media-empty{border:1px dashed #49627d;border-radius:13px;padding:22px 14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}.media-empty .emoji{font-size:30px;display:block;margin-bottom:7px}
 .field{display:grid;gap:7px;margin:13px 0}.field label{font-size:13px;font-weight:700}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:12px;font:inherit}.field textarea{min-height:85px;resize:vertical}
@@ -37,6 +38,10 @@ button.secondary{background:#1b2d45;border-color:var(--line)}button:disabled{opa
 <div class="profile-head">
 <img class="avatar" id="avatar" alt="Profile picture">
 <div style="min-width:0;flex:1"><h1 id="profileName">My Profile</h1><div class="email" id="userEmail"></div></div>
+</div>
+<div class="connection-stats" aria-label="Connection counts">
+ <div class="connection-stat"><strong id="connectedCount">—</strong><span>Connected</span></div>
+ <div class="connection-stat"><strong id="connectorsCount">—</strong><span>Connectors</span></div>
 </div>
 
 <section class="panel" id="notificationsPanel"><h2 class="section-title">Notifications</h2><div id="notificationList" class="muted">Loading notifications…</div></section>
@@ -71,7 +76,7 @@ button.secondary{background:#1b2d45;border-color:var(--line)}button:disabled{opa
 <div class="field"><label for="accountEmail">Login Email</label><input id="accountEmail" type="email" disabled><small class="muted">Your email comes from your Google account and cannot be changed here.</small></div>
 <div class="form-actions"><button id="saveProfile" type="submit">Save Changes</button><button class="secondary" id="logout" type="button">Switch Google Account / Sign Out</button></div>
 </form>
-<p class="muted" style="margin:12px 0 0">Note: Your name, picture, and bio may be visible on your public profile. Your connections are not displayed on this profile page.</p>
+<p class="muted" style="margin:12px 0 0">Note: Your name, picture, and bio may be visible on your public profile. Your Connected and Connectors counts are displayed above.</p>
 </div>
 </section>
 </div>
@@ -101,6 +106,21 @@ function makeCard(data){
  const meta=document.createElement("small");meta.style.color="#9fb1c8";meta.textContent=[data.type,data.creator,data.price].filter(Boolean).join(" · ");
  card.append(title,desc,meta);return card;
 }
+async function loadConnectionCounts(user){
+ const connectedEl=document.getElementById("connectedCount"),connectorsEl=document.getElementById("connectorsCount");
+ connectedEl.textContent="…";connectorsEl.textContent="…";
+ const [connected,connectors]=await Promise.all([
+  supabase.from("connections").select("creator_id",{count:"exact",head:true}).eq("connector_id",user.id),
+  supabase.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",user.id)
+ ]);
+ if(connected.error||connectors.error){
+  connectedEl.textContent="—";connectorsEl.textContent="—";
+  status.textContent="Could not load connection counts: "+(connected.error||connectors.error).message;
+  return;
+ }
+ connectedEl.textContent=String(connected.count||0);
+ connectorsEl.textContent=String(connectors.count||0);
+}
 async function loadPersonalLists(user){
  for(const spec of [{table:"watch_history",list:"historyList",empty:"historyEmpty",date:"last_viewed_at"},{table:"saved_items",list:"savedList",empty:"savedEmpty",date:"saved_at"}]){
   const root=document.getElementById(spec.list),empty=document.getElementById(spec.empty);root.replaceChildren();
@@ -121,6 +141,7 @@ async function showUser(user){
  if(saveError){status.textContent="Could not create profile: "+saveError.message;return;}
  document.getElementById("profileName").textContent=row.display_name;document.getElementById("displayName").value=row.display_name;document.getElementById("avatarUrl").value=row.avatar_url||"";document.getElementById("bio").value=row.bio;document.getElementById("bioCount").textContent=String(row.bio.length);document.getElementById("accountEmail").value=user.email||"";document.getElementById("avatar").src=row.avatar_url||"";
 
+ await loadConnectionCounts(user);
  await loadPersonalLists(user);
  const {data:notices}=await supabase.from("notifications").select("id,message,is_read,created_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(30);
  const noticeRoot=document.getElementById("notificationList");noticeRoot.replaceChildren();
