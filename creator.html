@@ -276,7 +276,7 @@ async function uploadCreatorImage(file,uid,kind){
 async function refreshUser(){const {data:{user}}=await supabase.auth.getUser();return user;}
 el("creatorSetupForm").addEventListener("submit",async event=>{
  event.preventDefault();const user=await refreshUser();if(!user)return;
- if(reauthVerifiedUserId!==user.id||!updateVerification(user)){el("setupStatus").textContent="Please send a fresh email verification code and verify it before creating your Creator Page.";return;}
+
  const pageName=el("pageName").value.trim(),handle=el("pageHandle").value.trim().toLowerCase().replace(/^@/,"");
  if(!pageName||! /^[a-z0-9_.]{3,30}$/.test(handle)){el("setupStatus").textContent="Enter a page name and a handle with 3–30 letters, numbers, periods, or underscores.";return;}
  const button=el("createCreatorPage");button.disabled=true;el("setupStatus").textContent="Creating your Creator Page…";
