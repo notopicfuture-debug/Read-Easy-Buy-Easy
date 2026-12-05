@@ -132,6 +132,9 @@ async function loadPersonalLists(user){
 async function showUser(user){
  signedOut.classList.toggle("hidden",!!user);signedIn.classList.toggle("hidden",!user);
  if(!user)return;
+ const {data:creatorPage,error:creatorPageError}=await supabase.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
+ if(creatorPageError){status.textContent="Could not check Creator Page: "+creatorPageError.message;return;}
+ if(creatorPage){location.replace("creator.html");return;}
  const meta=user.user_metadata||{},name=meta.full_name||meta.name||"My Profile",avatar=meta.avatar_url||meta.picture||"";
  document.getElementById("avatar").src=avatar;document.getElementById("userEmail").textContent=user.email||"";
  const {data:existing,error:readError}=await supabase.from("profiles").select("*").eq("id",user.id).maybeSingle();
