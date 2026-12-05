@@ -13,7 +13,7 @@ main{width:min(980px,100%);margin:0 auto}.top{display:flex;align-items:center;ju
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:14px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}.stat .ico{font-size:19px}.stat strong{display:block;font-size:23px;margin:5px 0 1px}.stat span{font-size:12px;color:var(--muted)}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:14px 0}.quick a,.quick button{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--text);font:inherit;cursor:pointer}.quick .ico{font-size:23px}.quick strong{display:block;font-size:14px}.quick small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 .tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}.tab{flex:0 0 auto;border:1px solid var(--line);border-radius:10px;background:#15243a;color:#c8d7e8;padding:10px 13px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}.tab.active{background:#164b4a;border-color:var(--mint);color:#9af5e9}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin:10px 0}.panel h2{font-size:17px;margin:0 0 5px}.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin:10px 0}.panel h2{font-size:17px;margin:0 0 5px}.muted{color:var(--muted);font-size:12px;line-height:1.6}.hidden{display:none!important}
 .empty{border:1px dashed #49627d;border-radius:13px;padding:25px 14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margin-top:13px}.empty .ico{font-size:30px;display:block;margin-bottom:7px}
 .wallet{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}.wallet-main{background:linear-gradient(120deg,#164b4a,#183653);border:1px solid #397b78;border-radius:14px;padding:17px}.wallet-main small{color:#c5e3df}.wallet-main strong{display:block;font-size:27px;margin:7px 0}.wallet-side{display:grid;gap:9px}.wallet-side div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}.wallet-side strong{display:block;font-size:18px}.wallet-side small{color:var(--muted);font-size:11px}
 .comment-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.comment-tools button{background:#1b2d45;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit;font-size:12px}
@@ -64,7 +64,7 @@ footer{color:#71869f;text-align:center;font-size:11px;padding:18px 0}
 <div class="empty"><span class="ico">☷</span><strong>এখনো কোনো মন্তব্য নেই</strong><br>Comments সিস্টেম যুক্ত হলে মন্তব্যগুলো এখানে দেখা ও উত্তর দেওয়া যাবে।</div>
 </section>
 
-<section class="panel hidden" id="walletPanel" data-panel="wallet" role="tabpanel" id="wallet">
+<section class="panel hidden" id="wallet" data-panel="wallet" role="tabpanel">
 <h2>Earnings & Wallet</h2><p class="muted">বই/কোর্স/ডিজিটাল পণ্য বিক্রি এবং অনুমোদিত বিজ্ঞাপন আয়ের হিসাব আলাদা করে দেখানো হবে।</p>
 <div class="wallet" style="margin-top:13px">
 <div class="wallet-main"><small>Available balance</small><strong>৳ —</strong><small>পেমেন্ট ও আয়-হিসাব সংযোগের পর দেখানো হবে</small></div>
