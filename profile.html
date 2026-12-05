@@ -38,6 +38,8 @@ button.secondary{background:#1b2d45;border-color:var(--line)}button:disabled{opa
 <img class="avatar" id="avatar" alt="প্রোফাইল ছবি">
 <div style="min-width:0;flex:1"><h1 id="profileName">আমার প্রোফাইল</h1><div class="email" id="userEmail"></div></div>
 </div>
+<section class="panel" id="connectionsPanel"><h2 class="section-title">Connectors <span id="connectorCount">0</span></h2><p class="muted">যারা আপনাকে Connect করেছে তাদের তালিকা সবাই দেখতে পারবে।</p><div id="connectorList" class="muted">লোড হচ্ছে…</div></section>
+<section class="panel" id="notificationsPanel"><h2 class="section-title">Notifications</h2><div id="notificationList" class="muted">নোটিফিকেশন লোড হচ্ছে…</div></section>
 <a class="creator-link" href="creator.html">
 <span><strong>✦ Create Page</strong><small>আপনার Creator Dashboard, Uploads ও Earnings</small></span>
 <span class="creator-icon">↗</span>
@@ -114,7 +116,18 @@ async function showUser(user){
  const {error:saveError}=await supabase.from("profiles").upsert(row,{onConflict:"id"});
  if(saveError){status.textContent="প্রোফাইল তৈরি করা যায়নি: "+saveError.message;return;}
  document.getElementById("profileName").textContent=row.display_name;document.getElementById("displayName").value=row.display_name;document.getElementById("bio").value=row.bio;
- await loadPersonalLists(user);status.textContent="আপনি সাইন ইন করেছেন। এটি আপনার ব্যক্তিগত প্রোফাইল।";
+ await loadPersonalLists(user);
+ const {count:connectorCount}=await supabase.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",user.id);
+ document.getElementById("connectorCount").textContent=Number(connectorCount||0).toLocaleString();
+ const {data:connectors}=await supabase.from("connections").select("connector_id,created_at").eq("creator_id",user.id).order("created_at",{ascending:false}).limit(100);
+ const ids=(connectors||[]).map(x=>x.connector_id);const list=document.getElementById("connectorList");list.replaceChildren();
+ if(!ids.length)list.textContent="এখনো কেউ আপনাকে Connect করেনি।";
+ else{const {data:people}=await supabase.from("profiles").select("id,display_name,avatar_url").in("id",ids);for(const person of people||[]){const row=document.createElement("div");row.style.cssText="padding:9px 0;border-bottom:1px solid #405873";row.textContent=person.display_name||"User";list.append(row);}}
+ const {data:notices}=await supabase.from("notifications").select("id,message,is_read,created_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(30);
+ const noticeRoot=document.getElementById("notificationList");noticeRoot.replaceChildren();
+ if(!notices?.length)noticeRoot.textContent="এখনো কোনো নোটিফিকেশন নেই।";
+ else for(const notice of notices){const row=document.createElement("div");row.style.cssText="padding:9px 0;border-bottom:1px solid #405873";row.textContent=notice.message+" · "+new Date(notice.created_at).toLocaleString();noticeRoot.append(row);}
+ status.textContent="আপনি সাইন ইন করেছেন। এটি আপনার ব্যক্তিগত প্রোফাইল।";
 }
 document.getElementById("profileForm").addEventListener("submit",async e=>{
  e.preventDefault();const {data:{user}}=await supabase.auth.getUser();if(!user)return;
