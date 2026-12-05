@@ -24,13 +24,19 @@ footer{color:#71869f;text-align:center;font-size:11px;padding:18px 0}
 </head>
 <body><main>
 <section id="pageSetup" class="panel setup-card hidden">
- <div class="eyebrow">CREATE YOUR CREATOR PAGE</div><h1 style="margin:6px 0">Set Up Your Page</h1><p class="muted">Complete your page details and verify your email before creating your Creator Page.</p>
+ <div class="eyebrow">CREATE YOUR CREATOR PAGE</div><h1 style="margin:6px 0">Set Up Your Page</h1><p class="muted">Your name and handle are filled from your signed-in account. You can edit them later.</p>
  <form id="creatorSetupForm">
-  <div class="field"><label for="pageName">Page Name</label><input id="pageName" maxlength="80" required placeholder="Enter your page name"></div>
-  <div class="field"><label for="pageHandle">Handle</label><input id="pageHandle" maxlength="30" required pattern="[A-Za-z0-9_\.]+" placeholder="yourhandle"><small class="muted">Use letters, numbers, periods, or underscores.</small></div>
+  <div style="position:relative;margin:14px 0 18px">
+   <img id="setupCoverPreview" class="preview-cover" alt="Cover photo preview">
+   <label for="pageCover" style="display:inline-block;margin-top:8px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12px;font-weight:700;cursor:pointer">Upload Cover Photo</label>
+   <input id="pageCover" type="file" accept="image/png,image/jpeg,image/webp" style="display:none">
+   <img id="setupAvatarPreview" class="preview-avatar" alt="Profile picture preview">
+   <div><label for="pageAvatar" style="display:inline-block;margin-top:8px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12px;font-weight:700;cursor:pointer">Upload Profile Picture</label>
+   <input id="pageAvatar" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"></div>
+  </div>
+  <div class="field"><label for="pageName">Your Name</label><input id="pageName" maxlength="80" required placeholder="Your account name"></div>
+  <div class="field"><label for="pageHandle">Your Handle</label><input id="pageHandle" maxlength="30" required pattern="[A-Za-z0-9_\.]+" placeholder="yourhandle"><small class="muted">Automatically created from your account name. You can edit it later.</small></div>
   <div class="field"><label for="pageDescription">Description</label><textarea id="pageDescription" maxlength="500" placeholder="Tell people about your page"></textarea></div>
-  <div class="field"><label for="pageAvatar">Profile Photo</label><input id="pageAvatar" type="file" accept="image/png,image/jpeg,image/webp"></div>
-  <div class="field"><label for="pageCover">Cover Photo</label><input id="pageCover" type="file" accept="image/png,image/jpeg,image/webp"></div>
   <div class="verify-line"><strong>Email Verification</strong><p id="emailVerifyText" class="muted">Checking your email verification status…</p><div class="action-row"><button type="button" id="sendVerification" class="secondary">Send Verification Email</button><button type="button" id="checkVerification" class="secondary">I Have Verified — Check Again</button></div></div>
   <div class="action-row"><button id="createCreatorPage" type="submit" disabled>Create Page</button></div>
   <p id="setupStatus" class="muted" role="status" aria-live="polite"></p>
@@ -38,9 +44,26 @@ footer{color:#71869f;text-align:center;font-size:11px;padding:18px 0}
 </section>
 <div id="creatorDashboard" class="hidden">
 <div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><a href="profile.html">← My Profile</a></div>
-<section class="hero">
-<div><div class="eyebrow">CREATOR SPACE</div><h1 id="creatorPageTitle">Your Creator Page</h1><p id="creatorPageDescription">Manage your content, audience, comments, and earnings in one place.</p></div>
-<div class="hero-icon">✦</div>
+<section class="panel" style="padding:0;overflow:hidden">
+ <img id="creatorCoverPreview" class="preview-cover" alt="Creator cover photo">
+ <div style="padding:0 17px 16px">
+  <div class="action-row" style="margin-top:9px"><button type="button" class="secondary" id="editCreatorProfile">Edit Profile</button></div>
+  <div style="display:flex;align-items:center;gap:12px">
+   <img id="creatorAvatarPreview" class="preview-avatar" alt="Creator profile picture" style="margin:0;width:76px;height:76px">
+   <div><div class="eyebrow">CREATOR SPACE</div><h1 id="creatorPageTitle" style="margin:4px 0">Your Creator Page</h1><p id="creatorHandle" class="muted" style="margin:0"></p></div>
+  </div>
+  <p id="creatorPageDescription" class="muted">Manage your content, audience, comments, and earnings in one place.</p>
+ </div>
+</section>
+<section class="panel hidden" id="editCreatorPanel">
+ <h2>Edit Creator Profile</h2>
+ <div class="field"><label for="editPageName">Name</label><input id="editPageName" maxlength="80"></div>
+ <div class="field"><label for="editPageHandle">Handle</label><input id="editPageHandle" maxlength="30" pattern="[A-Za-z0-9_\\.]+"></div>
+ <div class="field"><label for="editPageBio">Description</label><textarea id="editPageBio" maxlength="500"></textarea></div>
+ <div class="field"><label for="editPageAvatar">Profile Picture</label><input id="editPageAvatar" type="file" accept="image/png,image/jpeg,image/webp"></div>
+ <div class="field"><label for="editPageCover">Cover Photo</label><input id="editPageCover" type="file" accept="image/png,image/jpeg,image/webp"></div>
+ <div class="action-row"><button type="button" id="saveCreatorProfile">Save Changes</button><button type="button" class="secondary" id="cancelCreatorEdit">Cancel</button></div>
+ <p id="editProfileStatus" class="muted" role="status"></p>
 </section>
 <div class="notice">Your creator workspace. Metrics are shown only when real data is available.</div>
 
@@ -106,6 +129,43 @@ const el=id=>document.getElementById(id);const fmt=n=>Number(n||0).toLocaleStrin
 function card(title,meta){const d=document.createElement("div");d.className="live-card";const h=document.createElement("strong");h.textContent=title;const p=document.createElement("div");p.className="live-meta";p.textContent=meta;d.append(h,p);return d;}
 let allCreatorPosts=[];
 let activeCategory="Book";
+let currentCreatorPage=null;
+let currentCreatorUser=null;
+function previewFile(inputId, imageId){
+ const input=el(inputId),img=el(imageId);
+ input.addEventListener("change",()=>{
+  const file=input.files?.[0];if(file)img.src=URL.createObjectURL(file);
+ });
+}
+previewFile("pageAvatar","setupAvatarPreview");previewFile("pageCover","setupCoverPreview");
+previewFile("editPageAvatar","creatorAvatarPreview");previewFile("editPageCover","creatorCoverPreview");
+el("editCreatorProfile").addEventListener("click",()=>{
+ el("editPageName").value=currentCreatorPage?.page_name||"";
+ el("editPageHandle").value=currentCreatorPage?.handle||"";
+ el("editPageBio").value=currentCreatorPage?.bio||"";
+ el("editCreatorPanel").classList.remove("hidden");
+});
+el("cancelCreatorEdit").addEventListener("click",()=>el("editCreatorPanel").classList.add("hidden"));
+el("saveCreatorProfile").addEventListener("click",async()=>{
+ const name=el("editPageName").value.trim(),handle=el("editPageHandle").value.trim().toLowerCase().replace(/^@/,"");
+ if(!name||! /^[a-z0-9_.]{3,30}$/.test(handle)){el("editProfileStatus").textContent="Enter a name and a handle with 3–30 letters, numbers, periods, or underscores.";return;}
+ const button=el("saveCreatorProfile");button.disabled=true;el("editProfileStatus").textContent="Saving…";
+ try{
+  const logo=await uploadCreatorImage(el("editPageAvatar").files[0],currentCreatorUser.id,"profile");
+  const cover=await uploadCreatorImage(el("editPageCover").files[0],currentCreatorUser.id,"cover");
+  const update={page_name:name,handle,bio:el("editPageBio").value.trim()};
+  if(logo)update.logo_url=logo;if(cover)update.cover_url=cover;
+  const {data,error}=await supabase.from("creator_pages").update(update).eq("user_id",currentCreatorUser.id).select().single();
+  if(error)throw error;
+  currentCreatorPage=data;
+  el("creatorPageTitle").textContent=data.page_name;el("creatorHandle").textContent="@"+data.handle;
+  el("creatorPageDescription").textContent=data.bio||"Manage your creator content and audience.";
+  if(data.logo_url)el("creatorAvatarPreview").src=data.logo_url;
+  if(data.cover_url)el("creatorCoverPreview").src=data.cover_url;
+  el("editCreatorPanel").classList.add("hidden");el("editProfileStatus").textContent="Profile updated.";
+ }catch(error){el("editProfileStatus").textContent="Could not save changes: "+error.message;}
+ button.disabled=false;
+});
 function renderCategory(){
  const root=el("creatorUploads");root.replaceChildren();
  const match=post=>{
@@ -129,9 +189,22 @@ async function load(){
  if(!session?.user){location.href="profile.html";return;}
  const {data:page,error:pageError}=await supabase.from("creator_pages").select("*").eq("user_id",session.user.id).maybeSingle();
  if(pageError){el("setupStatus").textContent="Could not load Creator Page: "+pageError.message;el("pageSetup").classList.remove("hidden");return;}
- if(!page){el("pageSetup").classList.remove("hidden");el("creatorDashboard").classList.add("hidden");updateVerification(session.user);return;}
+ if(!page){
+  el("pageSetup").classList.remove("hidden");el("creatorDashboard").classList.add("hidden");updateVerification(session.user);
+  const {data:profile}=await supabase.from("profiles").select("display_name,avatar_url").eq("id",session.user.id).maybeSingle();
+  const accountName=profile?.display_name||session.user.user_metadata?.full_name||session.user.user_metadata?.name||session.user.email?.split("@")[0]||"Creator";
+  el("pageName").value=accountName;
+  el("pageHandle").value=accountName.toLowerCase().normalize("NFKD").replace(/[^a-z0-9_.]+/g,"").replace(/^[._]+|[._]+$/g,"").slice(0,30)||("creator"+session.user.id.slice(0,6));
+  if(profile?.avatar_url){el("setupAvatarPreview").src=profile.avatar_url;}
+  else if(session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture){el("setupAvatarPreview").src=session.user.user_metadata.avatar_url||session.user.user_metadata.picture;}
+  return;
+ }
  el("pageSetup").classList.add("hidden");el("creatorDashboard").classList.remove("hidden");
- el("creatorPageTitle").textContent=page.page_name;el("creatorPageDescription").textContent=page.bio||"Manage your creator content and audience.";
+ currentCreatorPage=page;currentCreatorUser=session.user;
+ el("creatorPageTitle").textContent=page.page_name;el("creatorHandle").textContent="@"+page.handle;
+ el("creatorPageDescription").textContent=page.bio||"Manage your creator content and audience.";
+ el("creatorAvatarPreview").src=page.logo_url||session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture||"";
+ el("creatorCoverPreview").src=page.cover_url||"";
  const statusRoot=el("creatorStatusDetails");statusRoot.replaceChildren();
  statusRoot.append(card("Page Name",page.page_name),card("Handle","@"+page.handle),card("Email",session.user.email||""),card("Page Status",page.status==="active"?"Active":"Draft"));
  const {data:posts,error}=await supabase.from("content_posts").select("*").eq("user_id",session.user.id).order("created_at",{ascending:false});
@@ -186,7 +259,7 @@ el("creatorSetupForm").addEventListener("submit",async event=>{
  try{
   const logo=await uploadCreatorImage(el("pageAvatar").files[0],user.id,"profile");
   const cover=await uploadCreatorImage(el("pageCover").files[0],user.id,"cover");
-  const {error}=await supabase.from("creator_pages").insert({user_id:user.id,page_name:pageName,handle,bio:el("pageDescription").value.trim(),logo_url:logo,cover_url:cover,status:"active"});
+  const {error}=await supabase.from("creator_pages").insert({user_id:user.id,page_name:pageName,handle,bio:el("pageDescription").value.trim(),logo_url:logo||(user.user_metadata?.avatar_url||user.user_metadata?.picture||null),cover_url:cover||null,status:"active"});
   if(error)throw error;
   el("setupStatus").textContent="Your Creator Page has been created.";
   await load();
