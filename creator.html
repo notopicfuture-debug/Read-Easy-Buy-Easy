@@ -240,7 +240,7 @@ function renderCategory(){
  };
  const selected=allCreatorPosts.filter(match);
  if(!selected.length){root.textContent="No content in this category yet.";return;}
- selected.forEach(post=>root.append(card(post.title,post.content_type+" · "+(post.price||"") +" · "+new Date(post.created_at).toLocaleDateString())));
+ selected.forEach(post=>{const item=card(post.title,post.content_type+" · "+(post.price||"") +" · "+new Date(post.created_at).toLocaleDateString());if(post.video_url){const player=document.createElement("video");player.src=post.video_url;player.controls=true;player.playsInline=true;player.preload="metadata";player.style.cssText="display:block;width:100%;max-height:260px;margin-top:10px;border-radius:12px;background:#050b14";item.append(player);}root.append(item);});
 }
 document.querySelectorAll("[data-category]").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll("[data-category]").forEach(b=>b.classList.toggle("active",b===button));
