@@ -115,6 +115,25 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 .auth-status{min-height:20px;margin:12px 0 0}
 @media(max-width:420px){.logo{padding-right:88px}.auth-open{right:8px;padding:8px 10px}.auth-dialog{padding:18px}}
 
+
+/* Phase 2: central radial navigation */
+body{padding-bottom:112px}
+nav.radial-nav{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(22px + env(safe-area-inset-bottom))!important;z-index:60!important;display:block!important;width:0!important;height:0!important;padding:0!important;margin:0!important;transform:translateX(-50%);background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
+.radial-items{position:absolute;left:0;top:0;width:0;height:0}
+.radial-item{position:absolute!important;left:0;top:0;width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;padding:5px 2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;border-radius:50%!important;opacity:0;visibility:hidden;pointer-events:none;transform:translate(calc(-50% + var(--x)),calc(-50% + 18px)) scale(.55)!important;transition:transform .32s cubic-bezier(.2,.85,.25,1),opacity .22s ease,visibility .22s ease!important}
+.radial-item .icon{font-size:19px!important;line-height:1.05!important}
+.radial-item .label{font-size:8px!important;font-weight:800!important;line-height:1.05!important;white-space:nowrap!important;overflow-wrap:normal!important}
+.radial-nav.open .radial-item{opacity:1;visibility:visible;pointer-events:auto;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1)!important}
+.radial-toggle{position:absolute!important;left:0!important;top:0!important;width:66px!important;height:66px!important;min-width:66px!important;min-height:66px!important;padding:7px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;transform:translate(-50%,-50%)!important;border:1px solid #e0ffffb8!important;border-radius:50%!important;background:linear-gradient(145deg,#66f4e9e8,#a98bffe8 58%,#ff9bd8e8)!important;color:#10182a!important;box-shadow:0 0 25px #71f5f0a8,0 12px 30px #0008,inset 0 2px 5px #ffffffb5!important;font-weight:900!important;pointer-events:auto!important}
+.radial-toggle>span{font-size:27px!important;line-height:1!important}
+.radial-toggle small{font-size:9px!important;letter-spacing:.5px!important;color:#111b2a!important}
+.radial-nav.open .radial-toggle>span{transform:rotate(45deg);transition:transform .25s ease}
+body.is-scrolling nav.radial-nav{opacity:0;visibility:hidden;pointer-events:none}
+.book-tools{transition:opacity .22s ease,transform .22s ease}
+body.is-scrolling .book-tools.open{opacity:0;transform:translateY(-9px);pointer-events:none}
+@media(max-width:360px){.radial-item{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important}.radial-item .label{font-size:7px!important}}
+@media(prefers-reduced-motion:reduce){.radial-item,.radial-toggle,nav.radial-nav,.book-tools{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -233,13 +252,18 @@ img{filter:drop-shadow(0 10px 18px #0004)}
  </div>
 </div>
 
-<nav aria-label="Main navigation">
-<button class="active" type="button" aria-pressed="true"><span class="icon" aria-hidden="true">⌂</span><span class="label">Home</span></button>
-<button type="button" aria-pressed="false"><span class="icon" aria-hidden="true">📚</span><span class="label">Book</span></button>
-<button type="button" aria-pressed="false"><span class="icon" aria-hidden="true">🎓</span><span class="label">Course</span></button>
-<button type="button" aria-pressed="false"><span class="icon" aria-hidden="true">💎</span><span class="label">Digital Product</span></button>
-<button type="button" aria-pressed="false"><span class="icon" aria-hidden="true">＋</span><span class="label">Upload</span></button>
-<button type="button" aria-pressed="false"><span class="icon" aria-hidden="true">👤</span><span class="label">Profile</span></button>
+<nav class="radial-nav" id="mainRadialNav" aria-label="Main navigation">
+ <div class="radial-items" id="radialItems">
+  <button class="radial-item active" type="button" data-label="Home" aria-label="Home" aria-pressed="true" style="--x:-42vw;--y:-88px"><span class="icon" aria-hidden="true">⌂</span><span class="label">Home</span></button>
+  <button class="radial-item" type="button" data-label="Books" aria-label="Books" aria-pressed="false" style="--x:-32vw;--y:-135px"><span class="icon" aria-hidden="true">📚</span><span class="label">Books</span></button>
+  <button class="radial-item" type="button" data-label="Courses" aria-label="Courses" aria-pressed="false" style="--x:-22vw;--y:-168px"><span class="icon" aria-hidden="true">🎓</span><span class="label">Courses</span></button>
+  <button class="radial-item" type="button" data-label="Digital Products" aria-label="Digital Products" aria-pressed="false" style="--x:-10vw;--y:-184px"><span class="icon" aria-hidden="true">💎</span><span class="label">Products</span></button>
+  <button class="radial-item" type="button" data-label="Videos" aria-label="Videos" aria-pressed="false" style="--x:10vw;--y:-184px"><span class="icon" aria-hidden="true">▶️</span><span class="label">Videos</span></button>
+  <button class="radial-item" type="button" data-label="Shorts" aria-label="Shorts" aria-pressed="false" style="--x:22vw;--y:-168px"><span class="icon" aria-hidden="true">▣</span><span class="label">Shorts</span></button>
+  <button class="radial-item" type="button" data-label="Upload" aria-label="Upload" aria-pressed="false" style="--x:32vw;--y:-135px"><span class="icon" aria-hidden="true">＋</span><span class="label">Upload</span></button>
+  <button class="radial-item" type="button" data-label="Profile" aria-label="Profile" aria-pressed="false" style="--x:42vw;--y:-88px"><span class="icon" aria-hidden="true">👤</span><span class="label">Profile</span></button>
+ </div>
+ <button class="radial-toggle" id="radialToggle" type="button" aria-label="Open navigation menu" aria-expanded="false"><span aria-hidden="true">✦</span><small>Menu</small></button>
 </nav>
 <script>
 const items=[
@@ -480,8 +504,8 @@ function renderHomeFeed(){
  if(activeFeedFilter==="Digital Product"){renderDigitalCategories();document.getElementById("digitalResults").textContent=mixed.length+" digital product"+(mixed.length===1?"":"s")+" found";}
  const heading=document.querySelector(".feed-heading h1");
  const subtitle=document.querySelector(".feed-heading p");
- heading.textContent=activeFeedFilter==="All"?"Home":activeFeedFilter==="Digital Product"?"Digital Products":activeFeedFilter+"s";
- subtitle.textContent=activeFeedFilter==="All"?"Books, digital products and courses picked for you.":"Browse "+(activeFeedFilter==="Digital Product"?"digital products":activeFeedFilter.toLowerCase()+"s")+".";
+ heading.textContent=activeFeedFilter==="All"?"Home":activeFeedFilter==="Digital Product"?"Digital Products":activeFeedFilter==="Shorts"?"Shorts":activeFeedFilter==="Video"?"Videos":activeFeedFilter+"s";
+ subtitle.textContent=activeFeedFilter==="All"?"Books, digital products and courses picked for you.":"Browse "+(activeFeedFilter==="Digital Product"?"digital products":activeFeedFilter==="Shorts"?"short videos":activeFeedFilter==="Video"?"videos":activeFeedFilter.toLowerCase()+"s")+".";
  const empty=document.querySelector("main > .empty-note");
  empty.style.display=mixed.length?"none":"block";
  empty.textContent="No "+(activeFeedFilter==="All"?"content":activeFeedFilter.toLowerCase()+"s")+" are available yet.";
@@ -496,16 +520,27 @@ function renderHomeFeed(){
 }
 function restoreLocalUploads(){try{const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");saved.forEach(x=>{if(x&&x.title&&x.type)items.unshift(x);});restoreVideoUrls(saved);}catch(e){console.warn("Could not restore local uploads",e);}}
 restoreLocalUploads();renderHomeFeed();
-document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{
- document.querySelectorAll("nav button").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
- const label=button.querySelector(".label").textContent;
- if(label==="Upload"){window.location.href="index.html?creatorUpload=1";return;}
- if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
- if(label==="Book"){activeFeedFilter="Book";activeBookCategory="All Books";bookSearchTerm="";document.getElementById("bookSearchInput").value="";renderHomeFeed();return;}
- if(label==="Course"){activeFeedFilter="Course";activeCourseCategory="All Courses";courseSearchTerm="";document.getElementById("courseSearchInput").value="";renderHomeFeed();return;}
- if(label==="Digital Product"){activeFeedFilter="Digital Product";activeDigitalCategory="All Digital Products";digitalSearchTerm="";document.getElementById("digitalSearchInput").value="";renderHomeFeed();return;}
- if(label==="Profile"){window.location.href="profile.html";return;}
-}));
+const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.getElementById("radialToggle");
+ function setRadialOpen(open){radialNav.classList.toggle("open",open);radialToggle.setAttribute("aria-expanded",String(open));radialToggle.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");}
+ radialToggle.addEventListener("click",()=>setRadialOpen(!radialNav.classList.contains("open")));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")setRadialOpen(false);});
+ document.querySelectorAll(".radial-item").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".radial-item").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
+  const label=button.dataset.label;setRadialOpen(false);
+  if(label==="Upload"){window.location.href="index.html?creatorUpload=1";return;}
+  if(label==="Profile"){window.location.href="profile.html";return;}
+  if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
+  if(label==="Books"){activeFeedFilter="Book";activeBookCategory="All Books";bookSearchTerm="";document.getElementById("bookSearchInput").value="";renderHomeFeed();return;}
+  if(label==="Courses"){activeFeedFilter="Course";activeCourseCategory="All Courses";courseSearchTerm="";document.getElementById("courseSearchInput").value="";renderHomeFeed();return;}
+  if(label==="Digital Products"){activeFeedFilter="Digital Product";activeDigitalCategory="All Digital Products";digitalSearchTerm="";document.getElementById("digitalSearchInput").value="";renderHomeFeed();return;}
+  if(label==="Videos"){activeFeedFilter="Video";renderHomeFeed();return;}
+  if(label==="Shorts"){activeFeedFilter="Shorts";renderHomeFeed();return;}
+ }));
+ let scrollIdleTimer;
+ window.addEventListener("scroll",()=>{
+  document.body.classList.add("is-scrolling");setRadialOpen(false);clearTimeout(scrollIdleTimer);
+  scrollIdleTimer=setTimeout(()=>document.body.classList.remove("is-scrolling"),420);
+ },{passive:true});
 
 </script>
 <script type="module">
