@@ -209,7 +209,7 @@ body.detail-open .global-search-shell,body.detail-open .book-tools.open{transfor
 #shortsViewer .short-actions{position:absolute;right:12px;bottom:118px;z-index:3;display:flex;flex-direction:column;gap:13px;align-items:center}
 #shortsViewer .short-actions button{width:48px;height:48px;border:0;border-radius:50%;background:#111b;color:#fff;font-size:19px;box-shadow:0 2px 12px #0008}
 #shortsViewer .short-actions small{display:block;font-size:10px;margin-top:-10px;text-shadow:0 1px 4px #000}
-#shortsViewer .short-caption{position:absolute;z-index:3;left:14px;right:76px;bottom:calc(20px + env(safe-area-inset-bottom));color:#fff;text-shadow:0 1px 5px #000}
+#shortsViewer.scrolling .short-actions,#shortsViewer.scrolling .short-caption,#shortsViewer.scrolling .shorts-top-search{opacity:0;pointer-events:none}\n#shortsViewer .short-actions,#shortsViewer .short-caption,#shortsViewer .shorts-top-search{transition:opacity .18s ease}\n#shortsViewer .short-caption{position:absolute;z-index:3;left:14px;right:76px;bottom:calc(20px + env(safe-area-inset-bottom));color:#fff;text-shadow:0 1px 5px #000}
 #shortsViewer .short-owner{display:flex;align-items:center;gap:9px;margin-bottom:9px}
 #shortsViewer .short-owner img{width:38px;height:38px;object-fit:cover;border-radius:50%;border:2px solid #fff}
 #shortsViewer .short-owner button{border:0;background:transparent;color:#fff;text-align:left;font-weight:800;padding:2px}
@@ -812,8 +812,9 @@ async function renderPost(post){
  const ownerLink=document.createElement("a");ownerLink.href="user.html?id="+encodeURIComponent(post.user_id);ownerLink.textContent=owner?.display_name||post.creator_name||"Creator";ownerLink.style.cssText="color:#a8f0e5;font-weight:700;text-decoration:none";
  line.append(ownerAvatar,ownerLink);
  const postDate=post.created_at?new Date(post.created_at).toLocaleDateString():"";
- const updateStats=()=>{const stats=(isVideoPost?"Views: "+Number(post.view_count||0):"")+(postDate?(isVideoPost?" · ":"")+postDate:"");line.dataset.stats=stats;};
- updateStats();
+ const stats=document.createElement("small");stats.style.cssText="display:block;color:#8fa4be;font-size:10px;margin-left:45px";
+ const updateStats=()=>{stats.textContent=(isVideoPost?"Views: "+Number(post.view_count||0):"")+(postDate?(isVideoPost?" · ":"")+postDate:"");};
+ updateStats();line.append(stats);
  if(playableVideoUrl){
   const player=document.createElement("video");player.className="feed-video";player.src=playableVideoUrl;player.controls=true;player.playsInline=true;player.preload="metadata";
   player.addEventListener("click",e=>e.stopPropagation());
@@ -912,18 +913,14 @@ async function renderShortItem(post,initialConnected){
  video.addEventListener("click",()=>{video.muted=!video.muted;});
  card.append(video);
  const gradient=document.createElement("div");gradient.className="short-gradient";card.append(gradient);
- const [likeCount,commentCount,shareCount,likedResult,profileResult]=await Promise.all([
-  count("content_likes",post.id),count("content_comments",post.id),count("content_shares",post.id),
-  socialUser?supabase.from("content_likes").select("id").eq("post_id",post.id).eq("user_id",socialUser.id).maybeSingle():Promise.resolve({data:null}),
-  Promise.resolve(shortProfileMap[post.user_id]||{})
- ]);
+ const [likedResult]=await Promise.all([socialUser?supabase.from("content_likes").select("id").eq("post_id",post.id).eq("user_id",socialUser.id).maybeSingle():Promise.resolve({data:null})]);
  let liked=!!likedResult.data,connected=initialConnected;
  const profile=profileResult||{},avatar=profile.avatar_url||"";
  const actions=document.createElement("div");actions.className="short-actions";
  const addAction=(symbol,label,handler)=>{const wrap=document.createElement("div");const b=document.createElement("button");b.type="button";b.textContent=symbol;b.setAttribute("aria-label",label);b.addEventListener("click",async e=>{e.stopPropagation();await handler(b);});const n=document.createElement("small");n.textContent=label;wrap.append(b,n);actions.append(wrap);return b;};
- addAction(liked?"♥":"♡","Like · "+likeCount,async b=>{if(!socialUser){document.getElementById("authOpenButton")?.click();return;}const req=liked?supabase.from("content_likes").delete().eq("post_id",post.id).eq("user_id",socialUser.id):supabase.from("content_likes").insert({post_id:post.id,user_id:socialUser.id});const {error}=await req;if(error)throw error;liked=!liked;b.textContent=liked?"♥":"♡";});
- addAction("💬","Comment · "+commentCount,async()=>{if(!socialUser){document.getElementById("authOpenButton")?.click();return;}const body=prompt("Write your comment:");if(body?.trim()){const {error}=await supabase.from("content_comments").insert({post_id:post.id,user_id:socialUser.id,body:body.trim()});if(error)throw error;}});
- addAction("↗","Share · "+shareCount,async()=>{const url=location.origin+location.pathname+"?post="+encodeURIComponent(post.id);if(navigator.share)await navigator.share({title:post.title,url});else if(navigator.clipboard)await navigator.clipboard.writeText(url);if(socialUser)await supabase.from("content_shares").insert({post_id:post.id,user_id:socialUser.id});});
+ addAction(liked?"♥":"♡","Like",async b=>{if(!socialUser){document.getElementById("authOpenButton")?.click();return;}const req=liked?supabase.from("content_likes").delete().eq("post_id",post.id).eq("user_id",socialUser.id):supabase.from("content_likes").insert({post_id:post.id,user_id:socialUser.id});const {error}=await req;if(error)throw error;liked=!liked;b.textContent=liked?"♥":"♡";});
+ addAction("💬","Comment",async()=>{if(!socialUser){document.getElementById("authOpenButton")?.click();return;}const body=prompt("Write your comment:");if(body?.trim()){const {error}=await supabase.from("content_comments").insert({post_id:post.id,user_id:socialUser.id,body:body.trim()});if(error)throw error;}});
+ addAction("↗","Share",async()=>{const url=location.origin+location.pathname+"?post="+encodeURIComponent(post.id);if(navigator.share)await navigator.share({title:post.title,url});else if(navigator.clipboard)await navigator.clipboard.writeText(url);if(socialUser)await supabase.from("content_shares").insert({post_id:post.id,user_id:socialUser.id});});
  addAction("🔖","Save",async b=>{if(!socialUser){document.getElementById("authOpenButton")?.click();return;}const itemKey=("Short_"+post.title).normalize("NFKC").toLowerCase().replace(/[^a-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,140)||"short_item";const {data:existing}=await supabase.from("saved_items").select("id").eq("user_id",socialUser.id).eq("item_key",itemKey).maybeSingle();if(existing){await supabase.from("saved_items").delete().eq("user_id",socialUser.id).eq("item_key",itemKey);b.textContent="🔖";}else{const {error}=await supabase.from("saved_items").upsert({user_id:socialUser.id,item_key:itemKey,type:"Short",title:post.title||"Short",description:post.description||"",creator:post.creator_name||"Creator",price:String(post.price||""),category:post.category||""},{onConflict:"user_id,item_key"});if(error)throw error;b.textContent="✓";}});
  const caption=document.createElement("div");caption.className="short-caption";
  const owner=document.createElement("div");owner.className="short-owner";
@@ -939,6 +936,7 @@ async function renderShortItem(post,initialConnected){
 function observeShortVideos(){if(shortObserver)shortObserver.disconnect();shortObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target.querySelector("video");if(!video)return;if(entry.isIntersecting&&entry.intersectionRatio>=.65){video.play().catch(()=>{});}else video.pause();}),{root:shortsScroll,threshold:[.2,.65,.9]});shortsScroll.querySelectorAll(".short-item").forEach(card=>shortObserver.observe(card));}
 document.getElementById("shortsClose").addEventListener("click",closeShortsViewer);
 document.getElementById("shortsSearchForm").addEventListener("submit",e=>{e.preventDefault();shortFilterTerm=document.getElementById("shortsSearchInput").value.trim();openShortsViewer();});
+let shortsScrollTimer;shortsScroll.addEventListener("scroll",()=>{shortsViewer.classList.add("scrolling");clearTimeout(shortsScrollTimer);shortsScrollTimer=setTimeout(()=>shortsViewer.classList.remove("scrolling"),500);},{passive:true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&shortsViewer.classList.contains("open"))closeShortsViewer();});
 window.addEventListener("reb:open-shorts",openShortsViewer);
 
