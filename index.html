@@ -611,7 +611,7 @@ const {data:{session}}=await supabase.auth.getSession();socialUser=session?.user
 window.addEventListener("reb:open-upload",async()=>{
  if(!socialUser){document.getElementById("authOpenButton")?.click();return;}
  const {data:creatorPage,error:creatorPageError}=await supabase.from("creator_pages").select("id").eq("user_id",socialUser.id).maybeSingle();
- if(error||!creatorPage){location.href="creator.html";return;}
+ if(creatorPageError||!creatorPage){location.href="creator.html";return;}
  openUpload();
 });
 supabase.auth.onAuthStateChange((_e,session)=>{socialUser=session?.user||null;loadRemotePosts();});await loadRemotePosts();
