@@ -100,7 +100,7 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 <div id="settingsPanel" class="hidden" style="padding-top:12px">
 <form id="profileForm">
 <div class="field"><label for="displayName">Profile Name</label><input id="displayName" maxlength="80" autocomplete="name" required><small class="muted">This name will be visible on your public profile.</small></div>
-<div class="field"><label for="avatarUrl">Profile Picture URL</label><input id="avatarUrl" type="url" inputmode="url" placeholder="https://example.com/photo.jpg"><small class="muted">Storage is not connected yet. For now, you can enter an online image URL. Direct image uploads will be available once Storage is connected.</small></div>
+<div class="field"><label for="avatarUrl">Profile Picture URL</label><input id="avatarUrl" type="url" inputmode="url" placeholder="https://example.com/photo.jpg"><small class="muted">Profile photo upload is not enabled here yet. For now, enter an HTTPS image URL.</small></div>
 <div class="field"><label for="bio">Your Bio</label><textarea id="bio" maxlength="500" placeholder="Write a short introduction about yourself"></textarea><small class="muted"><span id="bioCount">0</span>/500 characters</small></div>
 <div class="field"><label for="accountEmail">Login Email</label><input id="accountEmail" type="email" disabled><small class="muted">Your email comes from your Google account and cannot be changed here.</small></div>
 <div class="form-actions"><button id="saveProfile" type="submit">Save Changes</button><button class="secondary" id="logout" type="button">Switch Google Account / Sign Out</button></div>
@@ -161,14 +161,12 @@ async function loadPersonalLists(user){
 async function showUser(user){
  signedOut.classList.toggle("hidden",!!user);signedIn.classList.toggle("hidden",!user);
  if(!user)return;
- const {data:creatorPage,error:creatorPageError}=await supabase.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
- if(creatorPageError){status.textContent="Could not check Creator Page: "+creatorPageError.message;return;}
- if(creatorPage){location.replace("creator.html");return;}
+ // Keep the personal Profile separate from the Creator Dashboard.
  const meta=user.user_metadata||{},name=meta.full_name||meta.name||"My Profile",avatar=meta.avatar_url||meta.picture||"";
  document.getElementById("avatar").src=avatar;document.getElementById("userEmail").textContent=user.email||"";
- const {data:existing,error:readError}=await supabase.from("profiles").select("*").eq("id",user.id).maybeSingle();
+ const {data:existing,error:readError}=await supabase.from("profiles").select("id,display_name,avatar_url,bio,created_at,updated_at").eq("id",user.id).maybeSingle();
  if(readError){status.textContent="Could not read profile: "+readError.message;return;}
- const row={id:user.id,display_name:existing?.display_name||name,email:user.email||"",avatar_url:existing?.avatar_url||avatar,bio:existing?.bio||"",updated_at:new Date().toISOString()};
+ const row={id:user.id,display_name:existing?.display_name||name,avatar_url:existing?.avatar_url||avatar,bio:existing?.bio||"",updated_at:new Date().toISOString()};
  const {error:saveError}=await supabase.from("profiles").upsert(row,{onConflict:"id"});
  if(saveError){status.textContent="Could not create profile: "+saveError.message;return;}
  document.getElementById("profileName").textContent=row.display_name;document.getElementById("displayName").value=row.display_name;document.getElementById("avatarUrl").value=row.avatar_url||"";document.getElementById("bio").value=row.bio;document.getElementById("bioCount").textContent=String(row.bio.length);document.getElementById("accountEmail").value=user.email||"";document.getElementById("avatar").src=row.avatar_url||"";
@@ -187,7 +185,7 @@ document.getElementById("profileForm").addEventListener("submit",async e=>{
  const displayName=document.getElementById("displayName").value.trim();
  const avatarUrl=document.getElementById("avatarUrl").value.trim();
  if(avatarUrl && !/^https:\/\//i.test(avatarUrl)){status.textContent="The profile picture URL must start with https://.";button.disabled=false;return;}
- const {error}=await supabase.from("profiles").upsert({id:user.id,display_name:displayName,email:user.email||"",avatar_url:avatarUrl,bio:document.getElementById("bio").value.trim(),updated_at:new Date().toISOString()},{onConflict:"id"});
+ const {error}=await supabase.from("profiles").upsert({id:user.id,display_name:displayName,avatar_url:avatarUrl,bio:document.getElementById("bio").value.trim(),updated_at:new Date().toISOString()},{onConflict:"id"});
  if(error)status.textContent="Could not save: "+error.message;
  else{document.getElementById("profileName").textContent=displayName;document.getElementById("avatar").src=avatarUrl;status.textContent="Your profile has been saved successfully.";}
  button.disabled=false;

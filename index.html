@@ -415,7 +415,7 @@ uploadForm.addEventListener("submit",async e=>{
   try{localStorage.setItem(localUploadKey,JSON.stringify(combined));}catch(storageError){throw new Error("This upload is too large for this browser's temporary storage. Please use a smaller thumbnail.");}
   additions.forEach(item=>{items.unshift(item);});
   window.dispatchEvent(new CustomEvent("reb:uploads-ready",{detail:{items:additions}}));
-  renderHomeFeed();msg.textContent="Published on this browser. "+(additions.some(item=>item.videoId)?"Your product video is attached. ":"")+"Shared online publishing will work after the database is connected.";
+  renderHomeFeed();msg.textContent="Saved on this device. "+(additions.some(item=>item.videoId)?"Your product video is attached. ":"")+"Uploading the post details to the shared feed. Uploaded files are still stored only on this device until file Storage integration is completed.";
   uploadForm.reset();updateAds("bookPrice","bookAds","bookAmount");updateAds("coursePrice","courseAds","courseAmount");document.getElementById("digitalAmount").hidden=true;
   setTimeout(closeUpload,1800);
  }catch(err){msg.textContent=err.message||"Could not publish. Please try again.";}
@@ -499,12 +499,12 @@ restoreLocalUploads();renderHomeFeed();
 document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll("nav button").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
  const label=button.querySelector(".label").textContent;
- if(label==="Upload"){window.location.href="react-app/dist/#creator";return;}
+ if(label==="Upload"){window.location.href="index.html?creatorUpload=1";return;}
  if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
  if(label==="Book"){activeFeedFilter="Book";activeBookCategory="All Books";bookSearchTerm="";document.getElementById("bookSearchInput").value="";renderHomeFeed();return;}
  if(label==="Course"){activeFeedFilter="Course";activeCourseCategory="All Courses";courseSearchTerm="";document.getElementById("courseSearchInput").value="";renderHomeFeed();return;}
  if(label==="Digital Product"){activeFeedFilter="Digital Product";activeDigitalCategory="All Digital Products";digitalSearchTerm="";document.getElementById("digitalSearchInput").value="";renderHomeFeed();return;}
- if(label==="Profile"){window.location.href="react-app/dist/";return;}
+ if(label==="Profile"){window.location.href="profile.html";return;}
 }));
 
 </script>
@@ -532,7 +532,7 @@ window.addEventListener("reb:item-opened",async event=>{
  }catch(e){saveStatus.textContent="তথ্য সংরক্ষণ করা যায়নি: "+e.message;}
 });
 saveButton.addEventListener("click",async()=>{
- if(!currentUser){location.href="react-app/dist/";return;}if(!currentItem)return;
+ if(!currentUser){location.href="profile.html";return;}if(!currentItem)return;
  saveButton.disabled=true;saveStatus.textContent="সংরক্ষণ হচ্ছে…";
  try{
   const match=supabase.from("saved_items").delete().eq("user_id",currentUser.id).eq("item_key",itemKey(currentItem));
@@ -562,7 +562,7 @@ async function renderPost(post){
  const info=document.createElement("div");info.className="card-info";const title=document.createElement("h2");title.className="card-title";title.textContent=post.title;const desc=document.createElement("p");desc.className="card-desc";desc.textContent=post.description;const meta=document.createElement("div");meta.className="meta";meta.textContent=(owner?.display_name||post.creator_name||"Creator")+" · "+(post.price||"");info.append(title,desc,meta);card.append(thumb,info);
  const line=document.createElement("div");line.className="social-owner";line.textContent="Connectors: "+connectors+" · "+new Date(post.created_at).toLocaleDateString();card.append(line);
  const bar=document.createElement("div");bar.className="social-bar";const actions=[["like","👍 Like",likes,liked],["comment","💬 Comment",comments,false],["share","↗ Share",shares,false],["connect",connected?"✓ Connected":"+ Connect",connectors,connected]];
- for(const [kindLabel,label,n,active] of actions){const b=document.createElement("button");b.type="button";b.classList.toggle("active",!!active);b.textContent=label+" · "+n;b.addEventListener("click",async e=>{e.stopPropagation();if(!socialUser){alert("এই কাজটি করতে Google দিয়ে সাইন ইন করুন।");location.href="react-app/dist/";return;}b.disabled=true;try{
+ for(const [kindLabel,label,n,active] of actions){const b=document.createElement("button");b.type="button";b.classList.toggle("active",!!active);b.textContent=label+" · "+n;b.addEventListener("click",async e=>{e.stopPropagation();if(!socialUser){alert("এই কাজটি করতে Google দিয়ে সাইন ইন করুন।");location.href="profile.html";return;}b.disabled=true;try{
  if(kindLabel==="like"){if(liked){const {error}=await supabase.from("content_likes").delete().eq("post_id",post.id).eq("user_id",socialUser.id);if(error)throw error;}else{const {error}=await supabase.from("content_likes").insert({post_id:post.id,user_id:socialUser.id});if(error)throw error;}}
  if(kindLabel==="connect"){if(connected){const {error}=await supabase.from("connections").delete().eq("connector_id",socialUser.id).eq("creator_id",post.user_id);if(error)throw error;}else{const {error}=await supabase.from("connections").insert({connector_id:socialUser.id,creator_id:post.user_id});if(error)throw error;}}
  if(kindLabel==="comment"){const body=prompt("আপনার কমেন্ট লিখুন:");if(!body||!body.trim())return;const {error}=await supabase.from("content_comments").insert({post_id:post.id,user_id:socialUser.id,body:body.trim()});if(error)throw error;}
@@ -574,7 +574,7 @@ async function loadRemotePosts(){if(loadingPosts)return;loadingPosts=true;try{le
 window.addEventListener("reb:uploads-ready",e=>publishItems(e.detail.items||[]));window.addEventListener("reb:feed-rendered",()=>{if(remotePosts.length)loadRemotePosts();});
 const {data:{session}}=await supabase.auth.getSession();socialUser=session?.user||null;
 if(new URLSearchParams(location.search).get("creatorUpload")==="1"){
- if(!socialUser){location.href="react-app/dist/";throw new Error("Sign in required");}
+ if(!socialUser){location.href="profile.html";throw new Error("Sign in required");}
  const {data:creatorPage,error:creatorPageError}=await supabase.from("creator_pages").select("id").eq("user_id",socialUser.id).maybeSingle();
  if(creatorPageError||!creatorPage){location.href="creator.html";throw new Error("A Creator Page is required before uploading.");}
  openUpload();
