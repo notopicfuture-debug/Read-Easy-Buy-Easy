@@ -56,7 +56,7 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
 @media(max-width:340px){nav{padding-left:2px;padding-right:2px;gap:1px}nav button .label{font-size:7px}.thumb{height:155px}}
 
 .upload-overlay{display:none;position:fixed;inset:0;z-index:40;padding:16px;background:#020817ed;align-items:center;justify-content:center}
-.upload-overlay.open{display:flex;overscroll-behavior:contain;touch-action:pan-y}.upload-dialog{overscroll-behavior:contain;touch-action:pan-y;}width:min(620px,100%);max-height:90vh;overflow:auto;padding:12px 8px 18px;background:transparent;border:0;border-radius:0;box-shadow:none}
+.upload-overlay.open{display:flex;overscroll-behavior:contain;touch-action:pan-y}.upload-dialog{width:min(620px,100%);max-height:90vh;overflow:auto;padding:12px 8px 18px;background:transparent;border:0;border-radius:0;box-shadow:none;overscroll-behavior:contain;touch-action:pan-y}body.upload-modal-open #globalSearchShell,body.upload-modal-open .feed-heading,body.upload-modal-open .book-tools,body.upload-modal-open .empty-note{visibility:hidden!important;pointer-events:none!important}
 .upload-heading-card{width:fit-content;max-width:calc(100% - 48px);margin:0 auto 18px;padding:10px 20px;text-align:center;border:1px solid #e1f7ff80;border-radius:16px;background:linear-gradient(135deg,#ffffff30,#a7cfff0c 48%,#b8a6ff20);box-shadow:inset 0 1px 2px #ffffffa0,inset 0 -8px 18px #8bcaff12,0 8px 26px #0008,0 0 22px #9eeaff30;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
 .upload-dialog h2{margin:0 0 4px;font-size:clamp(17px,4vw,22px);letter-spacing:.3px}.upload-dialog p{margin:0;color:#d5e6ff;font-size:12px}.upload-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 20px}
 .upload-option{position:relative;min-height:104px;border:1px solid #bdeaff70!important;border-radius:18px!important;background:linear-gradient(145deg,#263e5fef 0%,#17243ef5 55%,#0c1428f8 100%)!important;color:#f3fbff;padding:16px 12px!important;text-align:center;font:inherit;font-weight:800;cursor:pointer;box-shadow:inset 0 2px 3px #ffffff55,inset 0 -7px 12px #0008,0 7px 0 #070d1b,0 12px 22px #0009,0 0 18px #74e7ff25!important;text-shadow:0 2px 5px #000b;backdrop-filter:blur(14px)}
@@ -492,7 +492,7 @@ const uploadOverlay=document.getElementById("uploadOverlay"),uploadOptions=docum
 let uploadKind="";const localUploadKey="reb_uploaded_content_v1";
 let uploadPageScrollY=0;
 function openUpload(){if(!document.body.classList.contains("upload-modal-open")){uploadPageScrollY=window.scrollY||window.pageYOffset||0;document.body.style.setProperty("--upload-lock-top",`-${uploadPageScrollY}px`);document.body.classList.add("upload-modal-open");}uploadOverlay.classList.add("open");uploadOptions.style.display="grid";uploadForm.classList.remove("open");document.getElementById("uploadIntro").textContent="Choose what you want to publish.";}
-function closeUpload(){uploadOverlay.classList.remove("open");if(document.body.classList.contains("upload-modal-open")){document.body.classList.remove("upload-modal-open");document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}}
+function closeUpload(){uploadOverlay.classList.remove("open");uploadForm.classList.remove("open");uploadOptions.style.display="grid";if(document.body.classList.contains("upload-modal-open")){document.body.classList.remove("upload-modal-open");document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}}
 function chooseUpload(kind){
  uploadKind=kind;uploadOptions.style.display="none";uploadForm.classList.add("open");
  document.getElementById("bookFields").hidden=!(kind==="book"||kind==="both");
@@ -679,6 +679,8 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
  document.querySelectorAll(".radial-item").forEach(button=>button.addEventListener("click",()=>{
   document.querySelectorAll(".radial-item").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
   const label=button.dataset.label;setRadialOpen(false);
+   if(label==="Upload"){window.dispatchEvent(new Event("reb:open-upload"));return;}
+   if(uploadOverlay.classList.contains("open"))closeUpload();
   if(label==="Upload"){window.dispatchEvent(new Event("reb:open-upload"));return;}
   if(label==="Profile"){window.location.href="profile.html";return;}
   if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
