@@ -118,6 +118,30 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 @media(max-width:420px){.logo{padding-right:88px}.auth-open{right:8px;padding:8px 10px}.auth-dialog{padding:18px}}
 
 
+/* Sticky browse controls: remain pinned at the top when scrolling is idle */
+.book-tools.open{
+ position:sticky!important;top:0!important;z-index:55!important;
+ margin:0 0 16px!important;padding:12px 10px 10px!important;
+ width:calc(100% + 24px);margin-left:-12px!important;
+ border:1px solid #c8e8ff55!important;border-radius:0 0 18px 18px!important;
+ background:linear-gradient(135deg,#101b30ed,#182542e8)!important;
+ box-shadow:0 12px 30px #02061166,inset 0 1px #ffffff35!important;
+ backdrop-filter:blur(24px) saturate(180%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(180%)!important;
+ transform:translateY(0);opacity:1;visibility:visible;
+ transition:transform .22s ease,opacity .22s ease,visibility .22s ease;
+}
+body.is-scrolling .book-tools.open,
+body.detail-open .book-tools.open{
+ transform:translateY(-115%);opacity:0;visibility:hidden;pointer-events:none;
+}
+.book-tools.open .book-search{margin-bottom:9px}
+.book-tools.open .book-categories{padding:2px 0 5px;scrollbar-width:none}
+.book-tools.open .book-categories::-webkit-scrollbar{display:none}
+@media(max-width:650px){
+ .book-tools.open{width:calc(100% + 18px);margin-left:-9px!important;padding:10px 9px 8px!important}
+}
+
 /* Phase 2: fixed, separated 3D navigation buttons */
 body{padding-bottom:112px}
 nav.radial-nav{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(55px + env(safe-area-inset-bottom))!important;z-index:60!important;display:block!important;width:0!important;height:0!important;padding:0!important;margin:0!important;transform:translateX(-50%);background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;pointer-events:none;transition:opacity .2s ease,visibility .2s ease}
@@ -316,7 +340,7 @@ mixed.forEach(item=>{
  if(item.videoUrl){const video=document.createElement("video");video.className="feed-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";video.addEventListener("click",e=>e.stopPropagation());video.addEventListener("keydown",e=>e.stopPropagation());card.insertBefore(video,card.querySelector(".card-info"));}
  card.dataset.postId=item.postId||"";const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
 });
-function showDetails(item){document.getElementById("detailThumb").innerHTML=makeThumb(item);["detailVideo","detailPdf","detailFileLink","detailPreviewLink"].forEach(id=>{const old=document.getElementById(id);if(old)old.remove();});if(item.videoUrl){const video=document.createElement("video");video.id="detailVideo";video.className="detail-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";document.getElementById("detailThumb").after(video);}if(item.pdfUrl){const frame=document.createElement("iframe");frame.id="detailPdf";frame.title="Book PDF preview";frame.src=item.pdfUrl;frame.style="width:100%;height:65vh;border:1px solid #405873;border-radius:10px;background:#fff;margin-top:12px";document.getElementById("detailThumb").after(frame);}const preview=item.previewUrl?{url:item.previewUrl,name:item.previewName}:null;if(preview){const link=document.createElement("a");link.id="detailPreviewLink";link.href=preview.url;link.target="_blank";link.rel="noopener";link.textContent="👁 View free preview · "+(preview.name||"Preview");link.style="display:inline-block;margin:12px 8px 12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}const attachment=item.type==="Digital Product"&&String(item.price||"").startsWith("Paid")?null:item.fileUrl?{url:item.fileUrl,name:item.fileName}:item.materialUrl?{url:item.materialUrl,name:item.materialName}:null;if(attachment){const link=document.createElement("a");link.id="detailFileLink";link.href=attachment.url;link.download=attachment.name||"download";link.textContent="⬇ Download "+(attachment.name||"attached file");link.style="display:inline-block;margin:12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}document.getElementById("detailTitle").textContent=item.title;document.getElementById("detailDescription").textContent=item.desc;document.getElementById("detailMeta").textContent=item.type+" · "+item.creator+" · "+item.price;document.getElementById("detailOverlay").classList.add("open");window.dispatchEvent(new CustomEvent("reb:item-opened",{detail:{type:item.type||"",title:item.title||"",desc:item.desc||"",creator:item.creator||"",price:item.price||"",category:item.category||""}}));}
+function showDetails(item){document.getElementById("detailThumb").innerHTML=makeThumb(item);["detailVideo","detailPdf","detailFileLink","detailPreviewLink"].forEach(id=>{const old=document.getElementById(id);if(old)old.remove();});if(item.videoUrl){const video=document.createElement("video");video.id="detailVideo";video.className="detail-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";document.getElementById("detailThumb").after(video);}if(item.pdfUrl){const frame=document.createElement("iframe");frame.id="detailPdf";frame.title="Book PDF preview";frame.src=item.pdfUrl;frame.style="width:100%;height:65vh;border:1px solid #405873;border-radius:10px;background:#fff;margin-top:12px";document.getElementById("detailThumb").after(frame);}const preview=item.previewUrl?{url:item.previewUrl,name:item.previewName}:null;if(preview){const link=document.createElement("a");link.id="detailPreviewLink";link.href=preview.url;link.target="_blank";link.rel="noopener";link.textContent="👁 View free preview · "+(preview.name||"Preview");link.style="display:inline-block;margin:12px 8px 12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}const attachment=item.type==="Digital Product"&&String(item.price||"").startsWith("Paid")?null:item.fileUrl?{url:item.fileUrl,name:item.fileName}:item.materialUrl?{url:item.materialUrl,name:item.materialName}:null;if(attachment){const link=document.createElement("a");link.id="detailFileLink";link.href=attachment.url;link.download=attachment.name||"download";link.textContent="⬇ Download "+(attachment.name||"attached file");link.style="display:inline-block;margin:12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}document.getElementById("detailTitle").textContent=item.title;document.getElementById("detailDescription").textContent=item.desc;document.getElementById("detailMeta").textContent=item.type+" · "+item.creator+" · "+item.price;document.body.classList.add("detail-open");document.getElementById("detailOverlay").classList.add("open");window.dispatchEvent(new CustomEvent("reb:item-opened",{detail:{type:item.type||"",title:item.title||"",desc:item.desc||"",creator:item.creator||"",price:item.price||"",category:item.category||""}}));}
 
 const readerPanel=document.getElementById("readerPanel");
 const readerLaunch=document.getElementById("readerLaunch");
@@ -396,7 +420,7 @@ showDetails=function(item){
 };
 window.addEventListener("beforeunload",()=>{if(speechAvailable())window.speechSynthesis.cancel();});
 
-function closeDetails(){stopSpeech();document.getElementById("detailOverlay").classList.remove("open");}
+function closeDetails(){stopSpeech();document.getElementById("detailOverlay").classList.remove("open");document.body.classList.remove("detail-open");}
 document.getElementById("closeDetail").addEventListener("click",closeDetails);document.getElementById("detailOverlay").addEventListener("click",e=>{if(e.target.id==="detailOverlay")closeDetails();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetails();});
 
 const uploadOverlay=document.getElementById("uploadOverlay"),uploadOptions=document.getElementById("uploadOptions"),uploadForm=document.getElementById("uploadForm");
