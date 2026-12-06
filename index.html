@@ -214,6 +214,8 @@ body.is-scrolling .book-tools.open{opacity:0;transform:translateY(-9px);pointer-
    <button class="upload-option" type="button" data-kind="course"><span>🎓</span>Only Course</button>
    <button class="upload-option" type="button" data-kind="both"><span>📚 🎓</span>Book &amp; Course</button>
    <button class="upload-option" type="button" data-kind="digital"><span>💎</span>Digital Product</button>
+   <button class="upload-option" type="button" data-kind="video"><span>▶️</span>Video</button>
+   <button class="upload-option" type="button" data-kind="short"><span>📱</span>Shorts</button>
   </div>
   <form class="upload-form" id="uploadForm">
    <div id="bookFields" class="upload-section" hidden>
@@ -236,6 +238,15 @@ body.is-scrolling .book-tools.open{opacity:0;transform:translateY(-9px);pointer-
     <div class="upload-field"><label for="courseMaterial">Course PDF material (optional)</label><input id="courseMaterial" name="courseMaterial" type="file" accept="application/pdf,.pdf"><small style="color:#9fb1c8">Attach a PDF handout or course notes (maximum 50 MB).</small></div>
     <div class="upload-field"><label for="courseCategory">Course category</label><select id="courseCategory" name="courseCategory"><option value="">Select course category</option><option>Academic & Education</option><option>Business & Entrepreneurship</option><option>Marketing</option><option>Finance & Accounting</option><option>Technology</option><option>Programming & Software</option><option>Artificial Intelligence</option><option>Data Science</option><option>Design & Creativity</option><option>Photography & Video</option><option>Personal Development</option><option>Health & Fitness</option><option>Language Learning</option><option>Science</option><option>Mathematics</option><option>Arts & Music</option><option>Career & Professional Skills</option><option>Teaching & Training</option><option>Other</option></select></div>
     <div class="upload-field"><label for="coursePrice">Course price</label><select id="coursePrice" name="coursePrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><input id="courseAmount" type="number" min="0.01" step="0.01" placeholder="Enter price amount" hidden><div class="ads-note" id="courseAds">Available Ads Earning</div></div>
+   </div>
+   <div id="videoFields" class="upload-section" hidden>
+    <h3>▶️ Video details</h3>
+    <div class="upload-field"><label for="videoTitle">Video title</label><input id="videoTitle" maxlength="120" required placeholder="Enter video title"></div>
+    <div class="upload-field"><label for="videoDesc">Description</label><textarea id="videoDesc" maxlength="1000" required placeholder="Describe your video"></textarea></div>
+    <div class="upload-field"><label for="videoCategory">Category</label><select id="videoCategory"><option value="">Select category</option><option>Education</option><option>Technology</option><option>Entertainment</option><option>Business</option><option>Science</option><option>Sports</option><option>News</option><option>Lifestyle</option><option>Other</option></select></div>
+    <div class="upload-field"><label for="videoThumb">Thumbnail (optional)</label><input id="videoThumb" type="file" accept="image/jpeg,image/png,image/webp"></div>
+    <div class="upload-field"><label for="videoFile">Video file</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" required><small style="color:#9fb1c8">MP4, WebM or MOV · maximum 100 MB.</small></div>
+    <div class="upload-field"><label for="videoPrice">Access</label><select id="videoPrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><input id="videoAmount" type="number" min="0.01" step="0.01" placeholder="Enter price amount" hidden><div class="ads-note" id="videoAds">Available Ads Earning</div></div>
    </div>
    <div id="digitalFields" class="upload-section" hidden>
     <h3>💎 Digital product details</h3>
@@ -384,6 +395,8 @@ function chooseUpload(kind){
  document.getElementById("bookFields").hidden=!(kind==="book"||kind==="both");
  document.getElementById("courseFields").hidden=!(kind==="course"||kind==="both");
  document.getElementById("digitalFields").hidden=kind!=="digital";
+ document.getElementById("videoFields").hidden=kind!=="video"&&kind!=="short";
+ if(kind==="video"||kind==="short")document.getElementById("uploadIntro").textContent=kind==="video"?"Upload a standard video to your Video feed.":"Upload a short video to your Shorts feed.";
  document.getElementById("uploadIntro").textContent=kind==="both"?"Complete the book and course details below.":"Add the details for your content.";
  document.getElementById("uploadMessage").textContent="";
 }
