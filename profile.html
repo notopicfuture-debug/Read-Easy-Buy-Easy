@@ -68,6 +68,10 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 <img class="avatar" id="avatar" alt="Profile picture">
 <div style="min-width:0;flex:1"><h1 id="profileName">My Profile</h1><div class="email" id="userEmail"></div></div>
 </div>
+<div class="form-actions profile-actions" style="margin-top:16px">
+<button class="secondary" id="settingsToggle" type="button" aria-expanded="false">⚙ Settings</button>
+<button class="secondary" id="logout" type="button">↪ Log Out</button>
+</div>
 <div class="connection-stats" aria-label="Connection counts">
  <div class="connection-stat"><strong id="connectedCount">—</strong><span>Connected</span></div>
  <div class="connection-stat"><strong id="connectorsCount">—</strong><span>Connectors</span></div>
@@ -95,15 +99,14 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 </div>
 </section>
 
-<section class="panel">
-<button class="settings-toggle" id="settingsToggle" type="button" aria-expanded="false"><strong>⚙ Account Settings</strong><span id="settingsArrow">＋</span></button>
-<div id="settingsPanel" class="hidden" style="padding-top:12px">
+<section class="panel" id="settingsPanel" class="hidden" style="padding-top:12px">
+<h2 class="section-title">Account Settings</h2>
 <form id="profileForm">
 <div class="field"><label for="displayName">Profile Name</label><input id="displayName" maxlength="80" autocomplete="name" required><small class="muted">This name will be visible on your public profile.</small></div>
 <div class="field"><label for="avatarUrl">Profile Picture URL</label><input id="avatarUrl" type="url" inputmode="url" placeholder="https://example.com/photo.jpg"><small class="muted">Storage is not connected yet. For now, you can enter an online image URL. Direct image uploads will be available once Storage is connected.</small></div>
 <div class="field"><label for="bio">Your Bio</label><textarea id="bio" maxlength="500" placeholder="Write a short introduction about yourself"></textarea><small class="muted"><span id="bioCount">0</span>/500 characters</small></div>
 <div class="field"><label for="accountEmail">Login Email</label><input id="accountEmail" type="email" disabled><small class="muted">Your email comes from your Google account and cannot be changed here.</small></div>
-<div class="form-actions"><button id="saveProfile" type="submit">Save Changes</button><button class="secondary" id="logout" type="button">Switch Google Account / Sign Out</button></div>
+<div class="form-actions"><button id="saveProfile" type="submit">Save Changes</button></div>
 </form>
 <p class="muted" style="margin:12px 0 0">Note: Your name, picture, and bio may be visible on your public profile. Your Connected and Connectors counts are displayed above.</p>
 </div>
@@ -115,7 +118,7 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 const historyTab=document.getElementById("historyTab"),savedTab=document.getElementById("savedTab");
 historyTab.addEventListener("click",()=>{historyTab.classList.add("active");savedTab.classList.remove("active");historyTab.setAttribute("aria-selected","true");savedTab.setAttribute("aria-selected","false");document.getElementById("historyPanel").classList.remove("hidden");document.getElementById("savedPanel").classList.add("hidden");});
 savedTab.addEventListener("click",()=>{savedTab.classList.add("active");historyTab.classList.remove("active");savedTab.setAttribute("aria-selected","true");historyTab.setAttribute("aria-selected","false");document.getElementById("savedPanel").classList.remove("hidden");document.getElementById("historyPanel").classList.add("hidden");});
-document.getElementById("settingsToggle").addEventListener("click",()=>{const p=document.getElementById("settingsPanel"),open=p.classList.toggle("hidden")===false;document.getElementById("settingsToggle").setAttribute("aria-expanded",String(open));document.getElementById("settingsArrow").textContent=open?"−":"＋";});
+document.getElementById("settingsToggle").addEventListener("click",()=>{const p=document.getElementById("settingsPanel"),open=p.classList.toggle("hidden")===false;document.getElementById("settingsToggle").setAttribute("aria-expanded",String(open));if(open)p.scrollIntoView({behavior:"smooth",block:"start"});});
 document.getElementById("bio").addEventListener("input",()=>{document.getElementById("bioCount").textContent=String(document.getElementById("bio").value.length);});
 </script>
 <script type="module">
@@ -161,9 +164,7 @@ async function loadPersonalLists(user){
 async function showUser(user){
  signedOut.classList.toggle("hidden",!!user);signedIn.classList.toggle("hidden",!user);
  if(!user)return;
- const {data:creatorPage,error:creatorPageError}=await supabase.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
- if(creatorPageError){status.textContent="Could not check Creator Page: "+creatorPageError.message;return;}
- if(creatorPage){location.replace("creator.html");return;}
+ // Keep the personal Profile separate from the Creator Dashboard.
  const meta=user.user_metadata||{},name=meta.full_name||meta.name||"My Profile",avatar=meta.avatar_url||meta.picture||"";
  document.getElementById("avatar").src=avatar;document.getElementById("userEmail").textContent=user.email||"";
  const {data:existing,error:readError}=await supabase.from("profiles").select("*").eq("id",user.id).maybeSingle();
