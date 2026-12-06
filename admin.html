@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Owner Admin · Read Easy. Buy Easy.</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#14243a;--panel2:#0d1a2a;--line:#405873;--text:#edf4ff;--muted:#a9bad0;--mint:#65e2d0;--gold:#ffd27a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:18px 14px 40px;background:radial-gradient(ellipse at 12% 5%,#243e70 0,transparent 36%),radial-gradient(ellipse at 90% 10%,#45265e 0,transparent 32%),linear-gradient(145deg,#080d1c,#10152a 55%,#090f20);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{width:min(1080px,100%);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-weight:850;font-size:18px}.brand span{color:var(--gold)}a{color:var(--mint);text-decoration:none}
+.hero,.panel,.stat,.result,.app-row{background:linear-gradient(145deg,#ffffff15,#a6c9ff08);border:1px solid #c8e8ff35;border-radius:17px;box-shadow:inset 0 1px 1px #ffffff20,0 12px 30px #02061130;backdrop-filter:blur(18px)}
+.hero{padding:20px;margin-bottom:14px}.eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--mint);font-weight:800}.hero h1{margin:6px 0;font-size:clamp(24px,5vw,34px)}.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.stat{padding:15px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:22px;margin-top:5px}
+.panel{padding:17px;margin:13px 0}.panel h2{font-size:17px;margin:0 0 8px}
+input,button{font:inherit}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0d1a2a;color:var(--text);min-width:0}button{border:1px solid #24b8a5;border-radius:11px;background:#087d70;color:white;padding:11px 15px;font-weight:750;cursor:pointer}button.secondary{background:#1b2d45;border-color:var(--line)}button:disabled{opacity:.55;cursor:wait}
+.search{display:flex;gap:9px}.search button{flex:0 0 auto}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.hidden{display:none!important}.status{font-size:13px;color:var(--mint);min-height:22px;margin-top:9px}.result{padding:14px;margin-top:12px;overflow-wrap:anywhere}.result h3{margin:0 0 8px;font-size:16px}.kv{display:grid;grid-template-columns:150px 1fr;gap:7px;font-size:13px;margin:6px 0}.kv span:first-child{color:var(--muted)}.app-row{padding:13px;margin:9px 0}.pill{display:inline-block;border:1px solid #67859d;border-radius:30px;padding:3px 9px;font-size:11px;color:#d6e8f8}.warn{border-color:#a17b39;color:#ffdc94}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.search{flex-direction:column}.search button{width:100%}.kv{grid-template-columns:110px 1fr}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><div class="row"><a href="index.html">← Website</a> <button id="signOut" class="secondary hidden">Sign out</button></div></div>
+<section class="hero"><div class="eyebrow">SECURE OWNER CONSOLE</div><h1>Admin Dashboard</h1><div class="muted">ব্যবহারকারী, Creator Page এবং Monetization আবেদন যাচাই করার নিরাপদ নিয়ন্ত্রণকেন্দ্র।</div></section>
+<section class="panel" id="authPanel"><h2>Admin Login</h2><p class="muted">ওয়েবসাইটে ব্যবহৃত একই Google অ্যাকাউন্ট দিয়ে লগইন করো। লগইনের পর Supabase তোমার Admin অনুমতি যাচাই করবে।</p><button id="login">Continue with Google</button><div class="status" id="authStatus" role="status"></div></section>
+<section id="denied" class="panel hidden"><h2>Admin access নেই</h2><p class="muted" id="deniedText">এই অ্যাকাউন্টটি এখনো Owner/Admin হিসেবে অনুমোদিত নয়। শুধু লগইন করলেই Admin হওয়া যায় না। তোমার User ID কপি করে Owner Admin হিসেবে নিরাপদে যুক্ত করতে হবে।</p><div class="kv"><span>Your User ID</span><strong id="myUid"></strong></div><button id="copyUid" class="secondary">Copy User ID</button><div class="status" id="deniedStatus"></div></section>
+<div id="dashboard" class="hidden">
+<div class="grid">
+<div class="stat"><small>Signed-in Admin</small><strong id="adminEmail">—</strong></div>
+<div class="stat"><small>Admin permission</small><strong>Verified</strong></div>
+<div class="stat"><small>Security</small><strong>Supabase RLS</strong></div>
+</div>
+<section class="panel"><h2>User ID দিয়ে খুঁজুন</h2><p class="muted">একজন ব্যবহারকারীর Public Profile ও Creator Page-এর প্রকাশ্য তথ্য দেখুন। ব্যক্তিগত পাসওয়ার্ড বা লগইন সেশন এখানে দেখা যাবে না।</p><div class="search"><input id="userIdInput" placeholder="ব্যবহারকারীর Supabase User ID লিখুন" autocomplete="off"><button id="searchUser">Search User</button></div><div class="status" id="userStatus"></div><div id="userResult"></div></section>
+<section class="panel"><div class="row"><h2>Monetization Applications</h2><button id="refreshApps" class="secondary">Refresh</button></div><p class="muted">আবেদনগুলো এখানে দেখা যাবে। অনুমোদন/বাতিলের কাজ নিরাপদ Admin RPC দিয়ে করা হবে।</p><div class="status" id="appStatus"></div><div id="applications"></div></section>
+</div>
+</main>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+const $=id=>document.getElementById(id);
+let currentUser=null;
+function status(id,msg){$(id).textContent=msg||""}
+function safe(tag,text,className){const n=document.createElement(tag);n.textContent=text??"—";if(className)n.className=className;return n}
+$("login").addEventListener("click",async()=>{status("authStatus","Google sign-in খুলছে…");const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0],queryParams:{prompt:"select_account"}}});if(error)status("authStatus","Login error: "+error.message)});
+$("signOut").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload()});
+$("copyUid").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(currentUser.id);status("deniedStatus","User ID কপি হয়েছে।")}catch{status("deniedStatus","কপি করা যায়নি; উপরের ID নির্বাচন করে কপি করো।")}});
+async function start(){
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(error){status("authStatus",error.message);return}
+ if(!session?.user){$("authPanel").classList.remove("hidden");return}
+ currentUser=session.user;$("signOut").classList.remove("hidden");$("authPanel").classList.add("hidden");
+ const {data:isAdmin,error:checkError}=await supabase.rpc("is_app_admin");
+ if(checkError){$("denied").classList.remove("hidden");$("myUid").textContent=currentUser.id;status("deniedStatus","Admin যাচাই করা যায়নি: "+checkError.message);return}
+ if(isAdmin!==true){$("denied").classList.remove("hidden");$("myUid").textContent=currentUser.id;return}
+ $("dashboard").classList.remove("hidden");$("adminEmail").textContent=currentUser.email||currentUser.id;
+ await loadApplications();
+}
+async function loadApplications(){
+ status("appStatus","আবেদন লোড হচ্ছে…");$("applications").replaceChildren();
+ const {data,error}=await supabase.from("monetization_applications").select("id,user_id,connector_count_at_apply,copyright_clear,two_factor_verified,status,created_at,admin_note").order("created_at",{ascending:false}).limit(100);
+ if(error){status("appStatus","আবেদন পড়া যায়নি: "+error.message);return}
+ if(!data?.length){status("appStatus","এখনো কোনো আবেদন নেই।");return}
+ status("appStatus",data.length+"টি আবেদন");
+ for(const item of data){const card=document.createElement("article");card.className="app-row";
+  const head=document.createElement("div");head.className="row";head.append(safe("strong",item.status));const pill=safe("span",item.status,"pill");head.append(pill);
+  const details=document.createElement("div");details.className="muted";details.textContent="User ID: "+item.user_id+" · Connectors at apply: "+item.connector_count_at_apply+" · Copyright clear: "+item.copyright_clear+" · Two-step: "+item.two_factor_verified;
+  card.append(head,details);if(item.admin_note)card.append(safe("p","Admin note: "+item.admin_note,"muted"));$("applications").append(card);
+ }
+}
+$("refreshApps").addEventListener("click",loadApplications);
+$("searchUser").addEventListener("click",async()=>{
+ const id=$("userIdInput").value.trim();$("userResult").replaceChildren();
+ if(!id){status("userStatus","একটি User ID লিখুন।");return}
+ status("userStatus","খোঁজা হচ্ছে…");$("searchUser").disabled=true;
+ try{
+  const {data:profile,error:pErr}=await supabase.from("public_profiles").select("id,display_name,avatar_url,bio,created_at").eq("id",id).maybeSingle();
+  if(pErr)throw pErr;if(!profile){status("userStatus","এই User ID-এর Public Profile পাওয়া যায়নি।");return}
+  const card=document.createElement("div");card.className="result";card.append(safe("h3",profile.display_name||"Unnamed user"));
+  for(const [k,v] of [["User ID",profile.id],["Display name",profile.display_name],["Bio",profile.bio],["Created",profile.created_at]]){const line=document.createElement("div");line.className="kv";line.append(safe("span",k),safe("strong",v));card.append(line)}
+  if(profile.avatar_url){const img=document.createElement("img");img.src=profile.avatar_url;img.alt="Profile avatar";img.width=64;img.height=64;img.style.cssText="border-radius:50%;object-fit:cover;margin-top:8px";card.append(img)}
+  const {data:page,error:cErr}=await supabase.from("creator_pages").select("user_id,page_name,handle,bio,status").eq("user_id",id).maybeSingle();
+  const creator=document.createElement("div");creator.className="result";creator.append(safe("h3","Creator Page"));
+  if(cErr)creator.append(safe("p",cErr.message,"muted"));else if(page){for(const [k,v] of [["Page name",page.page_name],["Handle",page.handle],["Status",page.status],["Bio",page.bio]]){const line=document.createElement("div");line.className="kv";line.append(safe("span",k),safe("strong",v));creator.append(line)}}else creator.append(safe("p","এই ব্যবহারকারীর Creator Page পাওয়া যায়নি।","muted"));
+  $("userResult").append(card,creator);status("userStatus","ব্যবহারকারী পাওয়া গেছে।");
+ }catch(e){status("userStatus","তথ্য পড়া যায়নি: "+e.message)}
+ finally{$("searchUser").disabled=false}
+});
+start();
+</script>
+</body></html>
