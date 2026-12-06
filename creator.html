@@ -135,7 +135,7 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 
 <section class="panel" id="uploadsPanel" data-panel="uploads" role="tabpanel">
 <h2>My Content</h2><p class="muted">Choose a category to view the matching content on your Creator Page.</p>
-<div class="category-tabs" id="contentCategories"><button type="button" class="active" data-category="Book">My Book</button><button type="button" data-category="Course">My Course</button><button type="button" data-category="BookCourse">Book & Course</button><button type="button" data-category="Digital Product">Product</button><button type="button" data-category="ProductVideo">Product & Video</button></div>
+<div class="category-tabs" id="contentCategories"><button type="button" class="active" data-category="Book">My Book</button><button type="button" data-category="Course">My Course</button><button type="button" data-category="BookCourse">Book & Course</button><button type="button" data-category="Digital Product">Product</button><button type="button" data-category="ProductVideo">Product & Video</button><button type="button" data-category="Video">Videos</button><button type="button" data-category="Short">Shorts</button></div>
 <div id="creatorUploads" class="live-list"><div class="empty">Loading your uploads…</div></div>
 </section>
 
@@ -236,6 +236,8 @@ function renderCategory(){
   if(activeCategory==="BookCourse")return ["Book","Course"].includes(post.content_type);
   if(activeCategory==="Digital Product")return post.content_type==="Digital Product";
   if(activeCategory==="ProductVideo")return ["Digital Product","Video"].includes(post.content_type);
+  if(activeCategory==="Video")return post.content_type==="Video";
+  if(activeCategory==="Short")return post.content_type==="Short";
   return false;
  };
  const selected=allCreatorPosts.filter(match);
