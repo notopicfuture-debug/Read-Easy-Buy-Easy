@@ -391,6 +391,7 @@ function updateAds(priceId,noteId,amountId){const paid=document.getElementById(p
 document.getElementById("bookPrice").addEventListener("change",()=>updateAds("bookPrice","bookAds","bookAmount"));
 document.getElementById("coursePrice").addEventListener("change",()=>updateAds("coursePrice","courseAds","courseAmount"));
 document.getElementById("digitalPrice").addEventListener("change",()=>{const paid=document.getElementById("digitalPrice").value==="Paid",amount=document.getElementById("digitalAmount");amount.hidden=!paid;amount.required=paid;});
+document.getElementById("videoPrice").addEventListener("change",()=>updateAds("videoPrice","videoAds","videoAmount"));
 uploadOptions.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>chooseUpload(b.dataset.kind)));
 document.getElementById("backUploadOptions").addEventListener("click",()=>{uploadForm.classList.remove("open");uploadOptions.style.display="grid";});
 document.getElementById("closeUpload").addEventListener("click",closeUpload);
@@ -425,6 +426,16 @@ uploadForm.addEventListener("submit",async e=>{
    const coursePrice=document.getElementById("coursePrice").value,courseAmount=document.getElementById("courseAmount").value;if(coursePrice==="Paid"&&!(Number(courseAmount)>0))throw new Error("Enter a valid course price.");
    const course=newUploadItem("Course",title,desc,coursePrice==="Paid"?"Paid · "+courseAmount:coursePrice,thumb,"","",category);const lesson=document.getElementById("courseVideo").files[0],material=document.getElementById("courseMaterial").files[0];if(lesson){if(!lesson.type.startsWith("video/"))throw new Error("Please select a valid course video.");if(lesson.size>100*1024*1024)throw new Error("Course video must be 100 MB or smaller.");course.videoId="course-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);await saveVideoBlob(course.videoId,lesson);course.videoUrl=URL.createObjectURL(lesson);}if(material){if(material.type!=="application/pdf"&&!material.name.toLowerCase().endsWith(".pdf"))throw new Error("Course material must be a PDF file.");if(material.size>50*1024*1024)throw new Error("Course PDF must be 50 MB or smaller.");course.materialId="course-material-"+Date.now()+"-"+Math.random().toString(36).slice(2);course.materialName=material.name;await saveUploadBlob(course.materialId,material);course.materialUrl=URL.createObjectURL(material);}additions.push(course);
   }
+  if(uploadKind==="video"||uploadKind==="short"){
+   const title=document.getElementById("videoTitle").value.trim(),desc=document.getElementById("videoDesc").value.trim(),category=document.getElementById("videoCategory").value,videoFile=document.getElementById("videoFile").files[0];
+   if(!title||!desc||!category)throw new Error("Please complete the video title, description and category.");
+   if(!videoFile||!videoFile.type.startsWith("video/"))throw new Error("Please select a valid video file.");
+   if(videoFile.size>100*1024*1024)throw new Error("Video must be 100 MB or smaller.");
+   const thumb=await fileAsDataUrl(document.getElementById("videoThumb").files[0]);
+   const price=document.getElementById("videoPrice").value,amount=document.getElementById("videoAmount").value;
+   if(price==="Paid"&&!(Number(amount)>0))throw new Error("Enter a valid video price.");
+   const item=newUploadItem(uploadKind==="short"?"Short":"Video",title,desc,price==="Paid"?"Paid · "+amount:price,thumb,"","",category);item.videoFile=videoFile;additions.push(item);
+  }
   if(uploadKind==="digital"){
    const title=document.getElementById("digitalTitle").value.trim(),desc=document.getElementById("digitalDesc").value.trim(),category=document.getElementById("digitalCategory").value;
    if(!title||!desc||!category)throw new Error("Please complete the product name, description and category.");
@@ -435,12 +446,12 @@ uploadForm.addEventListener("submit",async e=>{
    if(videoFile){if(!videoFile.type.startsWith("video/"))throw new Error("Please select a valid video file.");if(videoFile.size>100*1024*1024)throw new Error("Product video must be 100 MB or smaller.");product.videoId="product-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);await saveVideoBlob(product.videoId,videoFile);product.videoUrl=URL.createObjectURL(videoFile);}
    additions.push(product);
   }
-  const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");const combined=saved.concat(additions.map(({videoUrl,pdfUrl,fileUrl,materialUrl,...item})=>item));
+  const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");const combined=saved.concat(additions.filter(item=>!item.videoFile).map(({videoUrl,pdfUrl,fileUrl,materialUrl,...item})=>item));
   try{localStorage.setItem(localUploadKey,JSON.stringify(combined));}catch(storageError){throw new Error("This upload is too large for this browser's temporary storage. Please use a smaller thumbnail.");}
   additions.forEach(item=>{items.unshift(item);});
   window.dispatchEvent(new CustomEvent("reb:uploads-ready",{detail:{items:additions}}));
-  renderHomeFeed();msg.textContent="Published on this browser. "+(additions.some(item=>item.videoId)?"Your product video is attached. ":"")+"Shared online publishing will work after the database is connected.";
-  uploadForm.reset();updateAds("bookPrice","bookAds","bookAmount");updateAds("coursePrice","courseAds","courseAmount");document.getElementById("digitalAmount").hidden=true;
+  renderHomeFeed();msg.textContent=additions.some(item=>item.videoFile)?"ভিডিও আপলোড হচ্ছে…":"Publishing your content…";
+  uploadForm.reset();updateAds("bookPrice","bookAds","bookAmount");updateAds("coursePrice","courseAds","courseAmount");updateAds("videoPrice","videoAds","videoAmount");document.getElementById("digitalAmount").hidden=true;
   setTimeout(closeUpload,1800);
  }catch(err){msg.textContent=err.message||"Could not publish. Please try again.";}
 });
@@ -479,7 +490,7 @@ document.getElementById("bookSearchInput").addEventListener("input",e=>{bookSear
 function renderHomeFeed(){
  feed.innerHTML="";
  // Home shows all content; Book page adds category and title/author search.
- let visibleItems=activeFeedFilter==="All"?items:items.filter(item=>item.type===activeFeedFilter);
+ let visibleItems=activeFeedFilter==="All"?items:items.filter(item=>activeFeedFilter==="Shorts"?["Short","Shorts"].includes(item.type):item.type===activeFeedFilter);
  if(activeFeedFilter==="Book"){
   if(activeBookCategory!=="All Books")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeBookCategory);
   if(bookSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.author,item.category,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(bookSearchTerm)));
