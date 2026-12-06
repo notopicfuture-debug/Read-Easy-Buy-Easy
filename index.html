@@ -56,7 +56,7 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
 @media(max-width:340px){nav{padding-left:2px;padding-right:2px;gap:1px}nav button .label{font-size:7px}.thumb{height:155px}}
 
 .upload-overlay{display:none;position:fixed;inset:0;z-index:40;padding:16px;background:#020817ed;align-items:center;justify-content:center}
-.upload-overlay.open{display:flex}.upload-dialog{width:min(620px,100%);max-height:90vh;overflow:auto;padding:12px 8px 18px;background:transparent;border:0;border-radius:0;box-shadow:none}
+.upload-overlay.open{display:flex;overscroll-behavior:contain;touch-action:pan-y}.upload-dialog{overscroll-behavior:contain;touch-action:pan-y;}width:min(620px,100%);max-height:90vh;overflow:auto;padding:12px 8px 18px;background:transparent;border:0;border-radius:0;box-shadow:none}
 .upload-heading-card{width:fit-content;max-width:calc(100% - 48px);margin:0 auto 18px;padding:10px 20px;text-align:center;border:1px solid #e1f7ff80;border-radius:16px;background:linear-gradient(135deg,#ffffff30,#a7cfff0c 48%,#b8a6ff20);box-shadow:inset 0 1px 2px #ffffffa0,inset 0 -8px 18px #8bcaff12,0 8px 26px #0008,0 0 22px #9eeaff30;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
 .upload-dialog h2{margin:0 0 4px;font-size:clamp(17px,4vw,22px);letter-spacing:.3px}.upload-dialog p{margin:0;color:#d5e6ff;font-size:12px}.upload-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 20px}
 .upload-option{position:relative;min-height:104px;border:1px solid #bdeaff70!important;border-radius:18px!important;background:linear-gradient(145deg,#263e5fef 0%,#17243ef5 55%,#0c1428f8 100%)!important;color:#f3fbff;padding:16px 12px!important;text-align:center;font:inherit;font-weight:800;cursor:pointer;box-shadow:inset 0 2px 3px #ffffff55,inset 0 -7px 12px #0008,0 7px 0 #070d1b,0 12px 22px #0009,0 0 18px #74e7ff25!important;text-shadow:0 2px 5px #000b;backdrop-filter:blur(14px)}
@@ -74,6 +74,7 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
 /* Global floating glass / luminous 3D theme — visual layer only */
 :root{color-scheme:dark;--glass-text:#f4f7ff;--glass-muted:#b8c7df;--glass-cyan:#61f3ed;--glass-violet:#c39bff;--glass-pink:#ff8ed8;--glass-gold:#ffe08a}
 html{background:#080d1c!important}
+body.upload-modal-open{position:fixed!important;top:var(--upload-lock-top,0px)!important;left:0;right:0;width:100%;overflow:hidden!important;}
 body{background:radial-gradient(ellipse at 12% 8%,#243e70 0,transparent 36%),radial-gradient(ellipse at 88% 18%,#45265e 0,transparent 32%),radial-gradient(ellipse at 50% 100%,#103c49 0,transparent 42%),linear-gradient(145deg,#080d1c,#10152a 55%,#090f20)!important;color:var(--glass-text)!important}
 h1,h2,h3,h4,.logo,.brand,.card-title,.eyebrow{background:linear-gradient(100deg,#ffffff 0%,#85f7f0 34%,#c8a5ff 68%,#ff9edc 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:0 0 22px #8b8cff24}
 p,.muted,.meta,.live-meta,.feed-heading p,.card-desc,.reader-hint,.social-owner,.book-results{color:var(--glass-muted)!important}
@@ -400,8 +401,9 @@ document.getElementById("closeDetail").addEventListener("click",closeDetails);do
 
 const uploadOverlay=document.getElementById("uploadOverlay"),uploadOptions=document.getElementById("uploadOptions"),uploadForm=document.getElementById("uploadForm");
 let uploadKind="";const localUploadKey="reb_uploaded_content_v1";
-function openUpload(){uploadOverlay.classList.add("open");uploadOptions.style.display="grid";uploadForm.classList.remove("open");document.getElementById("uploadIntro").textContent="Choose what you want to publish.";}
-function closeUpload(){uploadOverlay.classList.remove("open");}
+let uploadPageScrollY=0;
+function openUpload(){if(!document.body.classList.contains("upload-modal-open")){uploadPageScrollY=window.scrollY||window.pageYOffset||0;document.body.style.setProperty("--upload-lock-top",`-${uploadPageScrollY}px`);document.body.classList.add("upload-modal-open");}uploadOverlay.classList.add("open");uploadOptions.style.display="grid";uploadForm.classList.remove("open");document.getElementById("uploadIntro").textContent="Choose what you want to publish.";}
+function closeUpload(){uploadOverlay.classList.remove("open");if(document.body.classList.contains("upload-modal-open")){document.body.classList.remove("upload-modal-open");document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}}
 function chooseUpload(kind){
  uploadKind=kind;uploadOptions.style.display="none";uploadForm.classList.add("open");
  document.getElementById("bookFields").hidden=!(kind==="book"||kind==="both");
