@@ -193,6 +193,34 @@ body.detail-open .global-search-shell,body.detail-open .book-tools.open{transfor
  .book-tools.open{top:70px!important}
 }
 
+
+/* Full-screen vertical Shorts experience */
+#shortsViewer{position:fixed;inset:0;z-index:1500;background:#05070c;display:none;color:#fff}
+#shortsViewer.open{display:block}
+#shortsViewer .shorts-top-search{position:absolute;z-index:5;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:linear-gradient(#000a,transparent)}
+#shortsViewer .shorts-top-search form{display:flex;gap:7px}
+#shortsViewer .shorts-top-search input{flex:1;min-width:0;padding:10px 12px;border:1px solid #ffffff55;border-radius:24px;background:#111a;color:white}
+#shortsViewer .shorts-top-search button{border:0;border-radius:24px;padding:0 14px;background:#18283d;color:white}
+#shortsViewer .shorts-close{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 58px);z-index:8;border:0;border-radius:50%;width:38px;height:38px;background:#111a;color:white;font-size:23px}
+#shortsViewer .shorts-scroll{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain}
+#shortsViewer .short-item{height:100%;min-height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;background:#080b12;overflow:hidden}
+#shortsViewer .short-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#shortsViewer .short-gradient{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#000b 78%);pointer-events:none}
+#shortsViewer .short-actions{position:absolute;right:12px;bottom:118px;z-index:3;display:flex;flex-direction:column;gap:13px;align-items:center}
+#shortsViewer .short-actions button{width:48px;height:48px;border:0;border-radius:50%;background:#111b;color:#fff;font-size:19px;box-shadow:0 2px 12px #0008}
+#shortsViewer .short-actions small{display:block;font-size:10px;margin-top:-10px;text-shadow:0 1px 4px #000}
+#shortsViewer .short-caption{position:absolute;z-index:3;left:14px;right:76px;bottom:calc(20px + env(safe-area-inset-bottom));color:#fff;text-shadow:0 1px 5px #000}
+#shortsViewer .short-owner{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+#shortsViewer .short-owner img{width:38px;height:38px;object-fit:cover;border-radius:50%;border:2px solid #fff}
+#shortsViewer .short-owner button{border:0;background:transparent;color:#fff;text-align:left;font-weight:800;padding:2px}
+#shortsViewer .short-owner .short-connect{border:1px solid #fff;border-radius:18px;padding:5px 10px;margin-left:5px}
+#shortsViewer .short-title{font-size:15px;font-weight:800;margin:0 0 4px}
+#shortsViewer .short-description{font-size:13px;line-height:1.4;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#shortsViewer .short-description.expanded{-webkit-line-clamp:unset}
+#shortsViewer .short-more{border:0;background:transparent;color:#fff;text-decoration:underline;padding:3px 0;font-size:12px}
+#shortsViewer .short-empty{height:100%;display:grid;place-items:center;padding:25px;text-align:center;color:#dbe6f7}
+@media(min-width:700px){#shortsViewer .short-item{max-width:520px;margin:auto;border-left:1px solid #26374d;border-right:1px solid #26374d}#shortsViewer .shorts-top-search{left:calc(50% - 260px);right:calc(50% - 260px)}}
+
 </style>
 </head>
 <body>
@@ -328,6 +356,13 @@ body.detail-open .global-search-shell,body.detail-open .book-tools.open{transfor
    <p id="uploadMessage" role="status"></p>
   </form>
  </div>
+</div>
+
+
+<div id="shortsViewer" aria-label="Short videos">
+ <div class="shorts-top-search"><form id="shortsSearchForm"><input id="shortsSearchInput" type="search" placeholder="Search Shorts, creator or category…" aria-label="Search short videos"><button type="submit">🔎</button></form></div>
+ <button class="shorts-close" id="shortsClose" type="button" aria-label="Close Shorts">×</button>
+ <div class="shorts-scroll" id="shortsScroll"></div>
 </div>
 
 <nav class="radial-nav" id="mainRadialNav" aria-label="Main navigation">
@@ -651,7 +686,7 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
   if(label==="Courses"){activeFeedFilter="Course";activeCourseCategory="All Courses";courseSearchTerm="";document.getElementById("courseSearchInput").value="";renderHomeFeed();return;}
   if(label==="Digital Products"){activeFeedFilter="Digital Product";activeDigitalCategory="All Digital Products";digitalSearchTerm="";document.getElementById("digitalSearchInput").value="";renderHomeFeed();return;}
   if(label==="Videos"){activeFeedFilter="Video";activeVideoCategory="All Videos";videoSearchTerm="";document.getElementById("videoToolsSearchInput").value="";renderHomeFeed();return;}
-  if(label==="Shorts"){activeFeedFilter="Shorts";activeShortCategory="All Shorts";shortSearchTerm="";document.getElementById("shortToolsSearchInput").value="";renderHomeFeed();return;}
+  if(label==="Shorts"){activeFeedFilter="Shorts";activeShortCategory="All Shorts";shortSearchTerm="";document.getElementById("shortToolsSearchInput").value="";renderHomeFeed();window.dispatchEvent(new Event("reb:open-shorts"));return;}
  }));
  let scrollIdleTimer;
  window.addEventListener("scroll",()=>{
@@ -742,6 +777,7 @@ async function publishItems(items){
 }
 async function renderPost(post){
  const {data:owner}=await supabase.from("public_profiles").select("display_name").eq("id",post.user_id).maybeSingle();
+ const {data:ownerProfile}=await supabase.from("profiles").select("avatar_url").eq("id",post.user_id).maybeSingle();
  const [likes,comments,shares]=await Promise.all([
   count("content_likes",post.id),
   count("content_comments",post.id),
@@ -772,8 +808,11 @@ async function renderPost(post){
  const meta=document.createElement("div");meta.className="meta";meta.textContent=(owner?.display_name||post.creator_name||"Creator")+" · "+(post.price||"");
  info.append(title,desc,meta);card.append(thumb,info);
  const line=document.createElement("div");line.className="social-owner";
+ const ownerAvatar=document.createElement("img");ownerAvatar.src=ownerProfile?.avatar_url||"";ownerAvatar.alt="";ownerAvatar.style.cssText="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px;cursor:pointer";ownerAvatar.addEventListener("click",e=>{e.stopPropagation();location.href="user.html?id="+encodeURIComponent(post.user_id);});
+ const ownerLink=document.createElement("a");ownerLink.href="user.html?id="+encodeURIComponent(post.user_id);ownerLink.textContent=owner?.display_name||post.creator_name||"Creator";ownerLink.style.cssText="color:#a8f0e5;font-weight:700;text-decoration:none";
+ line.append(ownerAvatar,ownerLink);
  const postDate=post.created_at?new Date(post.created_at).toLocaleDateString():"";
- const updateStats=()=>{line.textContent=(isVideoPost?"Views: "+Number(post.view_count||0):"")+(postDate?(isVideoPost?" · ":"")+postDate:"");};
+ const updateStats=()=>{const stats=(isVideoPost?"Views: "+Number(post.view_count||0):"")+(postDate?(isVideoPost?" · ":"")+postDate:"");line.dataset.stats=stats;};
  updateStats();
  if(playableVideoUrl){
   const player=document.createElement("video");player.className="feed-video";player.src=playableVideoUrl;player.controls=true;player.playsInline=true;player.preload="metadata";
@@ -840,6 +879,68 @@ async function renderPost(post){
  if(box.childNodes.length)card.append(box);
  return card;
 }
+
+
+let shortFeedRows=[],shortProfileMap={},shortFilterTerm="",shortObserver=null;
+const shortsViewer=document.getElementById("shortsViewer"),shortsScroll=document.getElementById("shortsScroll");
+function shortProfileUrl(uid){return "user.html?id="+encodeURIComponent(uid);}
+function closeShortsViewer(){shortsViewer.classList.remove("open");document.body.classList.remove("shorts-open");if(shortObserver)shortObserver.disconnect();shortsScroll.replaceChildren();}
+async function openShortsViewer(){
+ shortsViewer.classList.add("open");document.body.classList.add("shorts-open");shortsScroll.replaceChildren();
+ const loading=document.createElement("div");loading.className="short-empty";loading.textContent="Loading Shorts…";shortsScroll.append(loading);
+ try{
+  let q=supabase.from("content_posts").select("*").eq("content_type","Short").order("created_at",{ascending:false}).limit(100);
+  const term=shortFilterTerm.trim();
+  if(term)q=q.or("title.ilike.%"+term+"%,description.ilike.%"+term+"%,creator_name.ilike.%"+term+"%,category.ilike.%"+term+"%");
+  const {data,error}=await q;if(error)throw error;
+  shortFeedRows=data||[];
+  const ids=[...new Set(shortFeedRows.map(x=>x.user_id).filter(Boolean))];
+  shortProfileMap={};
+  if(ids.length){const {data:profiles}=await supabase.from("profiles").select("id,display_name,avatar_url").in("id",ids);(profiles||[]).forEach(p=>shortProfileMap[p.id]=p);}
+  shortsScroll.replaceChildren();
+  if(!shortFeedRows.length){const empty=document.createElement("div");empty.className="short-empty";empty.textContent="No Shorts found.";shortsScroll.append(empty);return;}
+  const connectedIds=new Set();
+  if(socialUser){const {data:connections}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);(connections||[]).forEach(c=>connectedIds.add(c.creator_id));}
+  shortFeedRows.sort((a,b)=>{const ap=connectedIds.has(a.user_id)?1:0,bp=connectedIds.has(b.user_id)?1:0;return bp-ap||new Date(b.created_at||0)-new Date(a.created_at||0);});
+  for(const post of shortFeedRows)await renderShortItem(post,connectedIds.has(post.user_id));
+  observeShortVideos();
+ }catch(error){shortsScroll.replaceChildren();const fail=document.createElement("div");fail.className="short-empty";fail.textContent="Could not load Shorts: "+error.message;shortsScroll.append(fail);}
+}
+async function renderShortItem(post,initialConnected){
+ const card=document.createElement("section");card.className="short-item";card.dataset.shortId=post.id;
+ const video=document.createElement("video");video.className="short-video";video.src=post.video_url||"";video.playsInline=true;video.loop=true;video.muted=true;video.preload="metadata";video.controls=false;
+ video.addEventListener("click",()=>{video.muted=!video.muted;});
+ card.append(video);
+ const gradient=document.createElement("div");gradient.className="short-gradient";card.append(gradient);
+ const [likeCount,commentCount,shareCount,likedResult,profileResult]=await Promise.all([
+  count("content_likes",post.id),count("content_comments",post.id),count("content_shares",post.id),
+  socialUser?supabase.from("content_likes").select("id").eq("post_id",post.id).eq("user_id",socialUser.id).maybeSingle():Promise.resolve({data:null}),
+  Promise.resolve(shortProfileMap[post.user_id]||{})
+ ]);
+ let liked=!!likedResult.data,connected=initialConnected;
+ const profile=profileResult||{},avatar=profile.avatar_url||"";
+ const actions=document.createElement("div");actions.className="short-actions";
+ const addAction=(symbol,label,handler)=>{const wrap=document.createElement("div");const b=document.createElement("button");b.type="button";b.textContent=symbol;b.setAttribute("aria-label",label);b.addEventListener("click",async e=>{e.stopPropagation();await handler(b);});const n=document.createElement("small");n.textContent=label;wrap.append(b,n);actions.append(wrap);return b;};
+ addAction(liked?"♥":"♡","Like · "+likeCount,async b=>{if(!socialUser){document.getElementById("authOpenButton")?.click();return;}const req=liked?supabase.from("content_likes").delete().eq("post_id",post.id).eq("user_id",socialUser.id):supabase.from("content_likes").insert({post_id:post.id,user_id:socialUser.id});const {error}=await req;if(error)throw error;liked=!liked;b.textContent=liked?"♥":"♡";});
+ addAction("💬","Comment · "+commentCount,async()=>{if(!socialUser){document.getElementById("authOpenButton")?.click();return;}const body=prompt("Write your comment:");if(body?.trim()){const {error}=await supabase.from("content_comments").insert({post_id:post.id,user_id:socialUser.id,body:body.trim()});if(error)throw error;}});
+ addAction("↗","Share · "+shareCount,async()=>{const url=location.origin+location.pathname+"?post="+encodeURIComponent(post.id);if(navigator.share)await navigator.share({title:post.title,url});else if(navigator.clipboard)await navigator.clipboard.writeText(url);if(socialUser)await supabase.from("content_shares").insert({post_id:post.id,user_id:socialUser.id});});
+ addAction("🔖","Save",async b=>{if(!socialUser){document.getElementById("authOpenButton")?.click();return;}const itemKey=("Short_"+post.title).normalize("NFKC").toLowerCase().replace(/[^a-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,140)||"short_item";const {data:existing}=await supabase.from("saved_items").select("id").eq("user_id",socialUser.id).eq("item_key",itemKey).maybeSingle();if(existing){await supabase.from("saved_items").delete().eq("user_id",socialUser.id).eq("item_key",itemKey);b.textContent="🔖";}else{const {error}=await supabase.from("saved_items").upsert({user_id:socialUser.id,item_key:itemKey,type:"Short",title:post.title||"Short",description:post.description||"",creator:post.creator_name||"Creator",price:String(post.price||""),category:post.category||""},{onConflict:"user_id,item_key"});if(error)throw error;b.textContent="✓";}});
+ const caption=document.createElement("div");caption.className="short-caption";
+ const owner=document.createElement("div");owner.className="short-owner";
+ const avatarImg=document.createElement("img");avatarImg.src=avatar;avatarImg.alt="";avatarImg.onerror=()=>{avatarImg.style.display="none";};
+ const ownerLink=document.createElement("button");ownerLink.type="button";ownerLink.textContent=profile.display_name||post.creator_name||"Creator";ownerLink.addEventListener("click",()=>location.href=shortProfileUrl(post.user_id));
+ const connect=document.createElement("button");connect.type="button";connect.className="short-connect";connect.textContent=connected?"✓ Connected":"+ Connect";connect.addEventListener("click",async()=>{if(!socialUser){document.getElementById("authOpenButton")?.click();return;}connect.disabled=true;try{const req=connected?supabase.from("connections").delete().eq("connector_id",socialUser.id).eq("creator_id",post.user_id):supabase.from("connections").insert({connector_id:socialUser.id,creator_id:post.user_id});const {error}=await req;if(error)throw error;connected=!connected;connect.textContent=connected?"✓ Connected":"+ Connect";}catch(e){alert("Could not update connection: "+e.message);}finally{connect.disabled=false;}});
+ owner.append(avatarImg,ownerLink);if(socialUser?.id!==post.user_id)owner.append(connect);
+ const title=document.createElement("p");title.className="short-title";title.textContent=post.title||"";
+ const desc=document.createElement("p");desc.className="short-description";desc.textContent=post.description||"";
+ const more=document.createElement("button");more.type="button";more.className="short-more";more.textContent="See more";more.addEventListener("click",()=>{desc.classList.toggle("expanded");more.textContent=desc.classList.contains("expanded")?"See less":"See more";});
+ caption.append(owner,title,desc,more);card.append(actions,caption);shortsScroll.append(card);
+}
+function observeShortVideos(){if(shortObserver)shortObserver.disconnect();shortObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target.querySelector("video");if(!video)return;if(entry.isIntersecting&&entry.intersectionRatio>=.65){video.play().catch(()=>{});}else video.pause();}),{root:shortsScroll,threshold:[.2,.65,.9]});shortsScroll.querySelectorAll(".short-item").forEach(card=>shortObserver.observe(card));}
+document.getElementById("shortsClose").addEventListener("click",closeShortsViewer);
+document.getElementById("shortsSearchForm").addEventListener("submit",e=>{e.preventDefault();shortFilterTerm=document.getElementById("shortsSearchInput").value.trim();openShortsViewer();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&shortsViewer.classList.contains("open"))closeShortsViewer();});
+window.addEventListener("reb:open-shorts",openShortsViewer);
 
 async function loadRemotePosts(){if(loadingPosts)return;loadingPosts=true;try{let connectedIds=[];if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)console.warn("Could not load connection priorities:",connectionError.message);else connectedIds=(connections||[]).map(x=>x.creator_id);}let query=supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(100);if(activeFeedFilter==="Video")query=query.eq("content_type","Video");else if(activeFeedFilter==="Shorts")query=query.eq("content_type","Short");else if(["Book","Course","Digital Product"].includes(activeFeedFilter))query=query.eq("content_type",activeFeedFilter);const {data,error}=await query;if(error)throw error;const sharedPostId=new URLSearchParams(location.search).get("post");let postRows=data||[];if(sharedPostId&&!postRows.some(post=>post.id===sharedPostId)){const {data:sharedPost,error:sharedError}=await supabase.from("content_posts").select("*").eq("id",sharedPostId).maybeSingle();if(sharedError)console.warn("Could not load shared post:",sharedError.message);else if(sharedPost)postRows=[...postRows,sharedPost];}const connectedSet=new Set(connectedIds);remotePosts=postRows.filter(post=>{if(post.id===sharedPostId)return true;if(activeFeedFilter==="Video"&&activeVideoCategory!=="All Videos"&&(post.category||"Other")!==activeVideoCategory)return false;if(activeFeedFilter==="Shorts"&&activeShortCategory!=="All Shorts"&&(post.category||"Other")!==activeShortCategory)return false;const term=activeFeedFilter==="Video"?videoSearchTerm:activeFeedFilter==="Shorts"?shortSearchTerm:"";return !term||[post.title,post.category,post.description,post.creator_name].some(value=>String(value||"").toLocaleLowerCase().includes(term));}).sort((a,b)=>{const aPriority=connectedSet.has(a.user_id)?1:0,bPriority=connectedSet.has(b.user_id)?1:0;if(aPriority!==bPriority)return bPriority-aPriority;return new Date(b.created_at||0)-new Date(a.created_at||0);});const cards=await Promise.all(remotePosts.map(renderPost));feedRoot.querySelectorAll("[data-remote-post-id]").forEach(x=>x.remove());feedRoot.prepend(...cards);if(sharedPostId){const sharedCard=[...feedRoot.querySelectorAll("[data-remote-post-id]")].find(card=>card.dataset.remotePostId===sharedPostId);if(sharedCard){sharedCard.scrollIntoView({behavior:"smooth",block:"center"});sharedCard.style.outline="2px solid #65e2d0";sharedCard.style.outlineOffset="4px";}}}catch(e){console.warn("Social feed unavailable:",e.message);}finally{loadingPosts=false;}}
 window.addEventListener("reb:uploads-ready",e=>publishItems(e.detail.items||[]));window.addEventListener("reb:feed-rendered",()=>{if(remotePosts.length)loadRemotePosts();});
