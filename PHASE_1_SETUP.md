@@ -9,11 +9,11 @@ This is a gradual migration. The existing root-level HTML pages are intentionall
 - `products.html`
 - `privacy-policy.html`
 
-The new React + Vite application lives in `react-app/`. Its production build is written to `react-app/dist/`, so GitHub Pages can serve it at:
+The new React + Vite application lives in `react-app/`. Its production build is written to `react-app/dist/` and is opened from the main website's Profile and Upload navigation:
 
 `https://notopicfuture-debug.github.io/Read-Easy-Buy-Easy/react-app/dist/`
 
-The root website remains the existing website.
+The root website remains the main entry point. Its Home, Book, Course and Digital Product feed stays on the homepage; the Profile and Upload navigation items open the new React Profile and Creator Dashboard inside the same domain. This is one website with connected internal pages, not a second domain or a second independent website.
 
 ## Local setup
 
@@ -67,9 +67,9 @@ One-time GitHub setting:
 
 After that, pushes to `main` run the deployment workflow automatically. You can also start it from Actions → Deploy complete website to GitHub Pages → Run workflow.
 
-Expected addresses:
-- Existing website: `https://notopicfuture-debug.github.io/Read-Easy-Buy-Easy/`
-- React app: `https://notopicfuture-debug.github.io/Read-Easy-Buy-Easy/react-app/dist/`
+Main website (all features use this same domain): `https://notopicfuture-debug.github.io/Read-Easy-Buy-Easy/`
+
+Internal Profile / Creator Dashboard page: `https://notopicfuture-debug.github.io/Read-Easy-Buy-Easy/react-app/dist/`
 
 Do not replace or delete the root-level HTML pages. The deployment workflow includes the tracked legacy files and the newly built React app in the same Pages artifact.
 
