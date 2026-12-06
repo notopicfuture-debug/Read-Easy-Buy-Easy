@@ -7,12 +7,13 @@ const rootDir = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
-  // Keep the existing root-level HTML website untouched.
-  // The new React application lives in /react-app.
+  // React sources stay isolated; the legacy HTML pages remain at repository root.
   root: resolve(rootDir, "react-app"),
-  base: "/Read-Easy-Buy-Easy/react-app/",
+  // .env.local is kept in the repository root beside .env.example.
+  envDir: rootDir,
+  base: "/Read-Easy-Buy-Easy/react-app/dist/",
   build: {
-    outDir: resolve(rootDir, "dist"),
+    outDir: resolve(rootDir, "react-app/dist"),
     emptyOutDir: true,
     sourcemap: true
   },
