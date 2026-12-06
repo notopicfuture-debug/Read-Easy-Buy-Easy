@@ -98,10 +98,50 @@ a{color:#83f4ed;text-shadow:0 0 14px #69e9e955}
 img{filter:drop-shadow(0 10px 18px #0004)}
 @media(max-width:650px){.thumb{border-radius:18px!important}nav{border-radius:20px 20px 0 0!important}}
 
+
+/* Phase 1 authentication dialog */
+.logo{position:relative;padding-right:100px}
+.auth-open{position:absolute;right:14px;top:50%;transform:translateY(-50%);padding:9px 13px;font-size:12px;font-weight:800;white-space:nowrap}
+.auth-overlay{display:none;position:fixed;inset:0;z-index:100;padding:16px;background:#030716d9;backdrop-filter:blur(18px);align-items:center;justify-content:center}
+.auth-overlay.open{display:flex}
+.auth-dialog{width:min(440px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid #d7eeff55;border-radius:22px;background:linear-gradient(145deg,#ffffff20,#8b9eff0b);box-shadow:inset 0 1px #ffffff55,0 24px 70px #0009;backdrop-filter:blur(28px);position:relative}
+.auth-dialog h2{margin:5px 34px 8px 0}.auth-help,.auth-status{font-size:13px;line-height:1.5;color:#b8c7df}
+.auth-close{position:absolute;right:14px;top:14px;width:34px;height:34px;padding:0;font-size:20px}
+.auth-dialog label{display:block;margin:12px 0 6px;font-size:13px;font-weight:750}
+.auth-dialog input{display:block;width:100%;padding:12px;border:1px solid #b9dcff50;border-radius:12px;background:#ffffff0d;color:#fff;font:inherit}
+.auth-google,.auth-actions button,.auth-signout{width:100%;min-height:44px;margin-top:10px;padding:11px 14px;border:1px solid #c8e8ff45;border-radius:12px;background:linear-gradient(110deg,#55eee4a8,#b58aff8c);color:#fff;font:inherit;font-weight:800}
+.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.auth-actions button+button{background:#ffffff16}
+.auth-divider{text-align:center;color:#9fb1c8;font-size:12px;margin:14px 0 6px}
+.auth-status{min-height:20px;margin:12px 0 0}
+@media(max-width:420px){.logo{padding-right:88px}.auth-open{right:8px;padding:8px 10px}.auth-dialog{padding:18px}}
+
 </style>
 </head>
 <body>
-<header><div class="logo" aria-label="Read Easy. Buy Easy."><span class="logo-icon" aria-hidden="true">📚</span><span>Read Easy. <span class="logo-accent">Buy Easy.</span></span></div></header>
+<header><div class="logo" aria-label="Read Easy. Buy Easy."><span class="logo-icon" aria-hidden="true">📚</span><span>Read Easy. <span class="logo-accent">Buy Easy.</span></span><button id="authOpenButton" class="auth-open" type="button">Sign in</button></div></header>
+
+<div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <section class="auth-dialog">
+  <button class="auth-close" id="authCloseButton" type="button" aria-label="Close">×</button>
+  <h2 id="authTitle">Sign in to Read Easy Buy Easy</h2>
+  <p class="auth-help">Use Google or your email and password. Your existing account and saved data stay in Supabase.</p>
+  <button class="auth-google" id="authGoogleButton" type="button">Continue with Google</button>
+  <div class="auth-divider">or use email</div>
+  <form id="authForm">
+   <label for="authEmail">Email address</label>
+   <input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+   <label for="authPassword">Password</label>
+   <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+   <div class="auth-actions">
+    <button type="submit" id="authSignInButton">Sign in</button>
+    <button type="button" id="authSignUpButton">Create account</button>
+   </div>
+  </form>
+  <button class="auth-signout" id="authSignOutButton" type="button" hidden>Sign out</button>
+  <p id="authStatus" class="auth-status" role="status" aria-live="polite"></p>
+ </section>
+</div>
+
 <main>
  <div class="feed-heading"><div><h1>Home</h1><p>Books, digital products and courses picked for you.</p></div><span class="sort-label">★ Popular first</span></div>
  <section id="bookTools" class="book-tools" aria-label="Book search and categories">
@@ -469,7 +509,7 @@ document.querySelectorAll("nav button").forEach(button=>button.addEventListener(
 
 </script>
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
 const saveButton=document.getElementById("saveContentButton"),saveStatus=document.getElementById("contentSaveStatus");
 let currentUser=null,currentItem=null,isSaved=false;
@@ -508,7 +548,7 @@ await setCurrentUser(session?.user||null);
 supabase.auth.onAuthStateChange((_event,session)=>{setCurrentUser(session?.user||null);});
 </script>
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
 let socialUser=null,remotePosts=[],loadingPosts=false;const feedRoot=document.getElementById("homeFeed");
 const count=async(table,id)=>{const {count,error}=await supabase.from(table).select("id",{count:"exact",head:true}).eq("post_id",id);if(error)throw error;return count||0;};
@@ -540,5 +580,56 @@ if(new URLSearchParams(location.search).get("creatorUpload")==="1"){
  openUpload();
 }
 supabase.auth.onAuthStateChange((_e,session)=>{socialUser=session?.user||null;loadRemotePosts();});await loadRemotePosts();
-</script></body>
+</script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const authClient=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+const authEl=id=>document.getElementById(id);
+const authOverlay=authEl("authOverlay"),authStatus=authEl("authStatus"),authOpen=authEl("authOpenButton");
+function showAuth(open=true){authOverlay.classList.toggle("open",open);if(open)authEl("authEmail").focus();}
+function setAuthUser(user){
+ authOpen.textContent=user?(user.email?.split("@")[0]||"Account"):"Sign in";
+ authOpen.setAttribute("aria-label",user?"Open account options":"Sign in");
+ authEl("authSignOutButton").hidden=!user;
+ authEl("authForm").hidden=!!user;
+ authEl("authGoogleButton").hidden=!!user;
+ authEl("authStatus").textContent=user?"Signed in as "+(user.email||"your account"):"";
+}
+authOpen.addEventListener("click",async()=>{const {data:{user}}=await authClient.auth.getUser();setAuthUser(user);showAuth(true);});
+authEl("authCloseButton").addEventListener("click",()=>showAuth(false));
+authOverlay.addEventListener("click",e=>{if(e.target===authOverlay)showAuth(false);});
+authEl("authGoogleButton").addEventListener("click",async()=>{
+ authStatus.textContent="Opening Google sign-in…";
+ const {error}=await authClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});
+ if(error)authStatus.textContent="Google sign-in failed: "+error.message;
+});
+authEl("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();const email=authEl("authEmail").value.trim(),password=authEl("authPassword").value;
+ authEl("authSignInButton").disabled=true;authEl("authSignUpButton").disabled=true;authStatus.textContent="Signing in…";
+ try{
+  const {data,error}=await authClient.auth.signInWithPassword({email,password});
+  if(error)throw error;setAuthUser(data.user);authStatus.textContent="Signed in successfully.";showAuth(false);
+ }catch(error){authStatus.textContent=error.message||"Sign-in failed.";}
+ finally{authEl("authSignInButton").disabled=false;authEl("authSignUpButton").disabled=false;}
+});
+authEl("authSignUpButton").addEventListener("click",async()=>{
+ const email=authEl("authEmail").value.trim(),password=authEl("authPassword").value;
+ if(!email||password.length<8){authStatus.textContent="Enter a valid email and a password with at least 8 characters.";return;}
+ authEl("authSignUpButton").disabled=true;authStatus.textContent="Creating account…";
+ try{
+  const {data,error}=await authClient.auth.signUp({email,password,options:{emailRedirectTo:location.href}});
+  if(error)throw error;
+  if(data.session){setAuthUser(data.user);authStatus.textContent="Account created and signed in.";showAuth(false);}
+  else authStatus.textContent="Account created. Check your email to confirm the account, then sign in.";
+ }catch(error){authStatus.textContent=error.message||"Account creation failed.";}
+ finally{authEl("authSignUpButton").disabled=false;}
+});
+authEl("authSignOutButton").addEventListener("click",async()=>{
+ const {error}=await authClient.auth.signOut();authStatus.textContent=error?"Sign-out failed: "+error.message:"Signed out.";if(!error){setAuthUser(null);showAuth(false);}
+});
+const {data:{session}}=await authClient.auth.getSession();setAuthUser(session?.user||null);
+authClient.auth.onAuthStateChange((_event,session)=>setAuthUser(session?.user||null));
+</script>
+
+</body>
 </html>
