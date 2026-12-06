@@ -163,6 +163,11 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 <div class="wallet-main"><small>Available balance</small><strong id="walletAvailable">0 BDT</strong><small>Earnings will appear after the payment system is connected.</small></div>
 <div class="wallet-side"><div><strong id="walletPending">—</strong><small>Pending</small></div><div><strong id="walletWithdrawn">—</strong><small>Total withdrawn</small></div></div>
 </div>
+<div class="wallet-income-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px">
+ <article class="panel" style="margin:0"><h3>Product Sales Income</h3><strong id="productSalesBalance">—</strong><p class="muted">Income from paid books, courses and digital products. Minimum withdrawal: 5,000 BDT. One withdrawal request per day.</p><label for="productPayoutAmount">Withdrawal amount (BDT)</label><input id="productPayoutAmount" type="number" min="5000" step="0.01" placeholder="Minimum 5000" style="width:100%;margin:7px 0;padding:11px;border-radius:9px"><label for="productPayoutMethod">Verified payout account</label><select id="productPayoutMethod" style="width:100%;margin:7px 0;padding:11px;border-radius:9px"><option value="">No verified account available</option></select><button id="requestProductPayout" type="button" disabled>Request withdrawal</button><p id="productPayoutStatus" class="muted" aria-live="polite">A verified local bank or mobile-wallet account is required before requesting a withdrawal.</p></article>
+ <article class="panel" style="margin:0"><h3>Ads Income</h3><strong id="adsIncomeBalance">—</strong><p class="muted">Ad revenue is tracked separately and cannot be withdrawn directly by the Creator.</p><p><strong>Monthly payout date: 10th</strong></p><p class="muted">After account and earnings checks, the platform owner schedules the bank transfer to your verified bank account.</p></article>
+</div>
+<div class="panel" style="margin-top:16px"><h3>Ads Monetization Application</h3><p class="muted">Requirements: at least 1,000 Connectors, completed copyright checks with no detected infringement, Two-Step Verification (AAL2), and a verified bank account. Application approval by the platform Admin is required; reaching the requirements does not automatically enable monetization.</p><p id="monetizationStatus" class="muted" aria-live="polite">Checking eligibility…</p><button id="applyMonetization" type="button" disabled>Apply for Monetization</button></div>
 <div class="empty"><span class="ico">⇄</span><strong>No transactions yet</strong><br>Your transaction history will appear here when payments are enabled.</div>
 </section>
 <section class="panel hidden" id="statusPanel" data-panel="status" role="tabpanel"><h2>My Status</h2><p class="muted">Your Creator Page information and account status.</p><div id="creatorStatusDetails" class="live-list"></div></section>
@@ -181,7 +186,7 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
 const el=id=>document.getElementById(id);const fmt=n=>Number(n||0).toLocaleString();
 // Store wallet amounts in BDT; currency selection changes display only.
-const walletAmountsBDT={totalEarnings:null,available:0,pending:null,withdrawn:null};
+const walletAmountsBDT={totalEarnings:null,available:0,pending:null,withdrawn:null,productSales:0,adsIncome:0};
 let displayCurrency=localStorage.getItem("rebe_wallet_currency")||"BDT";
 let bdtExchangeRates={BDT:1};
 function formatWalletAmount(amount){
@@ -199,6 +204,8 @@ function renderWalletCurrency(){
  const available=el("walletAvailable");if(available)available.textContent=formatWalletAmount(walletAmountsBDT.available);
  const pending=el("walletPending");if(pending)pending.textContent=formatWalletAmount(walletAmountsBDT.pending);
  const withdrawn=el("walletWithdrawn");if(withdrawn)withdrawn.textContent=formatWalletAmount(walletAmountsBDT.withdrawn);
+ const sales=el("productSalesBalance");if(sales)sales.textContent=formatWalletAmount(walletAmountsBDT.productSales);
+ const ads=el("adsIncomeBalance");if(ads)ads.textContent=formatWalletAmount(walletAmountsBDT.adsIncome);
  const status=el("currencyRateStatus");
  if(status)status.textContent=displayCurrency==="BDT"?"Balances are stored in BDT. Choose a currency to see its converted display.":(typeof bdtExchangeRates[displayCurrency]==="number"?"Converted from BDT using the latest available exchange-rate feed. Display values are estimates; actual settlement may differ.":"Exchange rate unavailable. Converted amounts will appear when rates load.");
 }
@@ -213,6 +220,44 @@ async function loadWalletExchangeRates(){
  renderWalletCurrency();
 }
 function card(title,meta){const d=document.createElement("div");d.className="live-card";const h=document.createElement("strong");h.textContent=title;const p=document.createElement("div");p.className="live-meta";p.textContent=meta;d.append(h,p);return d;}
+let verifiedPayoutProfiles=[];
+async function loadWalletPolicies(user){
+ const status=el("monetizationStatus"),methodSelect=el("productPayoutMethod"),requestButton=el("requestProductPayout"),applyButton=el("applyMonetization");
+ const [{data:methods,error:methodError},{data:connections,error:connectionError},{data:applications,error:applicationError},{data:walletRows},{data:adRows}] = await Promise.all([
+  supabase.from("creator_payout_profiles").select("id,payout_method,bank_or_wallet_name,currency,verification_status").eq("user_id",user.id).eq("verification_status","verified"),
+  supabase.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",user.id),
+  supabase.from("monetization_applications").select("status,admin_note,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1),
+  supabase.from("wallet_accounts").select("available_balance,currency").eq("user_id",user.id),
+  supabase.from("ad_earnings").select("creator_amount,currency").eq("creator_id",user.id)
+ ]);
+ verifiedPayoutProfiles=methods||[];
+ if(methodSelect){methodSelect.replaceChildren();verifiedPayoutProfiles.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=(m.bank_or_wallet_name||m.payout_method)+" · "+m.currency;methodSelect.append(o);});if(!verifiedPayoutProfiles.length){const o=document.createElement("option");o.value="";o.textContent="No verified payout account available";methodSelect.append(o);}}
+ if(requestButton)requestButton.disabled=!verifiedPayoutProfiles.length||!!methodError;
+ if(walletRows){const bdt=walletRows.filter(x=>x.currency==="BDT").reduce((n,x)=>n+Number(x.available_balance||0),0);walletAmountsBDT.available=bdt;walletAmountsBDT.productSales=bdt;}
+ if(adRows)walletAmountsBDT.adsIncome=adRows.filter(x=>x.currency==="BDT").reduce((n,x)=>n+Number(x.creator_amount||0),0);
+ renderWalletCurrency();
+ const count=connections?.length??0;
+ const connectorCount=connectionError?null:connections?.count;
+ const latest=applications?.[0];
+ if(status){status.textContent=applicationError?"Could not load application status.":latest?("Application status: "+latest.status+(latest.admin_note?" · "+latest.admin_note:"")):(connectorCount===null?"Could not verify Connector count.":connectorCount+" / 1,000 Connectors. "+(verifiedPayoutProfiles.length?"Verified payout account found.":"Verified bank account required before applying."));}
+ if(applyButton)applyButton.disabled=!!applicationError||!!connectionError||!verifiedPayoutProfiles.length||!!latest&&["pending","under_review","approved"].includes(latest.status)||connectorCount<1000;
+}
+el("requestProductPayout")?.addEventListener("click",async()=>{
+ const amount=Number(el("productPayoutAmount").value),profileId=el("productPayoutMethod").value,status=el("productPayoutStatus"),button=el("requestProductPayout");
+ if(!Number.isFinite(amount)||amount<5000||!profileId){status.textContent="Enter at least 5,000 BDT and choose a verified payout account.";return;}
+ button.disabled=true;status.textContent="Submitting withdrawal request…";
+ const {data,error}=await supabase.rpc("submit_product_payout_request",{p_amount:amount,p_payout_profile_id:profileId});
+ status.textContent=error?"Request failed: "+error.message:"Withdrawal request submitted. Reference: "+data;
+ if(!error)await loadWalletPolicies(currentCreatorUser);else button.disabled=false;
+});
+el("applyMonetization")?.addEventListener("click",async()=>{
+ const status=el("monetizationStatus"),button=el("applyMonetization"),profileId=verifiedPayoutProfiles[0]?.id;
+ if(!profileId){status.textContent="A verified bank account is required.";return;}
+ button.disabled=true;status.textContent="Submitting monetization application…";
+ const {data,error}=await supabase.rpc("submit_monetization_application",{p_payout_profile_id:profileId});
+ status.textContent=error?"Application failed: "+error.message:"Application submitted for Admin review. It will not activate automatically.";
+ if(!error)await loadWalletPolicies(currentCreatorUser);else button.disabled=false;
+});
 el("currencySelector")?.addEventListener("change",event=>{displayCurrency=event.target.value;localStorage.setItem("rebe_wallet_currency",displayCurrency);renderWalletCurrency();});
 let allCreatorPosts=[];
 let activeCategory="Book";
@@ -327,6 +372,7 @@ async function load(){
  const statusRoot=el("creatorStatusDetails");statusRoot.replaceChildren();
  statusRoot.append(card("Page Name",page.page_name),card("Handle","@"+page.handle),card("Email",session.user.email||""),card("Page Status",page.status==="active"?"Active":"Draft"));
  void loadDashboardData(session.user,page);
+ void loadWalletPolicies(session.user);
 }
 async function loadCreatorConnectionCounts(user){
  const connectedEl=el("creatorConnectedCount"),connectorsEl=el("creatorConnectorsCount");
