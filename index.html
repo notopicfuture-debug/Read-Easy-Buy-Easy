@@ -611,14 +611,49 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
 let socialUser=null,remotePosts=[],loadingPosts=false;const feedRoot=document.getElementById("homeFeed");
 const count=async(table,id)=>{const {count,error}=await supabase.from(table).select("id",{count:"exact",head:true}).eq("post_id",id);if(error)throw error;return count||0;};
-async function publishItems(items){const m=document.getElementById("uploadMessage");if(!socialUser){if(m)m.textContent="অনলাইনে প্রকাশ করতে আগে Google দিয়ে সাইন ইন করুন।";return;}let failed=false;for(const item of items){try{const payload={user_id:socialUser.id,content_type:item.type,title:item.title,description:item.desc||"",creator_name:item.creator||socialUser.user_metadata?.name||"Creator",category:item.category||"",price:String(item.price||""),thumbnail_data_url:item.thumbnail||""};if(item.videoFile){const ext=({"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","video/x-m4v":"m4v","video/ogg":"ogv"})[item.videoFile.type]||"mp4";const path=socialUser.id+"/videos/"+crypto.randomUUID()+"."+ext;if(m)m.textContent="ভিডিও Storage-এ আপলোড হচ্ছে…";const {error:uploadError}=await supabase.storage.from("creator-media").upload(path,item.videoFile,{upsert:false,contentType:item.videoFile.type});if(uploadError)throw uploadError;const {data:pub}=supabase.storage.from("creator-media").getPublicUrl(path);payload.video_url=pub.publicUrl;payload.video_path=path;payload.video_mime_type=item.videoFile.type;payload.video_size_bytes=item.videoFile.size;}const {data,error}=await supabase.from("content_posts").insert(payload).select().single();if(error)throw error;item.postId=data.id;if(item.videoFile){const idx=items.indexOf(item);if(idx>-1)items.splice(idx,1);}}catch(error){failed=true;console.error(error);if(m)m.textContent="প্রকাশ করা যায়নি: "+error.message;}}renderHomeFeed();await loadRemotePosts();if(m&&!failed)m.textContent="কনটেন্ট সফলভাবে প্রকাশ হয়েছে।";}
+async function publishItems(items){
+ const m=document.getElementById("uploadMessage");
+ if(!socialUser){if(m)m.textContent="অনলাইনে প্রকাশ করতে আগে Google দিয়ে সাইন ইন করুন।";return;}
+ let failed=false;
+ for(const item of items){
+  let postId=null,uploadedBucket=null,uploadedPath=null;
+  try{
+   const payload={user_id:socialUser.id,content_type:item.type,title:item.title,description:item.desc||"",creator_name:item.creator||socialUser.user_metadata?.name||"Creator",category:item.category||"",price:String(item.price||""),thumbnail_data_url:item.thumbnail||""};
+   const {data:post,error:postError}=await supabase.from("content_posts").insert(payload).select().single();
+   if(postError)throw postError;
+   postId=post.id;item.postId=postId;
+   if(item.videoFile){
+    const ext=({"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","video/x-m4v":"m4v","video/ogg":"ogv"})[item.videoFile.type]||"mp4";
+    const isPaid=String(item.price||"").startsWith("Paid");
+    uploadedBucket=isPaid?"paid-content":"creator-media";
+    uploadedPath=isPaid?socialUser.id+"/"+postId+"/video."+ext:socialUser.id+"/videos/"+crypto.randomUUID()+"."+ext;
+    if(m)m.textContent="ভিডিও Storage-এ আপলোড হচ্ছে…";
+    const {error:uploadError}=await supabase.storage.from(uploadedBucket).upload(uploadedPath,item.videoFile,{upsert:false,contentType:item.videoFile.type});
+    if(uploadError)throw uploadError;
+    const update={video_path:uploadedPath,video_mime_type:item.videoFile.type,video_size_bytes:item.videoFile.size};
+    if(!isPaid){const {data:pub}=supabase.storage.from(uploadedBucket).getPublicUrl(uploadedPath);update.video_url=pub.publicUrl;}
+    const {error:updateError}=await supabase.from("content_posts").update(update).eq("id",postId).eq("user_id",socialUser.id);
+    if(updateError)throw updateError;
+    const idx=items.indexOf(item);if(idx>-1)items.splice(idx,1);
+   }
+  }catch(error){
+   failed=true;console.error("Content publish failed",error);
+   if(uploadedBucket&&uploadedPath)await supabase.storage.from(uploadedBucket).remove([uploadedPath]);
+   if(postId)await supabase.from("content_posts").delete().eq("id",postId).eq("user_id",socialUser.id);
+   if(m)m.textContent="প্রকাশ করা যায়নি: "+(error.message||"Please try again.");
+  }
+ }
+ renderHomeFeed();await loadRemotePosts();
+ if(m&&!failed)m.textContent="কনটেন্ট সফলভাবে প্রকাশ হয়েছে।";
+}
 async function renderPost(post){
  const {data:owner}=await supabase.from("public_profiles").select("display_name").eq("id",post.user_id).maybeSingle();
  const [likes,comments,shares,connectors]=await Promise.all([count("content_likes",post.id),count("content_comments",post.id),count("content_shares",post.id),(async()=>{const {count,error}=await supabase.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",post.user_id);if(error)throw error;return count||0;})()]);
  let liked=false,connected=false;if(socialUser){const [l,c]=await Promise.all([supabase.from("content_likes").select("id").eq("post_id",post.id).eq("user_id",socialUser.id).maybeSingle(),supabase.from("connections").select("creator_id").eq("creator_id",post.user_id).eq("connector_id",socialUser.id).maybeSingle()]);liked=!!l.data;connected=!!c.data;}
+ let playableVideoUrl=post.video_url||"";if(!playableVideoUrl&&post.video_path&&String(post.price||"").startsWith("Paid")){const {data:signed}=await supabase.storage.from("paid-content").createSignedUrl(post.video_path,1800);playableVideoUrl=signed?.signedUrl||"";}
  const card=document.createElement("article");card.className="feed-card";card.dataset.remotePostId=post.id;
  const thumb=document.createElement("div");thumb.className="thumb";thumb.style.cssText="--c1:#174d68;--c2:#273a78";if(post.thumbnail_data_url)thumb.style.background="center/cover no-repeat url("+JSON.stringify(post.thumbnail_data_url)+")";else{const ic=document.createElement("span");ic.className="thumb-icon";ic.textContent=post.content_type==="Book"?"📘":post.content_type==="Course"?"🎓":post.content_type==="Video"?"▶️":post.content_type==="Short"?"📱":"💎";thumb.append(ic);}const kind=document.createElement("span");kind.className="kind";kind.textContent=post.content_type.toUpperCase();thumb.append(kind);
- const info=document.createElement("div");info.className="card-info";const title=document.createElement("h2");title.className="card-title";title.textContent=post.title;const desc=document.createElement("p");desc.className="card-desc";desc.textContent=post.description;const meta=document.createElement("div");meta.className="meta";meta.textContent=(owner?.display_name||post.creator_name||"Creator")+" · "+(post.price||"");info.append(title,desc,meta);card.append(thumb,info);if(post.video_url){const player=document.createElement("video");player.className="feed-video";player.src=post.video_url;player.controls=true;player.playsInline=true;player.preload="metadata";player.addEventListener("click",e=>e.stopPropagation());card.insertBefore(player,info);}
+ const info=document.createElement("div");info.className="card-info";const title=document.createElement("h2");title.className="card-title";title.textContent=post.title;const desc=document.createElement("p");desc.className="card-desc";desc.textContent=post.description;const meta=document.createElement("div");meta.className="meta";meta.textContent=(owner?.display_name||post.creator_name||"Creator")+" · "+(post.price||"");info.append(title,desc,meta);card.append(thumb,info);if(playableVideoUrl){const player=document.createElement("video");player.className="feed-video";player.src=playableVideoUrl;player.controls=true;player.playsInline=true;player.preload="metadata";player.addEventListener("click",e=>e.stopPropagation());card.insertBefore(player,info);}
  const line=document.createElement("div");line.className="social-owner";line.textContent="Connectors: "+connectors+" · "+new Date(post.created_at).toLocaleDateString();card.append(line);
  const bar=document.createElement("div");bar.className="social-bar";const actions=[["like","👍 Like",likes,liked],["comment","💬 Comment",comments,false],["share","↗ Share",shares,false],["connect",connected?"✓ Connected":"+ Connect",connectors,connected]];
  for(const [kindLabel,label,n,active] of actions){const b=document.createElement("button");b.type="button";b.classList.toggle("active",!!active);b.textContent=label+" · "+n;b.addEventListener("click",async e=>{e.stopPropagation();if(!socialUser){alert("এই কাজটি করতে Google দিয়ে সাইন ইন করুন।");document.getElementById("authOpenButton")?.click();return;}b.disabled=true;try{
