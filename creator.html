@@ -223,24 +223,28 @@ function card(title,meta){const d=document.createElement("div");d.className="liv
 let verifiedPayoutProfiles=[];
 async function loadWalletPolicies(user){
  const status=el("monetizationStatus"),methodSelect=el("productPayoutMethod"),requestButton=el("requestProductPayout"),applyButton=el("applyMonetization");
- const [{data:methods,error:methodError},{data:connections,error:connectionError},{data:applications,error:applicationError},{data:walletRows},{data:adRows}] = await Promise.all([
+ const [methodsResult,connectionsResult,applicationsResult,walletResult,adsResult] = await Promise.all([
   supabase.from("creator_payout_profiles").select("id,payout_method,bank_or_wallet_name,currency,verification_status").eq("user_id",user.id).eq("verification_status","verified"),
   supabase.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",user.id),
   supabase.from("monetization_applications").select("status,admin_note,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1),
   supabase.from("wallet_accounts").select("available_balance,currency").eq("user_id",user.id),
   supabase.from("ad_earnings").select("creator_amount,currency").eq("creator_id",user.id)
  ]);
+ const {data:methods,error:methodError}=methodsResult;
+ const {count:connectorCount,error:connectionError}=connectionsResult;
+ const {data:applications,error:applicationError}=applicationsResult;
+ const {data:walletRows}=walletResult;
+ const {data:adRows}=adsResult;
  verifiedPayoutProfiles=methods||[];
  if(methodSelect){methodSelect.replaceChildren();verifiedPayoutProfiles.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=(m.bank_or_wallet_name||m.payout_method)+" · "+m.currency;methodSelect.append(o);});if(!verifiedPayoutProfiles.length){const o=document.createElement("option");o.value="";o.textContent="No verified payout account available";methodSelect.append(o);}}
  if(requestButton)requestButton.disabled=!verifiedPayoutProfiles.length||!!methodError;
- if(walletRows){const bdt=walletRows.filter(x=>x.currency==="BDT").reduce((n,x)=>n+Number(x.available_balance||0),0);walletAmountsBDT.available=bdt;walletAmountsBDT.productSales=bdt;}
+ if(walletRows){walletAmountsBDT.available=walletRows.filter(x=>x.currency==="BDT").reduce((n,x)=>n+Number(x.available_balance||0),0);}
  if(adRows)walletAmountsBDT.adsIncome=adRows.filter(x=>x.currency==="BDT").reduce((n,x)=>n+Number(x.creator_amount||0),0);
  renderWalletCurrency();
- const count=connections?.length??0;
- const connectorCount=connectionError?null:connections?.count;
+ const verifiedConnectorCount=connectionError?null:(connectorCount??0);
  const latest=applications?.[0];
- if(status){status.textContent=applicationError?"Could not load application status.":latest?("Application status: "+latest.status+(latest.admin_note?" · "+latest.admin_note:"")):(connectorCount===null?"Could not verify Connector count.":connectorCount+" / 1,000 Connectors. "+(verifiedPayoutProfiles.length?"Verified payout account found.":"Verified bank account required before applying."));}
- if(applyButton)applyButton.disabled=!!applicationError||!!connectionError||!verifiedPayoutProfiles.length||!!latest&&["pending","under_review","approved"].includes(latest.status)||connectorCount<1000;
+ if(status){status.textContent=applicationError?"Could not load application status.":latest?("Application status: "+latest.status+(latest.admin_note?" · "+latest.admin_note:"")):(verifiedConnectorCount===null?"Could not verify Connector count.":verifiedConnectorCount+" / 1,000 Connectors. "+(verifiedPayoutProfiles.length?"Verified payout account found.":"Verified bank account required before applying."));}
+ if(applyButton)applyButton.disabled=!!applicationError||!!connectionError||!verifiedPayoutProfiles.length||!!latest&&["pending","under_review","approved"].includes(latest.status)||verifiedConnectorCount<1000;
 }
 el("requestProductPayout")?.addEventListener("click",async()=>{
  const amount=Number(el("productPayoutAmount").value),profileId=el("productPayoutMethod").value,status=el("productPayoutStatus"),button=el("requestProductPayout");
