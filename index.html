@@ -56,10 +56,11 @@ nav button .icon{font-size:21px;line-height:1}nav button .label{font-size:clamp(
 @media(max-width:340px){nav{padding-left:2px;padding-right:2px;gap:1px}nav button .label{font-size:7px}.thumb{height:155px}}
 
 .upload-overlay{display:none;position:fixed;inset:0;z-index:40;padding:16px;background:#020817ed;align-items:center;justify-content:center}
-.upload-overlay.open{display:flex}.upload-dialog{width:min(620px,100%);max-height:90vh;overflow:auto;background:#14243a;border:1px solid #405873;border-radius:18px;padding:18px}
-.upload-dialog h2{margin:4px 0 8px}.upload-dialog p{color:#a9bad0;font-size:13px}.upload-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
-.upload-option{border:1px solid #405873;border-radius:12px;background:#1b2d45;color:#edf4ff;padding:15px 10px;text-align:left;font:inherit;font-weight:750;cursor:pointer}
-.upload-option span{display:block;font-size:22px;margin-bottom:7px}.upload-option:hover{border-color:#65e2d0}
+.upload-overlay.open{display:flex}.upload-dialog{width:min(620px,100%);max-height:90vh;overflow:auto;padding:12px 8px 18px;background:transparent;border:0;border-radius:0;box-shadow:none}
+.upload-heading-card{width:fit-content;max-width:calc(100% - 48px);margin:0 auto 18px;padding:10px 20px;text-align:center;border:1px solid #e1f7ff80;border-radius:16px;background:linear-gradient(135deg,#ffffff30,#a7cfff0c 48%,#b8a6ff20);box-shadow:inset 0 1px 2px #ffffffa0,inset 0 -8px 18px #8bcaff12,0 8px 26px #0008,0 0 22px #9eeaff30;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
+.upload-dialog h2{margin:0 0 4px;font-size:clamp(17px,4vw,22px);letter-spacing:.3px}.upload-dialog p{margin:0;color:#d5e6ff;font-size:12px}.upload-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 20px}
+.upload-option{position:relative;min-height:104px;border:1px solid #bdeaff70!important;border-radius:18px!important;background:linear-gradient(145deg,#263e5fef 0%,#17243ef5 55%,#0c1428f8 100%)!important;color:#f3fbff;padding:16px 12px!important;text-align:center;font:inherit;font-weight:800;cursor:pointer;box-shadow:inset 0 2px 3px #ffffff55,inset 0 -7px 12px #0008,0 7px 0 #070d1b,0 12px 22px #0009,0 0 18px #74e7ff25!important;text-shadow:0 2px 5px #000b;backdrop-filter:blur(14px)}
+.upload-option span{display:block;font-size:27px;margin-bottom:8px;filter:drop-shadow(0 4px 5px #0009)}.upload-option:hover{border-color:#a8fff4!important;transform:translateY(-3px);filter:brightness(1.2) drop-shadow(0 8px 16px #72eaff45)!important}.upload-option:active{transform:translateY(3px);box-shadow:inset 0 3px 8px #0009,0 3px 0 #070d1b!important}
 .upload-form{display:none}.upload-form.open{display:block}.upload-field{display:grid;gap:6px;margin:13px 0}.upload-field label{font-size:13px;font-weight:700;color:#dce9f7}
 .upload-field input,.upload-field textarea,.upload-field select{width:100%;border:1px solid #405873;border-radius:9px;background:#0d1a2a;color:#edf4ff;padding:11px;font:inherit}
 .upload-field textarea{min-height:85px;resize:vertical}.upload-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
@@ -89,7 +90,7 @@ input,textarea,select,.book-search input,.upload-field input,.upload-field texta
 input:focus,textarea:focus,select:focus{outline:2px solid #77f4ec!important;box-shadow:0 0 0 5px #68e8ed24,0 0 24px #68e8ed40!important}
 nav{background:#111a30b8!important;border:1px solid #d4eaff35!important;border-bottom:0!important;border-radius:24px 24px 0 0!important;box-shadow:0 -12px 35px #0007,0 0 24px #83a6ff20!important;backdrop-filter:blur(24px) saturate(180%)!important}
 .detail-overlay,.upload-overlay{background:#030716b8!important;backdrop-filter:blur(18px)}
-.detail,.upload-dialog{background:linear-gradient(145deg,#ffffff20,#8b9eff0b)!important;border:1px solid #d7eeff55!important;border-radius:24px!important;box-shadow:inset 0 1px #ffffff55,0 24px 70px #0009,0 0 35px #8b83ff25!important;backdrop-filter:blur(28px) saturate(170%)!important}
+.detail{background:linear-gradient(145deg,#ffffff20,#8b9eff0b)!important;border:1px solid #d7eeff55!important;border-radius:24px!important;box-shadow:inset 0 1px #ffffff55,0 24px 70px #0009,0 0 35px #8b83ff25!important;backdrop-filter:blur(28px) saturate(170%)!important}
 .reader-copy{background:#ffffff0b!important;border-radius:16px!important}
 .kind,.ads-note{background:linear-gradient(110deg,#60e9dfc9,#a68affc9)!important;color:#081526!important;border:0!important;box-shadow:0 5px 18px #69e9e955!important}
 .social-bar{background:transparent!important;border-color:#b8d9ff30!important}
@@ -138,7 +139,7 @@ nav.radial-nav{position:fixed!important;left:50%!important;right:auto!important;
 .radial-toggle>span{font-size:27px!important;line-height:1!important}
 .radial-toggle small{font-size:9px!important;letter-spacing:.5px!important;color:#111b2a!important}
 .radial-nav.open .radial-toggle>span{transform:rotate(45deg);transition:transform .2s ease}
-body.is-scrolling nav.radial-nav{opacity:0;visibility:hidden;pointer-events:none}
+body.is-scrolling nav.radial-nav{opacity:1!important;visibility:visible!important;pointer-events:none!important}body.is-scrolling .radial-toggle{filter:brightness(.035) saturate(.15)!important;box-shadow:inset 0 2px 5px #000,0 3px 0 #050914,0 5px 12px #000b!important;text-shadow:none!important;transition:filter .22s ease,box-shadow .22s ease!important}body:not(.is-scrolling) .radial-toggle{filter:brightness(1.16) saturate(1.25)!important;transition:filter .35s ease,box-shadow .35s ease!important}
 .book-tools{transition:opacity .22s ease,transform .22s ease}
 body.is-scrolling .book-tools.open{opacity:0;transform:translateY(-9px);pointer-events:none}
 @media(max-width:360px){.radial-item{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important}.radial-item .label{font-size:7px!important}}
@@ -217,8 +218,7 @@ body.is-scrolling .book-tools.open{opacity:0;transform:translateY(-9px);pointer-
 <div class="upload-overlay" id="uploadOverlay" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
  <div class="upload-dialog">
   <button class="upload-close" id="closeUpload" type="button" aria-label="Close">×</button>
-  <h2 id="uploadTitle">Upload your content</h2>
-  <p id="uploadIntro">Choose what you want to publish.</p>
+  <div class="upload-heading-card"><h2 id="uploadTitle">Upload your content</h2><p id="uploadIntro">Choose what you want to publish.</p></div>
   <div class="upload-options" id="uploadOptions">
    <button class="upload-option" type="button" data-kind="book"><span>📚</span>Only Book</button>
    <button class="upload-option" type="button" data-kind="course"><span>🎓</span>Only Course</button>
