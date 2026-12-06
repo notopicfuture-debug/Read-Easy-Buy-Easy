@@ -241,8 +241,8 @@ body.is-scrolling .book-tools.open{opacity:0;transform:translateY(-9px);pointer-
    </div>
    <div id="videoFields" class="upload-section" hidden>
     <h3>▶️ Video details</h3>
-    <div class="upload-field"><label for="videoTitle">Video title</label><input id="videoTitle" maxlength="120" required placeholder="Enter video title"></div>
-    <div class="upload-field"><label for="videoDesc">Description</label><textarea id="videoDesc" maxlength="1000" required placeholder="Describe your video"></textarea></div>
+    <div class="upload-field"><label for="videoTitle">Video title</label><input id="videoTitle" maxlength="120" placeholder="Enter video title"></div>
+    <div class="upload-field"><label for="videoDesc">Description</label><textarea id="videoDesc" maxlength="1000" placeholder="Describe your video"></textarea></div>
     <div class="upload-field"><label for="videoCategory">Category</label><select id="videoCategory"><option value="">Select category</option><option>Education</option><option>Technology</option><option>Entertainment</option><option>Business</option><option>Science</option><option>Sports</option><option>News</option><option>Lifestyle</option><option>Other</option></select></div>
     <div class="upload-field"><label for="videoThumb">Thumbnail (optional)</label><input id="videoThumb" type="file" accept="image/jpeg,image/png,image/webp"></div>
     <div class="upload-field"><label for="videoFile">Video file</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" required><small style="color:#9fb1c8">MP4, WebM or MOV · maximum 100 MB.</small></div>
@@ -397,7 +397,7 @@ function chooseUpload(kind){
  document.getElementById("digitalFields").hidden=kind!=="digital";
  document.getElementById("videoFields").hidden=kind!=="video"&&kind!=="short";
  if(kind==="video"||kind==="short")document.getElementById("uploadIntro").textContent=kind==="video"?"Upload a standard video to your Video feed.":"Upload a short video to your Shorts feed.";
- document.getElementById("uploadIntro").textContent=kind==="both"?"Complete the book and course details below.":"Add the details for your content.";
+ document.getElementById("uploadIntro").textContent=kind==="both"?"Complete the book and course details below.":kind==="video"?"Upload a standard video to your Video feed.":kind==="short"?"Upload a short video to your Shorts feed.":"Add the details for your content.";
  document.getElementById("uploadMessage").textContent="";
 }
 function updateAds(priceId,noteId,amountId){const paid=document.getElementById(priceId).value==="Paid";document.getElementById(noteId).textContent=paid?"No Ads":"Available Ads Earning";if(amountId){const amount=document.getElementById(amountId);amount.hidden=!paid;amount.required=paid;}}
