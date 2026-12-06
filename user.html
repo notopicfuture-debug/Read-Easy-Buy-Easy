@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><title>User Profile · Read Easy. Buy Easy.</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}.wrap{width:min(760px,94%);margin:22px auto 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.top a{color:#9af5e9;text-decoration:none;font-weight:700}.panel{margin-top:18px;padding:22px;border:1px solid #2c4663;border-radius:18px;background:#132238;text-align:center}.avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;background:#263b55;border:3px solid #65e2d0}.name{font-size:23px;margin:10px 0 4px}.bio{color:#b6c5d9;white-space:pre-wrap}.uid{font-size:11px;color:#8fa4be;overflow-wrap:anywhere}.stats{display:flex;justify-content:center;gap:26px;margin:17px 0}.stats strong{display:block;font-size:19px}.stats span{font-size:12px;color:#9fb1c8}.button{border:1px solid #65e2d0;border-radius:22px;background:#087d70;color:white;padding:10px 22px;font-weight:800;font-size:14px}.button:disabled{opacity:.55}.section-title{margin:26px 0 12px}.posts{display:grid;gap:12px}.post{display:flex;gap:12px;align-items:center;padding:13px;border:1px solid #293d58;border-radius:14px;background:#121f32;color:inherit;text-decoration:none}.post .kind{font-size:11px;color:#65e2d0;font-weight:800}.post h3{margin:3px 0;font-size:15px}.post p{margin:0;color:#aebdd1;font-size:12px}.status{color:#aebdd1;text-align:center;padding:24px}
+</style>
+</head>
+<body><main class="wrap">
+ <div class="top"><a href="index.html">← Back to Home</a><span>Read Easy. Buy Easy.</span></div>
+ <section class="panel">
+  <img id="userAvatar" class="avatar" alt="Profile picture">
+  <h1 id="userName" class="name">Loading profile…</h1><p id="userBio" class="bio"></p><p id="userId" class="uid"></p>
+  <div class="stats"><div><strong id="connectedCount">—</strong><span>Connected</span></div><div><strong id="connectorsCount">—</strong><span>Connectors</span></div></div>
+  <button id="connectButton" class="button" type="button" hidden>+ Connect</button>
+  <p id="profileStatus" class="status" role="status"></p>
+ </section>
+ <h2 class="section-title">Public uploads</h2><section id="userPosts" class="posts"><p class="status">Loading uploads…</p></section>
+</main>
+<script type="module">
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const db=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+const el=id=>document.getElementById(id),uid=new URLSearchParams(location.search).get("id");
+let viewer=null,connected=false;
+function setText(id,value){el(id).textContent=value||"";}
+async function init(){
+ if(!uid){setText("profileStatus","Profile ID is missing.");return;}
+ const {data:{session}}=await db.auth.getSession();viewer=session?.user||null;
+ const [profileResult,publicResult,postsResult,connectedResult,connectorsResult]=await Promise.all([
+  db.from("profiles").select("id,display_name,avatar_url,bio").eq("id",uid).maybeSingle(),
+  db.from("public_profiles").select("id,display_name").eq("id",uid).maybeSingle(),
+  db.from("content_posts").select("id,title,content_type,description,created_at,thumbnail_data_url").eq("user_id",uid).order("created_at",{ascending:false}).limit(100),
+  db.from("connections").select("creator_id",{count:"exact",head:true}).eq("connector_id",uid),
+  db.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",uid)
+ ]);
+ const profile=profileResult.data||{},publicProfile=publicResult.data||{};
+ setText("userName",profile.display_name||publicProfile.display_name||"User");
+ setText("userBio",profile.bio||"");
+ setText("userId","User ID: "+uid);
+ el("userAvatar").src=profile.avatar_url||"";
+ setText("connectedCount",String(connectedResult.count??0));setText("connectorsCount",String(connectorsResult.count??0));
+ if(viewer&&viewer.id!==uid){
+  const {data}=await db.from("connections").select("creator_id").eq("connector_id",viewer.id).eq("creator_id",uid).maybeSingle();connected=!!data;
+  el("connectButton").hidden=false;el("connectButton").textContent=connected?"✓ Connected":"+ Connect";
+ }
+ el("connectButton").addEventListener("click",async()=>{
+  if(!viewer){location.href="index.html";return;}
+  el("connectButton").disabled=true;
+  try{const req=connected?db.from("connections").delete().eq("connector_id",viewer.id).eq("creator_id",uid):db.from("connections").insert({connector_id:viewer.id,creator_id:uid});const {error}=await req;if(error)throw error;connected=!connected;el("connectButton").textContent=connected?"✓ Connected":"+ Connect";const {count}=await db.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",uid);setText("connectorsCount",String(count??0));}
+  catch(e){setText("profileStatus","Could not update connection: "+e.message);}
+  finally{el("connectButton").disabled=false;}
+ });
+ const root=el("userPosts");root.replaceChildren();
+ if(postsResult.error){setText("profileStatus","Could not load uploads: "+postsResult.error.message);return;}
+ if(!(postsResult.data||[]).length){root.innerHTML='<p class="status">No public uploads yet.</p>';return;}
+ for(const post of postsResult.data){
+  const link=document.createElement("a");link.className="post";link.href="index.html?post="+encodeURIComponent(post.id);
+  if(post.thumbnail_data_url){const image=document.createElement("img");image.src=post.thumbnail_data_url;image.alt="";image.style.cssText="width:76px;height:76px;object-fit:cover;border-radius:10px";link.append(image);}
+  const info=document.createElement("div"),kind=document.createElement("div"),title=document.createElement("h3"),desc=document.createElement("p");
+  kind.className="kind";kind.textContent=post.content_type||"CONTENT";title.textContent=post.title||"Untitled";desc.textContent=post.description||"";
+  info.append(kind,title,desc);link.append(info);root.append(link);
+ }
+}
+init().catch(e=>setText("profileStatus","Could not load profile: "+e.message));
+</script></body></html>
