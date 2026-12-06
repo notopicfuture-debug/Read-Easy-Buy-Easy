@@ -465,7 +465,7 @@ uploadForm.addEventListener("submit",async e=>{
   window.dispatchEvent(new CustomEvent("reb:uploads-ready",{detail:{items:additions}}));
   renderHomeFeed();msg.textContent=additions.some(item=>item.videoFile)?"ভিডিও আপলোড হচ্ছে…":"Publishing your content…";
   uploadForm.reset();updateAds("bookPrice","bookAds","bookAmount");updateAds("coursePrice","courseAds","courseAmount");updateAds("videoPrice","videoAds","videoAmount");document.getElementById("digitalAmount").hidden=true;
-  setTimeout(closeUpload,1800);
+  if(!additions.some(item=>item.videoFile))setTimeout(closeUpload,1800);
  }catch(err){msg.textContent=err.message||"Could not publish. Please try again.";}
 });
 let activeFeedFilter="All";
@@ -614,7 +614,7 @@ const count=async(table,id)=>{const {count,error}=await supabase.from(table).sel
 async function publishItems(items){
  const m=document.getElementById("uploadMessage");
  if(!socialUser){if(m)m.textContent="অনলাইনে প্রকাশ করতে আগে Google দিয়ে সাইন ইন করুন।";return;}
- let failed=false;
+ let failed=false;const hasVideo=items.some(item=>!!item.videoFile);
  for(const item of items){
   let postId=null,uploadedBucket=null,uploadedPath=null;
   try{
@@ -644,7 +644,7 @@ async function publishItems(items){
   }
  }
  renderHomeFeed();await loadRemotePosts();
- if(m&&!failed)m.textContent="কনটেন্ট সফলভাবে প্রকাশ হয়েছে।";
+ if(m&&!failed){m.textContent="কনটেন্ট সফলভাবে প্রকাশ হয়েছে।";if(hasVideo)setTimeout(()=>document.getElementById("uploadOverlay").classList.remove("open"),1500);}
 }
 async function renderPost(post){
  const {data:owner}=await supabase.from("public_profiles").select("display_name").eq("id",post.user_id).maybeSingle();
