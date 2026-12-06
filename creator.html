@@ -228,7 +228,7 @@ el("saveCreatorProfile").addEventListener("click",async()=>{
  }catch(error){el("editProfileStatus").textContent="Could not save changes: "+error.message;}
  button.disabled=false;
 });
-function renderCategory(){
+async function renderCategory(){
  const root=el("creatorUploads");root.replaceChildren();
  const match=post=>{
   if(activeCategory==="Book")return post.content_type==="Book";
@@ -242,7 +242,7 @@ function renderCategory(){
  };
  const selected=allCreatorPosts.filter(match);
  if(!selected.length){root.textContent="No content in this category yet.";return;}
- selected.forEach(post=>{const item=card(post.title,post.content_type+" · "+(post.price||"") +" · "+new Date(post.created_at).toLocaleDateString());if(post.video_url){const player=document.createElement("video");player.src=post.video_url;player.controls=true;player.playsInline=true;player.preload="metadata";player.style.cssText="display:block;width:100%;max-height:260px;margin-top:10px;border-radius:12px;background:#050b14";item.append(player);}root.append(item);});
+ for(const post of selected){const item=card(post.title,post.content_type+" · "+(post.price||"") +" · "+new Date(post.created_at).toLocaleDateString());let videoUrl=post.video_url||"";if(!videoUrl&&post.video_path&&String(post.price||"").startsWith("Paid")){const {data:signed}=await supabase.storage.from("paid-content").createSignedUrl(post.video_path,1800);videoUrl=signed?.signedUrl||"";}if(videoUrl){const player=document.createElement("video");player.src=videoUrl;player.controls=true;player.playsInline=true;player.preload="metadata";player.style.cssText="display:block;width:100%;max-height:260px;margin-top:10px;border-radius:12px;background:#050b14";item.append(player);}root.append(item);}
 }
 document.querySelectorAll("[data-category]").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll("[data-category]").forEach(b=>b.classList.toggle("active",b===button));
