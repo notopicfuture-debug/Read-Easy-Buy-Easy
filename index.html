@@ -1011,13 +1011,13 @@ const searchForm=document.getElementById("globalSearchForm");
 const searchInput=document.getElementById("globalSearchInput");
 const searchResults=document.getElementById("globalSearchResults");
 const searchButton=searchForm.querySelector("button");
-function addSearchResult(title,detail,kind,postId){
- const row=document.createElement(postId?"button":"div");
- if(postId){row.type="button";row.addEventListener("click",()=>{location.href=location.pathname+"?post="+encodeURIComponent(postId);});}
- row.className="global-search-result";
+function addSearchResult(title,detail,kind,postId,avatarUrl,userId){
+ const row=document.createElement("button");row.type="button";row.className="global-search-result";
+ row.addEventListener("click",()=>{location.href=postId?location.pathname+"?post="+encodeURIComponent(postId):"user.html?id="+encodeURIComponent(userId||"");});
+ const avatar=document.createElement("img");avatar.src=avatarUrl||"";avatar.alt="";avatar.style.cssText="width:34px;height:34px;object-fit:cover;border-radius:50%;float:left;margin:0 10px 0 0;background:#26374d";
  const strong=document.createElement("strong");strong.textContent=title;
  const small=document.createElement("small");small.textContent=kind+" · "+detail;
- row.append(strong,small);searchResults.append(row);
+ row.append(avatar,strong,small);searchResults.append(row);
 }
 searchForm.addEventListener("submit",async event=>{
  event.preventDefault();
@@ -1029,28 +1029,35 @@ searchForm.addEventListener("submit",async event=>{
  try{
   const pattern="%"+term+"%";
   const isFullUserId=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(term);
-  const requests=[
-   searchClient.from("public_profiles").select("id,display_name").ilike("display_name",pattern).limit(12),
-   searchClient.from("content_posts").select("id,user_id,content_type,title,creator_name,category").or("title.ilike."+pattern+",creator_name.ilike."+pattern+",category.ilike."+pattern).order("created_at",{ascending:false}).limit(30)
-  ];
-  if(isFullUserId){
-   requests.push(searchClient.from("public_profiles").select("id,display_name").eq("id",term).limit(1));
-   requests.push(searchClient.from("content_posts").select("id,user_id,content_type,title,creator_name,category").eq("user_id",term).order("created_at",{ascending:false}).limit(30));
-  }
-  const results=await Promise.all(requests);
-  searchResults.replaceChildren();
-  results.forEach(result=>{if(result.error)console.warn("Search query:",result.error.message);});
-  const users=[...(results[0].data||[]),...(results[2]?.data||[])];
-  const posts=[...(results[1].data||[]),...(results[3]?.data||[])];
+  const [nameUsersResult,matchingPostsResult,exactUserResult]=await Promise.all([
+   searchClient.from("public_profiles").select("id,display_name").ilike("display_name",pattern).limit(20),
+   searchClient.from("content_posts").select("id,user_id,content_type,title,creator_name,category,description,created_at").or("title.ilike."+pattern+",creator_name.ilike."+pattern+",category.ilike."+pattern+",description.ilike."+pattern).order("created_at",{ascending:false}).limit(60),
+   isFullUserId?searchClient.from("public_profiles").select("id,display_name").eq("id",term).limit(1):Promise.resolve({data:[],error:null})
+  ]);
+  const users=[...(nameUsersResult.data||[]),...(exactUserResult.data||[])];
   const uniqueUsers=[...new Map(users.map(user=>[user.id,user])).values()];
-  const uniquePosts=[...new Map(posts.map(post=>[post.id,post])).values()];
-  let count=0;
-  for(const user of uniqueUsers){
-   addSearchResult(user.display_name||"Unnamed user", "User ID: "+user.id,"USER",null);count++;
-  }
-  for(const post of uniquePosts){
-   addSearchResult(post.title||"Untitled", (post.creator_name||"Creator")+" · "+(post.content_type||"Content")+" · User ID: "+post.user_id,post.content_type||"CONTENT",post.id);count++;
-  }
+  const userIds=uniqueUsers.map(user=>user.id);
+  let userPosts=[];
+  if(userIds.length){const {data,error}=await searchClient.from("content_posts").select("id,user_id,content_type,title,creator_name,category,description,created_at").in("user_id",userIds).order("created_at",{ascending:false}).limit(100);if(error)console.warn("User content search:",error.message);userPosts=data||[];}
+  let exactIdPosts=[];
+  if(isFullUserId){const {data,error}=await searchClient.from("content_posts").select("id,user_id,content_type,title,creator_name,category,description,created_at").eq("user_id",term).order("created_at",{ascending:false}).limit(100);if(error)console.warn("ID content search:",error.message);exactIdPosts=data||[];}
+  if(nameUsersResult.error)console.warn("User search:",nameUsersResult.error.message);
+  if(matchingPostsResult.error)console.warn("Content search:",matchingPostsResult.error.message);
+  const allPosts=[...(matchingPostsResult.data||[]),...userPosts,...exactIdPosts];
+  const uniquePosts=[...new Map(allPosts.map(post=>[post.id,post])).values()];
+  const score=post=>{
+   const t=String(post.title||"").toLocaleLowerCase(),a=String(post.creator_name||"").toLocaleLowerCase(),c=String(post.category||"").toLocaleLowerCase(),d=String(post.description||"").toLocaleLowerCase();
+   if(t===term.toLocaleLowerCase())return 6;if(t.startsWith(term.toLocaleLowerCase()))return 5;if(t.includes(term.toLocaleLowerCase()))return 4;
+   if(a.includes(term.toLocaleLowerCase()))return 3;if(c.includes(term.toLocaleLowerCase()))return 2;if(d.includes(term.toLocaleLowerCase()))return 1;
+   return userIds.includes(post.user_id)||post.user_id===term?2:0;
+  };
+  uniquePosts.sort((x,y)=>score(y)-score(x)||new Date(y.created_at||0)-new Date(x.created_at||0));
+  const profileIds=[...new Set([...uniqueUsers.map(x=>x.id),...uniquePosts.map(x=>x.user_id)].filter(Boolean))];
+  let avatarMap={};
+  if(profileIds.length){const {data}=await searchClient.from("profiles").select("id,avatar_url").in("id",profileIds);(data||[]).forEach(profile=>avatarMap[profile.id]=profile.avatar_url||"");}
+  searchResults.replaceChildren();let count=0;
+  for(const user of uniqueUsers){addSearchResult(user.display_name||"Unnamed user","User ID: "+user.id,"USER",null,avatarMap[user.id],user.id);count++;}
+  for(const post of uniquePosts){addSearchResult(post.title||"Untitled",(post.creator_name||"Creator")+" · "+(post.content_type||"Content")+" · User ID: "+post.user_id,post.content_type||"CONTENT",post.id,avatarMap[post.user_id],post.user_id);count++;}
   if(!count){const empty=document.createElement("div");empty.className="global-search-result";empty.textContent="No matching users or content found.";searchResults.append(empty);}
  }catch(error){
   searchResults.replaceChildren();const fail=document.createElement("div");fail.className="global-search-result";fail.textContent="Search could not be completed. Please try again.";searchResults.append(fail);console.error(error);
