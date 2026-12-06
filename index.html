@@ -755,11 +755,14 @@ async function renderPost(post){
    if(viewRecorded)return;
    viewRecorded=true;
    let viewerKey="";
-   try{viewerKey=localStorage.getItem("reb_viewer_key")||"";if(!viewerKey){viewerKey=crypto.randomUUID();localStorage.setItem("reb_viewer_key",viewerKey);}}
-   catch(_){viewerKey=crypto.randomUUID();}
-   const {data,error}=await supabase.rpc("record_content_post_view",{p_post_id:post.id,p_viewer_key:viewerKey});
-   if(error){viewRecorded=false;console.warn("Could not record video view:",error.message);return;}
-   post.view_count=Number(data||post.view_count||0);updateStats();
+   if(socialUser)viewerKey="user:"+socialUser.id;
+   else{
+    try{let guestKey=localStorage.getItem("reb_viewer_key")||"";if(!guestKey){guestKey=crypto.randomUUID();localStorage.setItem("reb_viewer_key",guestKey);}viewerKey="guest:"+guestKey;}
+    catch(_){viewerKey="guest:"+crypto.randomUUID();}
+   }
+   const {error}=await supabase.from("content_post_views").insert({post_id:post.id,viewer_key:viewerKey});
+   if(error&&error.code!=="23505"){viewRecorded=false;console.warn("Could not record video view:",error.message);return;}
+   if(!error){post.view_count=Number(post.view_count||0)+1;updateStats();}
   });
   card.insertBefore(player,info);
  }
