@@ -55,15 +55,23 @@ Do not replace the existing callback URL:
 
 Keep Google enabled under Authentication → Providers → Google. The Google OAuth callback remains the Supabase callback above.
 
-## Build for GitHub Pages
+## Deploy the complete website to GitHub Pages
 
-After setting `.env.local` with the public Supabase URL and publishable key:
+The workflow `.github/workflows/deploy-pages.yml` builds React, stages the repository's tracked website files, adds the React build under `react-app/dist/`, and deploys the combined site. This keeps the existing root-level HTML pages in the deployment.
 
-```bash
-npm run build
-```
+One-time GitHub setting:
+1. Open the repository on GitHub.
+2. Go to Settings → Pages.
+3. Under Build and deployment → Source, select **GitHub Actions**.
+4. Save the setting.
 
-Vite creates `react-app/dist/`. Commit that generated folder to the repository so the existing GitHub Pages branch deployment can serve it. Do not delete or replace root-level HTML files.
+After that, pushes to `main` run the deployment workflow automatically. You can also start it from Actions → Deploy complete website to GitHub Pages → Run workflow.
+
+Expected addresses:
+- Existing website: `https://notopicfuture-debug.github.io/Read-Easy-Buy-Easy/`
+- React app: `https://notopicfuture-debug.github.io/Read-Easy-Buy-Easy/react-app/dist/`
+
+Do not replace or delete the root-level HTML pages. The deployment workflow includes the tracked legacy files and the newly built React app in the same Pages artifact.
 
 ## Database migration
 
