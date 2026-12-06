@@ -142,21 +142,35 @@ export default function CreatorPage({ onBack }) {
     let active = true;
     async function load() {
       setLoading(true);
-      const [pageResult, postsResult, connected, connectors] = await Promise.all([
+      const [pageResult, postsResult, newContentsResult, pricesResult, connected, connectors] = await Promise.all([
         supabase.from("creator_pages").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.from("content_posts").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+        supabase.from("contents").select("id,title,content_type,category_name,created_at,status").eq("owner_id", user.id).order("created_at", { ascending: false }),
+        supabase.from("prices").select("content_id,price_kind,amount,currency").eq("seller_id", user.id).eq("is_active", true),
         supabase.from("connections").select("creator_id", { count: "exact", head: true }).eq("connector_id", user.id),
         supabase.from("connections").select("connector_id", { count: "exact", head: true }).eq("creator_id", user.id)
       ]);
       if (!active) return;
-      if (pageResult.error || postsResult.error) setMessage((pageResult.error || postsResult.error).message);
+      if (pageResult.error || postsResult.error || newContentsResult.error || pricesResult.error) setMessage((pageResult.error || postsResult.error || newContentsResult.error || pricesResult.error).message);
       setPage(pageResult.data || null);
       setForm(pageResult.data ? { page_name: pageResult.data.page_name, handle: pageResult.data.handle, bio: pageResult.data.bio || "" } : {
         ...blankForm,
         page_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "",
         handle: (user.email?.split("@")[0] || "creator").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 24)
       });
-      const loadedPosts = postsResult.data || [];
+      const priceByContent = new Map((pricesResult.data || []).map(p => [p.content_id, p]));
+      const legacyPosts = (postsResult.data || []).map(p => ({ ...p, source: "legacy" }));
+      const modernPosts = (newContentsResult.data || []).map(p => {
+        const price = priceByContent.get(p.id);
+        const labels = { book: "Book", book_course: "Book", course: "Course", digital_product: "Digital Product", digital_product_video: "Digital Product", video: "Video", short: "Video" };
+        return {
+          id: p.id, title: p.title, content_type: labels[p.content_type] || "Content",
+          category: p.category_name, created_at: p.created_at,
+          price: price ? (price.price_kind === "free" ? "Free" : String(price.amount) + " " + price.currency) : "Draft",
+          source: "modern"
+        };
+      });
+      const loadedPosts = [...legacyPosts, ...modernPosts].sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
       setPosts(loadedPosts);
       let likes = 0, commentCount = 0; const commentRows = [];
       for (const post of loadedPosts) {
@@ -210,7 +224,7 @@ export default function CreatorPage({ onBack }) {
         <div className="metric-card"><span>Connected</span><strong>{formatNumber(metrics.connected)}</strong></div><div className="metric-card"><span>Connectors</span><strong>{formatNumber(metrics.connectors)}</strong></div><div className="metric-card"><span>Total Likes</span><strong>{formatNumber(metrics.likes)}</strong></div><div className="metric-card"><span>Comments</span><strong>{formatNumber(metrics.comments)}</strong></div><div className="metric-card"><span>Views</span><strong>{metrics.views}</strong></div>
       </section>
       <section className="glass-section"><div className="section-heading"><div><p className="eyebrow">YOUR CONTENT</p><h2>Uploaded content</h2></div><span className="status-pill">{posts.length} items</span></div>
-        <div className="tabs category-tabs">{["All","Book","Course","Digital Product"].map(c=><button key={c} className={category===c?"active":""} onClick={()=>setCategory(c)}>{c}</button>)}</div>
+        <div className="tabs category-tabs">{["All","Book","Course","Digital Product","Video"].map(c=><button key={c} className={category===c?"active":""} onClick={()=>setCategory(c)}>{c}</button>)}</div>
         {loading ? <p className="muted">Loading dashboard…</p> : visiblePosts.length ? <div className="item-list">{visiblePosts.map(post=><article className="list-item" key={post.id}><div className="item-icon">▤</div><div className="item-copy"><strong>{post.title}</strong><span>{post.content_type} · {post.price || "Free"} · {new Date(post.created_at).toLocaleDateString()}</span></div></article>)}</div> : <div className="empty-state">No uploads in this category yet.</div>}
       </section>
       <section className="glass-section"><p className="eyebrow">AUDIENCE FEEDBACK</p><h2>Recent comments</h2>{comments.length ? <div className="item-list">{comments.map((c,i)=><article className="comment-item" key={i}><strong>{c.body}</strong><span>On: {c.postTitle} · {new Date(c.created_at).toLocaleDateString()}</span></article>)}</div> : <div className="empty-state">No comments yet.</div>}</section>
