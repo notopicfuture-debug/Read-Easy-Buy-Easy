@@ -903,8 +903,8 @@ async function openShortsViewer(){
   const connectedIds=new Set();
   if(socialUser){const {data:connections}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);(connections||[]).forEach(c=>connectedIds.add(c.creator_id));}
   shortFeedRows.sort((a,b)=>{const ap=connectedIds.has(a.user_id)?1:0,bp=connectedIds.has(b.user_id)?1:0;return bp-ap||new Date(b.created_at||0)-new Date(a.created_at||0);});
-  for(const post of shortFeedRows)await renderShortItem(post,connectedIds.has(post.user_id));
-  observeShortVideos();
+  const shortCards=await Promise.all(shortFeedRows.map(post=>renderShortItem(post,connectedIds.has(post.user_id))));
+  shortsScroll.append(...shortCards);observeShortVideos();
  }catch(error){shortsScroll.replaceChildren();const fail=document.createElement("div");fail.className="short-empty";fail.textContent="Could not load Shorts: "+error.message;shortsScroll.append(fail);}
 }
 async function renderShortItem(post,initialConnected){
@@ -915,7 +915,7 @@ async function renderShortItem(post,initialConnected){
  const gradient=document.createElement("div");gradient.className="short-gradient";card.append(gradient);
  const [likedResult]=await Promise.all([socialUser?supabase.from("content_likes").select("id").eq("post_id",post.id).eq("user_id",socialUser.id).maybeSingle():Promise.resolve({data:null})]);
  let liked=!!likedResult.data,connected=initialConnected;
- const profile=profileResult||{},avatar=profile.avatar_url||"";
+ const profile=shortProfileMap[post.user_id]||{},avatar=profile.avatar_url||"";
  const actions=document.createElement("div");actions.className="short-actions";
  const addAction=(symbol,label,handler)=>{const wrap=document.createElement("div");const b=document.createElement("button");b.type="button";b.textContent=symbol;b.setAttribute("aria-label",label);b.addEventListener("click",async e=>{e.stopPropagation();await handler(b);});const n=document.createElement("small");n.textContent=label;wrap.append(b,n);actions.append(wrap);return b;};
  addAction(liked?"♥":"♡","Like",async b=>{if(!socialUser){document.getElementById("authOpenButton")?.click();return;}const req=liked?supabase.from("content_likes").delete().eq("post_id",post.id).eq("user_id",socialUser.id):supabase.from("content_likes").insert({post_id:post.id,user_id:socialUser.id});const {error}=await req;if(error)throw error;liked=!liked;b.textContent=liked?"♥":"♡";});
@@ -931,7 +931,7 @@ async function renderShortItem(post,initialConnected){
  const title=document.createElement("p");title.className="short-title";title.textContent=post.title||"";
  const desc=document.createElement("p");desc.className="short-description";desc.textContent=post.description||"";
  const more=document.createElement("button");more.type="button";more.className="short-more";more.textContent="See more";more.addEventListener("click",()=>{desc.classList.toggle("expanded");more.textContent=desc.classList.contains("expanded")?"See less":"See more";});
- caption.append(owner,title,desc,more);card.append(actions,caption);shortsScroll.append(card);
+ caption.append(owner,title,desc,more);card.append(actions,caption);return card;
 }
 function observeShortVideos(){if(shortObserver)shortObserver.disconnect();shortObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target.querySelector("video");if(!video)return;if(entry.isIntersecting&&entry.intersectionRatio>=.65){video.play().catch(()=>{});}else video.pause();}),{root:shortsScroll,threshold:[.2,.65,.9]});shortsScroll.querySelectorAll(".short-item").forEach(card=>shortObserver.observe(card));}
 document.getElementById("shortsClose").addEventListener("click",closeShortsViewer);
