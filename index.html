@@ -743,11 +743,16 @@ async function renderPost(post){
  info.append(title,desc,meta);card.append(thumb,info);
  const line=document.createElement("div");line.className="social-owner";
  const postDate=post.created_at?new Date(post.created_at).toLocaleDateString():"";
- const updateStats=()=>{line.textContent="Connected: "+connectedCount+" · Connectors: "+connectors+(isVideoPost?" · Views: "+Number(post.view_count||0):"")+(postDate?" · "+postDate:"");};
+ const updateStats=()=>{line.textContent=(isVideoPost?"Views: "+Number(post.view_count||0):"")+(postDate?(isVideoPost?" · ":"")+postDate:"");};
  updateStats();
  if(playableVideoUrl){
   const player=document.createElement("video");player.className="feed-video";player.src=playableVideoUrl;player.controls=true;player.playsInline=true;player.preload="metadata";
-   const updateStats=()=>{line.textContent=(isVideoPost?"Views: "+Number(post.view_count||0):"")+(postDate?(isVideoPost?" · ":"")+postDate:"");};erKey="";
+  player.addEventListener("click",e=>e.stopPropagation());
+  let viewRecorded=false;
+  player.addEventListener("play",async()=>{
+   if(viewRecorded)return;
+   viewRecorded=true;
+   let viewerKey="";
    if(socialUser)viewerKey="user:"+socialUser.id;
    else{
     try{let guestKey=localStorage.getItem("reb_viewer_key")||"";if(!guestKey){guestKey=crypto.randomUUID();localStorage.setItem("reb_viewer_key",guestKey);}viewerKey="guest:"+guestKey;}
