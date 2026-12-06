@@ -21,31 +21,16 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Build React application
-        run: npm run build
-        env:
-          VITE_SUPABASE_URL: https://hnqwdyrhhqgxcqjmgfoh.supabase.co
-          VITE_SUPABASE_ANON_KEY: sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM
-          VITE_APP_NAME: Read Easy Buy Easy
-
-      - name: Assemble complete site without replacing legacy pages
+      - name: Assemble the existing root website
         shell: bash
         run: |
           mkdir -p _site
           git ls-files -z | tar --null -T - -cf - | tar -xf - -C _site
-          mkdir -p _site/react-app/dist
-          cp -a react-app/dist/. _site/react-app/dist/
+          touch _site/.nojekyll
+          test -f _site/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
