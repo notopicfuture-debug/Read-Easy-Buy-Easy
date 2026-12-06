@@ -105,3 +105,51 @@ Never expose the Supabase service_role key in React, Vite environment variables,
 - The new React app is a separate foundation and Google sign-in test screen.
 - Paid purchases, signed download URLs, ledger writes, ban enforcement, and moderation actions must be performed by trusted Edge Functions/server code in later phases. Client-side code must never mark an order paid or write wallet credits.
 - Do not migrate existing legacy content rows into `contents` until a separate, reviewed data-mapping step is prepared.
+
+
+## Phase 1 modular foundation update
+
+The connected Supabase project now has an additive modular migration:
+`supabase/migrations/202612060002_phase1_modular_finance_security_and_language.sql`
+
+New module tables:
+- Payments: `payment_transactions`, `payment_webhook_events`, `refunds`
+- Commission: `commission_entries`
+- Wallet: `wallet_accounts`, `payout_methods`
+- Copyright/moderation: `copyright_checks`, `moderation_actions`
+- Language services: `translation_jobs`, `dubbing_jobs`
+
+The existing `wallet_ledger` remains the accounting source of truth. `app_settings` remains the single source for commission, ad-share, connector threshold and minimum withdrawal settings. Payment, webhook, refund, ledger and moderation writes must be performed by trusted Edge Functions only. Payout methods store provider references only; never store raw bank/card numbers.
+
+Security hardening completed:
+- `public_profiles` is now a SECURITY INVOKER view.
+- Public profile lookup exposes only id, display_name, avatar_url, bio and timestamps; the profile email column is not granted to anon.
+- `is_app_admin()` is SECURITY INVOKER; anon execution is revoked.
+- All 41 public tables currently have RLS enabled.
+
+The root `index.html` now includes an email/password sign-in, email account creation, Google OAuth button and sign-out control. Supabase JS imports on the homepage use jsDelivr ESM.
+
+## Finish Auth dashboard setup and test
+
+In Supabase Dashboard → Authentication → URL Configuration, keep the existing Site URL and existing redirect allow-list entries. Add:
+- `https://notopicfuture-debug.github.io/Read-Easy-Buy-Easy/`
+- `https://notopicfuture-debug.github.io/Read-Easy-Buy-Easy/index.html`
+- Your local test URL, if used (for example `http://localhost:5500/**`).
+
+Under Authentication → Providers:
+- Confirm Email provider is enabled.
+- Confirm Google provider is enabled and its Google Client ID/Secret are configured.
+- Keep the Supabase OAuth callback URL configured in Google Cloud; do not replace it.
+
+Under Authentication → Settings / Security:
+- Enable leaked-password protection (the current Supabase security advisor reports it is disabled).
+- Keep email confirmation enabled if you want new email accounts to verify ownership.
+
+Test after GitHub Pages deploy:
+1. Open the homepage and tap Sign in.
+2. Test Google sign-in; it should return to the homepage.
+3. Sign out, then create an email/password account.
+4. If email confirmation is enabled, confirm the email, return to the site and sign in.
+5. Confirm Profile/Creator and saved-history features still see the same signed-in Supabase user.
+
+No SQL needs to be pasted again for the modular migration; it has already been applied to the connected project and recorded in Supabase migration history.
