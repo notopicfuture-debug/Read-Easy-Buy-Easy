@@ -123,12 +123,12 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 <div class="stat"><span class="ico">▶</span><strong id="totalViews">0</strong><span>Total Views</span></div>
 <div class="stat"><span class="ico">♡</span><strong id="totalLikes">0</strong><span>Total Likes</span></div>
 <div class="stat"><span class="ico">▤</span><strong id="totalComments">0</strong><span>Total Comments</span></div>
-<div class="stat"><span class="ico">BDT </span><strong>—</strong><span>Total Earnings</span></div>
+<div class="stat"><span class="ico">💰</span><strong id="totalEarnings">—</strong><span>Total Earnings</span></div>
 </section>
 
 <section class="quick" aria-label="Creator shortcuts">
 <a href="index.html?creatorUpload=1"><span class="ico">＋</span><span><strong>Upload New Content</strong><small>Upload from your Creator Page</small></span></a>
-<a href="#wallet" data-tab-link="wallet"><span class="ico">BDT </span><span><strong>My Wallet</strong><small>Earnings and withdrawal details</small></span></a>
+<a href="#wallet" data-tab-link="wallet"><span class="ico">👛</span><span><strong>My Wallet</strong><small>Earnings and withdrawal details</small></span></a>
 </section>
 
 <div class="tabs" role="tablist" aria-label="Creator dashboard sections">
@@ -157,9 +157,11 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 
 <section class="panel hidden" id="wallet" data-panel="wallet" role="tabpanel">
 <h2>Earnings & Wallet</h2><p class="muted">Track eligible ad revenue and sales of books, courses, and digital products separately.</p>
+<div class="field" style="max-width:260px;margin-top:14px"><label for="currencySelector">Display Currency</label><select id="currencySelector" aria-label="Choose wallet display currency"><option value="BDT">BDT · Bangladeshi Taka</option><option value="USD">USD · US Dollar</option><option value="USDT">USDT · Tether</option><option value="EUR">EUR · Euro</option><option value="GBP">GBP · British Pound</option><option value="INR">INR · Indian Rupee</option><option value="SAR">SAR · Saudi Riyal</option><option value="AED">AED · UAE Dirham</option><option value="CAD">CAD · Canadian Dollar</option><option value="AUD">AUD · Australian Dollar</option></select></div>
+<p id="currencyRateStatus" class="muted" aria-live="polite">Loading exchange rates…</p>
 <div class="wallet" style="margin-top:13px">
-<div class="wallet-main"><small>Available balance</small><strong>BDT  0</strong><small>Earnings will appear after the payment system is connected.</small></div>
-<div class="wallet-side"><div><strong>BDT  —</strong><small>Pending</small></div><div><strong>BDT  —</strong><small>Total withdrawn</small></div></div>
+<div class="wallet-main"><small>Available balance</small><strong id="walletAvailable">0 BDT</strong><small>Earnings will appear after the payment system is connected.</small></div>
+<div class="wallet-side"><div><strong id="walletPending">—</strong><small>Pending</small></div><div><strong id="walletWithdrawn">—</strong><small>Total withdrawn</small></div></div>
 </div>
 <div class="empty"><span class="ico">⇄</span><strong>No transactions yet</strong><br>Your transaction history will appear here when payments are enabled.</div>
 </section>
@@ -178,7 +180,40 @@ if(location.hash==="#wallet")showTab("wallet");
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
 const el=id=>document.getElementById(id);const fmt=n=>Number(n||0).toLocaleString();
+// Store wallet amounts in BDT; currency selection changes display only.
+const walletAmountsBDT={totalEarnings:null,available:0,pending:null,withdrawn:null};
+let displayCurrency=localStorage.getItem("rebe_wallet_currency")||"BDT";
+let bdtExchangeRates={BDT:1};
+function formatWalletAmount(amount){
+ if(amount===null||amount===undefined)return "—";
+ const rate=bdtExchangeRates[displayCurrency];
+ if(typeof rate!=="number"||!Number.isFinite(rate))return "Rate unavailable";
+ const converted=amount*rate;
+ if(displayCurrency==="USDT")return converted.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+" USDT";
+ try{return new Intl.NumberFormat(undefined,{style:"currency",currency:displayCurrency,maximumFractionDigits:2}).format(converted);}
+ catch{return converted.toFixed(2)+" "+displayCurrency;}
+}
+function renderWalletCurrency(){
+ const selector=el("currencySelector");if(selector)selector.value=displayCurrency;
+ const total=el("totalEarnings");if(total)total.textContent=formatWalletAmount(walletAmountsBDT.totalEarnings);
+ const available=el("walletAvailable");if(available)available.textContent=formatWalletAmount(walletAmountsBDT.available);
+ const pending=el("walletPending");if(pending)pending.textContent=formatWalletAmount(walletAmountsBDT.pending);
+ const withdrawn=el("walletWithdrawn");if(withdrawn)withdrawn.textContent=formatWalletAmount(walletAmountsBDT.withdrawn);
+ const status=el("currencyRateStatus");
+ if(status)status.textContent=displayCurrency==="BDT"?"Balances are stored in BDT. Choose a currency to see its converted display.":(typeof bdtExchangeRates[displayCurrency]==="number"?"Converted from BDT using the latest available exchange-rate feed. Display values are estimates; actual settlement may differ.":"Exchange rate unavailable. Converted amounts will appear when rates load.");
+}
+async function loadWalletExchangeRates(){
+ try{
+  const response=await fetch("https://open.er-api.com/v6/latest/BDT",{cache:"no-store"});
+  if(!response.ok)throw new Error("Exchange-rate service unavailable");
+  const data=await response.json();
+  if(data.result!=="success"||!data.rates)throw new Error("Invalid exchange-rate response");
+  bdtExchangeRates={...data.rates,BDT:1,USDT:data.rates.USD};
+ }catch(error){console.warn("Could not load wallet exchange rates",error);bdtExchangeRates={BDT:1};}
+ renderWalletCurrency();
+}
 function card(title,meta){const d=document.createElement("div");d.className="live-card";const h=document.createElement("strong");h.textContent=title;const p=document.createElement("div");p.className="live-meta";p.textContent=meta;d.append(h,p);return d;}
+el("currencySelector")?.addEventListener("change",event=>{displayCurrency=event.target.value;localStorage.setItem("rebe_wallet_currency",displayCurrency);renderWalletCurrency();});
 let allCreatorPosts=[];
 let activeCategory="Book";
 let currentCreatorPage=null;
@@ -394,5 +429,5 @@ el("creatorSetupForm").addEventListener("submit",async event=>{
   button.disabled=false;
  }
 });
-load();supabase.auth.onAuthStateChange(()=>load());
+renderWalletCurrency();void loadWalletExchangeRates();load();supabase.auth.onAuthStateChange(()=>load());
 </script></body></html>
