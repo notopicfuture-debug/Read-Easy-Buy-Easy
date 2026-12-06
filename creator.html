@@ -227,7 +227,7 @@ async function loadWalletPolicies(user){
   supabase.from("creator_payout_profiles").select("id,payout_method,bank_or_wallet_name,currency,verification_status").eq("user_id",user.id).eq("verification_status","verified"),
   supabase.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",user.id),
   supabase.from("monetization_applications").select("status,admin_note,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1),
-  supabase.from("wallet_accounts").select("available_balance,currency").eq("user_id",user.id),
+  supabase.from("product_sales_wallets").select("available_balance,currency").eq("user_id",user.id),
   supabase.from("ad_earnings").select("creator_amount,currency").eq("creator_id",user.id)
  ]);
  const {data:methods,error:methodError}=methodsResult;
@@ -238,7 +238,7 @@ async function loadWalletPolicies(user){
  verifiedPayoutProfiles=methods||[];
  if(methodSelect){methodSelect.replaceChildren();verifiedPayoutProfiles.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=(m.bank_or_wallet_name||m.payout_method)+" · "+m.currency;methodSelect.append(o);});if(!verifiedPayoutProfiles.length){const o=document.createElement("option");o.value="";o.textContent="No verified payout account available";methodSelect.append(o);}}
  if(requestButton)requestButton.disabled=!verifiedPayoutProfiles.length||!!methodError;
- if(walletRows){walletAmountsBDT.available=walletRows.filter(x=>x.currency==="BDT").reduce((n,x)=>n+Number(x.available_balance||0),0);}
+ if(walletRows){walletAmountsBDT.productSales=walletRows.filter(x=>x.currency==="BDT").reduce((n,x)=>n+Number(x.available_balance||0),0);walletAmountsBDT.available=walletAmountsBDT.productSales;}
  if(adRows)walletAmountsBDT.adsIncome=adRows.filter(x=>x.currency==="BDT").reduce((n,x)=>n+Number(x.creator_amount||0),0);
  renderWalletCurrency();
  const verifiedConnectorCount=connectionError?null:(connectorCount??0);
