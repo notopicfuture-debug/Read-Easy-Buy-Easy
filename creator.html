@@ -265,6 +265,7 @@ async function load(){
  }
  el("pageSetup").classList.add("hidden");el("creatorDashboard").classList.remove("hidden");
  currentCreatorPage=page;currentCreatorUser=session.user;
+ void loadCreatorConnectionCounts(session.user);
  el("creatorPageTitle").textContent=page.page_name;el("creatorHandle").textContent="@"+page.handle;
  el("creatorPageDescription").textContent=page.bio||"Manage your creator content and audience.";
  el("creatorAvatarPreview").src=page.logo_url||session.user.user_metadata?.avatar_url||session.user.user_metadata?.picture||"";
