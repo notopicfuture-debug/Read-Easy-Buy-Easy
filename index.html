@@ -248,7 +248,7 @@ body.is-scrolling .book-tools.open{opacity:0;transform:translateY(-9px);pointer-
     <div class="upload-field"><label for="courseMaterial">Course PDF material (optional)</label><input id="courseMaterial" name="courseMaterial" type="file" accept="application/pdf,.pdf"><small style="color:#9fb1c8">Attach a PDF handout or course notes (maximum 50 MB).</small></div>
     <div class="upload-field"><label for="courseCategory">Course category</label><select id="courseCategory" name="courseCategory"><option value="">Select course category</option><option>Academic & Education</option><option>Business & Entrepreneurship</option><option>Marketing</option><option>Finance & Accounting</option><option>Technology</option><option>Programming & Software</option><option>Artificial Intelligence</option><option>Data Science</option><option>Design & Creativity</option><option>Photography & Video</option><option>Personal Development</option><option>Health & Fitness</option><option>Language Learning</option><option>Science</option><option>Mathematics</option><option>Arts & Music</option><option>Career & Professional Skills</option><option>Teaching & Training</option><option>Other</option></select></div>
     <div class="upload-field" id="standaloneCoursePriceField"><label for="coursePrice">Course price</label><select id="coursePrice" name="coursePrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><input id="courseAmount" type="number" min="0.01" step="0.01" placeholder="Enter course price" hidden><div class="ads-note" id="courseAds">Available Ads Earning</div></div>
-    <div class="ads-note" id="bookCourseFreeNote" hidden>Book-এর সঙ্গে যুক্ত Course Video: Free for everyone · Available Ads Earning</div>
+    <div class="ads-note" id="bookCourseFreeNote" hidden>Course video linked to this book: Free for everyone · Available Ads Earning</div>
    </div>
    <div id="videoFields" class="upload-section" hidden>
     <h3>▶️ Video details</h3>
@@ -476,7 +476,7 @@ uploadForm.addEventListener("submit",async e=>{
   try{localStorage.setItem(localUploadKey,JSON.stringify(combined));}catch(storageError){throw new Error("This upload is too large for this browser's temporary storage. Please use a smaller thumbnail.");}
   additions.forEach(item=>{items.unshift(item);});
   window.dispatchEvent(new CustomEvent("reb:uploads-ready",{detail:{items:additions}}));
-  renderHomeFeed();msg.textContent=additions.some(item=>item.videoFile)?"ভিডিও আপলোড হচ্ছে…":"Publishing your content…";
+  renderHomeFeed();msg.textContent=additions.some(item=>item.videoFile)?"Uploading video…":"Publishing your content…";
   uploadForm.reset();updateAds("bookPrice","bookAds","bookAmount");updateAds("coursePrice","courseAds","courseAmount");document.getElementById("courseVideoAds").textContent="Available Ads Earning";
   if(!additions.some(item=>item.videoFile))setTimeout(closeUpload,1800);
  }catch(err){msg.textContent=err.message||"Could not publish. Please try again.";}
@@ -592,30 +592,30 @@ async function refreshSavedState(){
  const {data,error}=await supabase.from("saved_items").select("id").eq("user_id",currentUser.id).eq("item_key",itemKey(currentItem)).maybeSingle();
  isSaved=!error&&!!data;saveButton.textContent=isSaved?"♥ Saved · Remove":"♡ Save";
 }
-async function setCurrentUser(user){currentUser=user;saveButton.disabled=false;if(!user){saveButton.textContent="♡ Save";saveStatus.textContent="সেভ করতে Google দিয়ে সাইন ইন করুন";return;}saveStatus.textContent="";await refreshSavedState();}
+async function setCurrentUser(user){currentUser=user;saveButton.disabled=false;if(!user){saveButton.textContent="♡ Save";saveStatus.textContent="Sign in with Google to save";return;}saveStatus.textContent="";await refreshSavedState();}
 window.addEventListener("reb:item-opened",async event=>{
  currentItem=event.detail;isSaved=false;saveButton.textContent="♡ Save";saveButton.disabled=!currentUser;
- if(!currentUser){saveStatus.textContent="সেভ করতে সাইন ইন করুন";return;}
+ if(!currentUser){saveStatus.textContent="Sign in to save";return;}
  try{
   const payload=itemData(currentItem);
   const {error}=await supabase.from("watch_history").upsert({...payload,last_viewed_at:new Date().toISOString()},{onConflict:"user_id,item_key"});
   if(error)throw error;
-  await refreshSavedState();saveStatus.textContent="দেখার ইতিহাস সংরক্ষিত হয়েছে।";
- }catch(e){saveStatus.textContent="তথ্য সংরক্ষণ করা যায়নি: "+e.message;}
+  await refreshSavedState();saveStatus.textContent="Watch history saved.";
+ }catch(e){saveStatus.textContent="Failed to save data: "+e.message;}
 });
 saveButton.addEventListener("click",async()=>{
  if(!currentUser){document.getElementById("authOpenButton")?.click();return;}if(!currentItem)return;
- saveButton.disabled=true;saveStatus.textContent="সংরক্ষণ হচ্ছে…";
+ saveButton.disabled=true;saveStatus.textContent="Saving…";
  try{
   const match=supabase.from("saved_items").delete().eq("user_id",currentUser.id).eq("item_key",itemKey(currentItem));
-  if(isSaved){const {error}=await match;if(error)throw error;isSaved=false;saveStatus.textContent="Saved তালিকা থেকে সরানো হয়েছে.";}
-  else{const {error}=await supabase.from("saved_items").upsert({...itemData(currentItem),saved_at:new Date().toISOString()},{onConflict:"user_id,item_key"});if(error)throw error;isSaved=true;saveStatus.textContent="আপনার প্রোফাইলে সেভ হয়েছে।";}
+  if(isSaved){const {error}=await match;if(error)throw error;isSaved=false;saveStatus.textContent="Removed from Saved.";}
+  else{const {error}=await supabase.from("saved_items").upsert({...itemData(currentItem),saved_at:new Date().toISOString()},{onConflict:"user_id,item_key"});if(error)throw error;isSaved=true;saveStatus.textContent="Saved to your profile.";}
   saveButton.textContent=isSaved?"♥ Saved · Remove":"♡ Save";
- }catch(e){saveStatus.textContent="সংরক্ষণ করা যায়নি: "+e.message;}
+ }catch(e){saveStatus.textContent="Could not save: "+e.message;}
  finally{saveButton.disabled=false;}
 });
 const {data:{session},error}=await supabase.auth.getSession();
-if(error)saveStatus.textContent="সেশন যাচাই করা যায়নি: "+error.message;
+if(error)saveStatus.textContent="Session verification failed: "+error.message;
 await setCurrentUser(session?.user||null);
 supabase.auth.onAuthStateChange((_event,session)=>{setCurrentUser(session?.user||null);});
 </script>
@@ -626,7 +626,7 @@ let socialUser=null,remotePosts=[],loadingPosts=false;const feedRoot=document.ge
 const count=async(table,id)=>{const {count,error}=await supabase.from(table).select("id",{count:"exact",head:true}).eq("post_id",id);if(error)throw error;return count||0;};
 async function publishItems(items){
  const m=document.getElementById("uploadMessage");
- if(!socialUser){if(m)m.textContent="অনলাইনে প্রকাশ করতে আগে Google দিয়ে সাইন ইন করুন।";return;}
+ if(!socialUser){if(m)m.textContent="Sign in with Google to publish online.";return;}
  let failed=false;const hasVideo=items.some(item=>!!item.videoFile);
  for(const item of items){
   let postId=null,uploadedBucket=null,uploadedPath=null;
@@ -641,7 +641,7 @@ async function publishItems(items){
     const paidStandaloneCourse=item.type==="Course"&&String(item.price||"").startsWith("Paid")&&!item.bookBundle;
     uploadedBucket=paidStandaloneCourse?"paid-content":"creator-media";
     uploadedPath=paidStandaloneCourse?socialUser.id+"/"+postId+"/video."+ext:socialUser.id+"/videos/"+crypto.randomUUID()+"."+ext;
-    if(m)m.textContent="ভিডিও Storage-এ আপলোড হচ্ছে…";
+    if(m)m.textContent="Uploading video to Storage…";
     const {error:uploadError}=await supabase.storage.from(uploadedBucket).upload(uploadedPath,item.videoFile,{upsert:false,contentType:item.videoFile.type});
     if(uploadError)throw uploadError;
     const update={video_path:uploadedPath,video_mime_type:item.videoFile.type,video_size_bytes:item.videoFile.size};
@@ -654,11 +654,11 @@ async function publishItems(items){
    failed=true;console.error("Content publish failed",error);
    if(uploadedBucket&&uploadedPath)await supabase.storage.from(uploadedBucket).remove([uploadedPath]);
    if(postId)await supabase.from("content_posts").delete().eq("id",postId).eq("user_id",socialUser.id);
-   if(m)m.textContent="প্রকাশ করা যায়নি: "+(error.message||"Please try again.");
+   if(m)m.textContent="Could not publish: "+(error.message||"Please try again.");
   }
  }
  renderHomeFeed();await loadRemotePosts();
- if(m&&!failed){m.textContent="কনটেন্ট সফলভাবে প্রকাশ হয়েছে।";if(hasVideo)setTimeout(()=>document.getElementById("uploadOverlay").classList.remove("open"),1500);}
+ if(m&&!failed){m.textContent="Content published successfully.";if(hasVideo)setTimeout(()=>document.getElementById("uploadOverlay").classList.remove("open"),1500);}
 }
 async function renderPost(post){
  const {data:owner}=await supabase.from("public_profiles").select("display_name").eq("id",post.user_id).maybeSingle();
@@ -670,12 +670,12 @@ async function renderPost(post){
  const info=document.createElement("div");info.className="card-info";const title=document.createElement("h2");title.className="card-title";title.textContent=post.title;const desc=document.createElement("p");desc.className="card-desc";desc.textContent=post.description;const meta=document.createElement("div");meta.className="meta";meta.textContent=(owner?.display_name||post.creator_name||"Creator")+" · "+(post.price||"");info.append(title,desc,meta);card.append(thumb,info);if(playableVideoUrl){const player=document.createElement("video");player.className="feed-video";player.src=playableVideoUrl;player.controls=true;player.playsInline=true;player.preload="metadata";player.addEventListener("click",e=>e.stopPropagation());card.insertBefore(player,info);}
  const line=document.createElement("div");line.className="social-owner";line.textContent="Connectors: "+connectors+" · "+new Date(post.created_at).toLocaleDateString();card.append(line);
  const bar=document.createElement("div");bar.className="social-bar";const actions=[["like","👍 Like",likes,liked],["comment","💬 Comment",comments,false],["share","↗ Share",shares,false],["connect",connected?"✓ Connected":"+ Connect",connectors,connected]];
- for(const [kindLabel,label,n,active] of actions){const b=document.createElement("button");b.type="button";b.classList.toggle("active",!!active);b.textContent=label+" · "+n;b.addEventListener("click",async e=>{e.stopPropagation();if(!socialUser){alert("এই কাজটি করতে Google দিয়ে সাইন ইন করুন।");document.getElementById("authOpenButton")?.click();return;}b.disabled=true;try{
+ for(const [kindLabel,label,n,active] of actions){const b=document.createElement("button");b.type="button";b.classList.toggle("active",!!active);b.textContent=label+" · "+n;b.addEventListener("click",async e=>{e.stopPropagation();if(!socialUser){alert("Sign in with Google to do this.");document.getElementById("authOpenButton")?.click();return;}b.disabled=true;try{
  if(kindLabel==="like"){if(liked){const {error}=await supabase.from("content_likes").delete().eq("post_id",post.id).eq("user_id",socialUser.id);if(error)throw error;}else{const {error}=await supabase.from("content_likes").insert({post_id:post.id,user_id:socialUser.id});if(error)throw error;}}
  if(kindLabel==="connect"){if(connected){const {error}=await supabase.from("connections").delete().eq("connector_id",socialUser.id).eq("creator_id",post.user_id);if(error)throw error;}else{const {error}=await supabase.from("connections").insert({connector_id:socialUser.id,creator_id:post.user_id});if(error)throw error;}}
- if(kindLabel==="comment"){const body=prompt("আপনার কমেন্ট লিখুন:");if(!body||!body.trim())return;const {error}=await supabase.from("content_comments").insert({post_id:post.id,user_id:socialUser.id,body:body.trim()});if(error)throw error;}
- if(kindLabel==="share"){const url=location.origin+location.pathname+"?post="+post.id;if(navigator.share)await navigator.share({title:post.title,url});else if(navigator.clipboard){await navigator.clipboard.writeText(url);alert("লিংক কপি হয়েছে।");}const {error}=await supabase.from("content_shares").insert({post_id:post.id,user_id:socialUser.id});if(error)throw error;}
- await loadRemotePosts();}catch(err){if(err.name!=="AbortError")alert("কাজটি সম্পন্ন হয়নি: "+err.message);}finally{b.disabled=false;}});bar.append(b);}card.append(bar);
+ if(kindLabel==="comment"){const body=prompt("Write your comment:");if(!body||!body.trim())return;const {error}=await supabase.from("content_comments").insert({post_id:post.id,user_id:socialUser.id,body:body.trim()});if(error)throw error;}
+ if(kindLabel==="share"){const url=location.origin+location.pathname+"?post="+post.id;if(navigator.share)await navigator.share({title:post.title,url});else if(navigator.clipboard){await navigator.clipboard.writeText(url);alert("Link copied.");}const {error}=await supabase.from("content_shares").insert({post_id:post.id,user_id:socialUser.id});if(error)throw error;}
+ await loadRemotePosts();}catch(err){if(err.name!=="AbortError")alert("Action could not be completed: "+err.message);}finally{b.disabled=false;}});bar.append(b);}card.append(bar);
  const box=document.createElement("div");box.className="social-comments";const {data:rows}=await supabase.from("content_comments").select("body").eq("post_id",post.id).order("created_at",{ascending:false}).limit(3);for(const row of rows||[]){const p=document.createElement("div");p.className="social-comment";p.textContent=row.body;box.append(p);}if(box.childNodes.length)card.append(box);return card;
 }
 async function loadRemotePosts(){if(loadingPosts)return;loadingPosts=true;try{let allowedIds=null;if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)throw connectionError;allowedIds=[socialUser.id,...(connections||[]).map(x=>x.creator_id)];}let query=supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(50);if(allowedIds)query=query.in("user_id",allowedIds);if(activeFeedFilter==="Video")query=query.eq("content_type","Video");else if(activeFeedFilter==="Shorts")query=query.eq("content_type","Short");else if(["Book","Course","Digital Product"].includes(activeFeedFilter))query=query.eq("content_type",activeFeedFilter);const {data,error}=await query;if(error)throw error;remotePosts=data||[];const cards=await Promise.all(remotePosts.map(renderPost));feedRoot.querySelectorAll("[data-remote-post-id]").forEach(x=>x.remove());feedRoot.prepend(...cards);}catch(e){console.warn("Social feed unavailable:",e.message);}finally{loadingPosts=false;}}
