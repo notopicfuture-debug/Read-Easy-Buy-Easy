@@ -11,7 +11,7 @@ export default defineConfig({
   root: resolve(rootDir, "react-app"),
   // .env.local is kept in the repository root beside .env.example.
   envDir: rootDir,
-  base: "/Read-Easy-Buy-Easy/react-app/dist/",
+  base: process.env.NODE_ENV === "production" ? "/Read-Easy-Buy-Easy/react-app/dist/" : "/",
   build: {
     outDir: resolve(rootDir, "react-app/dist"),
     emptyOutDir: true,
