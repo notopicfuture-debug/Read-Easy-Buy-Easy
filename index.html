@@ -527,6 +527,23 @@ let activeDigitalCategory="All Digital Products",digitalSearchTerm="";
 const digitalTools=document.createElement("section");digitalTools.id="digitalTools";digitalTools.className="book-tools";digitalTools.setAttribute("aria-label","Digital product search and categories");digitalTools.innerHTML='<form class="book-search" id="digitalSearchForm"><input id="digitalSearchInput" type="search" placeholder="Search product, creator or category…" aria-label="Search digital products"><button type="submit">Search</button></form><div class="book-categories" id="digitalCategories"></div><div class="book-results" id="digitalResults" aria-live="polite"></div>';document.querySelector("main").insertBefore(digitalTools,document.getElementById("homeFeed"));
 function renderDigitalCategories(){const root=document.getElementById("digitalCategories");root.innerHTML="";digitalCategoryNames.forEach(category=>{const b=document.createElement("button");b.type="button";b.className="book-category"+(activeDigitalCategory===category?" active":"");b.textContent=category;b.setAttribute("aria-pressed",String(activeDigitalCategory===category));b.addEventListener("click",()=>{activeDigitalCategory=category;renderHomeFeed();});root.append(b);});}
 document.getElementById("digitalSearchForm").addEventListener("submit",e=>{e.preventDefault();digitalSearchTerm=document.getElementById("digitalSearchInput").value.trim().toLocaleLowerCase();renderHomeFeed();});document.getElementById("digitalSearchInput").addEventListener("input",e=>{digitalSearchTerm=e.target.value.trim().toLocaleLowerCase();renderHomeFeed();});
+/* Video and Shorts browse controls use the shared upload categories. */
+const videoCategoryNames=["All Videos","Education","Technology","Entertainment","Business","Science","Sports","News","Lifestyle","Other"];
+const shortCategoryNames=["All Shorts","Education","Technology","Entertainment","Business","Science","Sports","News","Lifestyle","Other"];
+let activeVideoCategory="All Videos",videoSearchTerm="",activeShortCategory="All Shorts",shortSearchTerm="";
+function createMediaBrowseTools(id,label,placeholder,categories){
+ const section=document.createElement("section");section.id=id;section.className="book-tools";section.setAttribute("aria-label",label+" search and categories");
+ section.innerHTML='<form class="book-search" id="'+id+'SearchForm"><input id="'+id+'SearchInput" type="search" placeholder="'+placeholder+'" aria-label="'+label+' search"><button type="submit">Search</button></form><div class="book-categories" id="'+id+'Categories" aria-label="'+label+' categories"></div><div class="book-results" id="'+id+'Results" aria-live="polite"></div>';
+ document.querySelector("main").insertBefore(section,document.getElementById("homeFeed"));
+ const root=section.querySelector(".book-categories"),input=section.querySelector("input");
+ function render(active){root.innerHTML="";categories.forEach(category=>{const b=document.createElement("button");b.type="button";b.className="book-category"+(active===category?" active":"");b.textContent=category;b.setAttribute("aria-pressed",String(active===category));b.addEventListener("click",()=>{if(id==="videoTools")activeVideoCategory=category;else activeShortCategory=category;renderHomeFeed();});root.append(b);});}
+ section.querySelector("form").addEventListener("submit",e=>{e.preventDefault();if(id==="videoTools")videoSearchTerm=input.value.trim().toLocaleLowerCase();else shortSearchTerm=input.value.trim().toLocaleLowerCase();renderHomeFeed();});
+ input.addEventListener("input",()=>{if(id==="videoTools")videoSearchTerm=input.value.trim().toLocaleLowerCase();else shortSearchTerm=input.value.trim().toLocaleLowerCase();renderHomeFeed();});
+ return {section,render};
+}
+const videoBrowse=createMediaBrowseTools("videoTools","Videos","Search videos by title, creator or category…",videoCategoryNames);
+const shortBrowse=createMediaBrowseTools("shortTools","Shorts","Search shorts by title, creator or category…",shortCategoryNames);
+
 let activeBookCategory="All Books",bookSearchTerm="";
 const bookTools=document.getElementById("bookTools"),bookCategories=document.getElementById("bookCategories");
 function renderBookCategories(){
@@ -552,10 +569,15 @@ function renderHomeFeed(){
   if(courseSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.category,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(courseSearchTerm)));
  }
  if(activeFeedFilter==="Digital Product"){if(activeDigitalCategory!=="All Digital Products")visibleItems=visibleItems.filter(item=>(item.category||"Other Digital Products")===activeDigitalCategory);if(digitalSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.category,item.desc,item.creator].some(value=>String(value||"").toLocaleLowerCase().includes(digitalSearchTerm)));}
+ if(activeFeedFilter==="Video"){if(activeVideoCategory!=="All Videos")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeVideoCategory);if(videoSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.category,item.desc,item.creator].some(value=>String(value||"").toLocaleLowerCase().includes(videoSearchTerm)));}
+ if(activeFeedFilter==="Shorts"){if(activeShortCategory!=="All Shorts")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeShortCategory);if(shortSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.category,item.desc,item.creator].some(value=>String(value||"").toLocaleLowerCase().includes(shortSearchTerm)));}
+
  const mixed=visibleItems.slice().sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
  bookTools.classList.toggle("open",activeFeedFilter==="Book");
  courseTools.classList.toggle("open",activeFeedFilter==="Course");
  digitalTools.classList.toggle("open",activeFeedFilter==="Digital Product");
+ videoBrowse.section.classList.toggle("open",activeFeedFilter==="Video");
+ shortBrowse.section.classList.toggle("open",activeFeedFilter==="Shorts");
  if(activeFeedFilter==="Book"){
   renderBookCategories();
   document.getElementById("bookResults").textContent=mixed.length+" book"+(mixed.length===1?"":"s")+" found";
@@ -565,6 +587,8 @@ function renderHomeFeed(){
   document.getElementById("courseResults").textContent=mixed.length+" course"+(mixed.length===1?"":"s")+" found";
  }
  if(activeFeedFilter==="Digital Product"){renderDigitalCategories();document.getElementById("digitalResults").textContent=mixed.length+" digital product"+(mixed.length===1?"":"s")+" found";}
+ if(activeFeedFilter==="Video"){videoBrowse.render(activeVideoCategory);document.getElementById("videoToolsResults").textContent=mixed.length+" video"+(mixed.length===1?"":"s")+" found";}
+ if(activeFeedFilter==="Shorts"){shortBrowse.render(activeShortCategory);document.getElementById("shortToolsResults").textContent=mixed.length+" short"+(mixed.length===1?"":"s")+" found";}
  const heading=document.querySelector(".feed-heading h1");
  const subtitle=document.querySelector(".feed-heading p");
  heading.textContent=activeFeedFilter==="All"?"Home":activeFeedFilter==="Digital Product"?"Digital Products":activeFeedFilter==="Shorts"?"Shorts":activeFeedFilter==="Video"?"Videos":activeFeedFilter+"s";
@@ -596,8 +620,8 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
   if(label==="Books"){activeFeedFilter="Book";activeBookCategory="All Books";bookSearchTerm="";document.getElementById("bookSearchInput").value="";renderHomeFeed();return;}
   if(label==="Courses"){activeFeedFilter="Course";activeCourseCategory="All Courses";courseSearchTerm="";document.getElementById("courseSearchInput").value="";renderHomeFeed();return;}
   if(label==="Digital Products"){activeFeedFilter="Digital Product";activeDigitalCategory="All Digital Products";digitalSearchTerm="";document.getElementById("digitalSearchInput").value="";renderHomeFeed();return;}
-  if(label==="Videos"){activeFeedFilter="Video";renderHomeFeed();return;}
-  if(label==="Shorts"){activeFeedFilter="Shorts";renderHomeFeed();return;}
+  if(label==="Videos"){activeFeedFilter="Video";activeVideoCategory="All Videos";videoSearchTerm="";document.getElementById("videoToolsSearchInput").value="";renderHomeFeed();return;}
+  if(label==="Shorts"){activeFeedFilter="Shorts";activeShortCategory="All Shorts";shortSearchTerm="";document.getElementById("shortToolsSearchInput").value="";renderHomeFeed();return;}
  }));
  let scrollIdleTimer;
  window.addEventListener("scroll",()=>{
@@ -704,7 +728,7 @@ async function renderPost(post){
  await loadRemotePosts();}catch(err){if(err.name!=="AbortError")alert("Action could not be completed: "+err.message);}finally{b.disabled=false;}});bar.append(b);}card.append(bar);
  const box=document.createElement("div");box.className="social-comments";const {data:rows}=await supabase.from("content_comments").select("body").eq("post_id",post.id).order("created_at",{ascending:false}).limit(3);for(const row of rows||[]){const p=document.createElement("div");p.className="social-comment";p.textContent=row.body;box.append(p);}if(box.childNodes.length)card.append(box);return card;
 }
-async function loadRemotePosts(){if(loadingPosts)return;loadingPosts=true;try{let allowedIds=null;if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)throw connectionError;allowedIds=[socialUser.id,...(connections||[]).map(x=>x.creator_id)];}let query=supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(50);if(allowedIds)query=query.in("user_id",allowedIds);if(activeFeedFilter==="Video")query=query.eq("content_type","Video");else if(activeFeedFilter==="Shorts")query=query.eq("content_type","Short");else if(["Book","Course","Digital Product"].includes(activeFeedFilter))query=query.eq("content_type",activeFeedFilter);const {data,error}=await query;if(error)throw error;remotePosts=data||[];const cards=await Promise.all(remotePosts.map(renderPost));feedRoot.querySelectorAll("[data-remote-post-id]").forEach(x=>x.remove());feedRoot.prepend(...cards);}catch(e){console.warn("Social feed unavailable:",e.message);}finally{loadingPosts=false;}}
+async function loadRemotePosts(){if(loadingPosts)return;loadingPosts=true;try{let allowedIds=null;if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)throw connectionError;allowedIds=[socialUser.id,...(connections||[]).map(x=>x.creator_id)];}let query=supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(50);if(allowedIds)query=query.in("user_id",allowedIds);if(activeFeedFilter==="Video")query=query.eq("content_type","Video");else if(activeFeedFilter==="Shorts")query=query.eq("content_type","Short");else if(["Book","Course","Digital Product"].includes(activeFeedFilter))query=query.eq("content_type",activeFeedFilter);const {data,error}=await query;if(error)throw error;remotePosts=(data||[]).filter(post=>{if(activeFeedFilter==="Video"&&activeVideoCategory!=="All Videos"&&(post.category||"Other")!==activeVideoCategory)return false;if(activeFeedFilter==="Shorts"&&activeShortCategory!=="All Shorts"&&(post.category||"Other")!==activeShortCategory)return false;const term=activeFeedFilter==="Video"?videoSearchTerm:activeFeedFilter==="Shorts"?shortSearchTerm:"";return !term||[post.title,post.category,post.description,post.creator_name].some(value=>String(value||"").toLocaleLowerCase().includes(term));});const cards=await Promise.all(remotePosts.map(renderPost));feedRoot.querySelectorAll("[data-remote-post-id]").forEach(x=>x.remove());feedRoot.prepend(...cards);}catch(e){console.warn("Social feed unavailable:",e.message);}finally{loadingPosts=false;}}
 window.addEventListener("reb:uploads-ready",e=>publishItems(e.detail.items||[]));window.addEventListener("reb:feed-rendered",()=>{if(remotePosts.length)loadRemotePosts();});
 const {data:{session}}=await supabase.auth.getSession();socialUser=session?.user||null;
 window.addEventListener("reb:open-upload",async()=>{
