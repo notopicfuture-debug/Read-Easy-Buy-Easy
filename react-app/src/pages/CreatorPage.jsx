@@ -33,6 +33,13 @@ function UploadForm({ user, onUploaded, onCancel }) {
     event.preventDefault(); setError("");
     if (!title.trim()) return setError("Enter a title.");
     if (!mainFile) return setError("Choose the main file to upload.");
+    const extension = mainFile.name.split(".").pop().toLowerCase();
+    const allowedExtensions = {
+      book: ["pdf"], course: ["pdf","mp4","webm"],
+      digital_product: ["pdf","zip","png","jpg","jpeg","webp","doc","docx","ppt","pptx","xlsx","csv"],
+      video: ["mp4","webm"]
+    };
+    if (!allowedExtensions[kind].includes(extension)) return setError("This file type is not supported for the selected content category.");
     if (mainFile.size > rule.max) return setError("This file is larger than the 1 GB upload limit.");
     if (priceKind === "paid" && (!Number.isFinite(Number(amount)) || Number(amount) <= 0)) return setError("Enter a price greater than zero for paid content.");
     if (thumbnail && (!["image/jpeg","image/png","image/webp","image/avif"].includes(thumbnail.type) || thumbnail.size > 10 * 1024 * 1024)) return setError("Thumbnail must be JPG, PNG, WEBP or AVIF and no larger than 10 MB.");
