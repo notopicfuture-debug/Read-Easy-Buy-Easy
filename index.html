@@ -183,7 +183,7 @@ body.is-scrolling .book-tools.open{opacity:0;transform:translateY(-9px);pointer-
 .global-search-result small{display:block;margin-top:3px;color:#b8c7df;font-size:11px;overflow-wrap:anywhere}
 .book-tools.open{top:76px!important}
 .book-tools.open .book-search{display:none!important}
-body.detail-open .global-search-shell,body.detail-open .book-tools.open{transform:translateY(-120%);opacity:0;visibility:hidden;pointer-events:none}
+body.is-scrolling .book-tools.open{transform:translateY(0)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}\nbody.detail-open .global-search-shell,body.detail-open .book-tools.open{transform:translateY(-120%);opacity:0;visibility:hidden;pointer-events:none}
 .global-search-shell, .book-tools.open{transition:transform .2s ease,opacity .2s ease,visibility .2s ease}
 @media(max-width:650px){
  .global-search-shell{margin-left:-7px;margin-right:-7px;padding:8px}
@@ -925,19 +925,28 @@ searchForm.addEventListener("submit",async event=>{
  searchResults.replaceChildren();searchResults.classList.add("open");
  const note=document.createElement("div");note.className="global-search-result";note.textContent="Searching users and content…";searchResults.append(note);
  try{
-  const pattern="%"+term.replace(/[%_]/g,"\\</body>")+"%";
-  const [usersResult,postsResult]=await Promise.all([
-   searchClient.from("public_profiles").select("id,display_name").or("display_name.ilike."+pattern+",id.ilike."+pattern).limit(12),
-   searchClient.from("content_posts").select("id,user_id,content_type,title,creator_name,category").or("title.ilike."+pattern+",creator_name.ilike."+pattern+",user_id.ilike."+pattern+",category.ilike."+pattern).order("created_at",{ascending:false}).limit(30)
-  ]);
+  const pattern="%"+term+"%";
+  const isFullUserId=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(term);
+  const requests=[
+   searchClient.from("public_profiles").select("id,display_name").ilike("display_name",pattern).limit(12),
+   searchClient.from("content_posts").select("id,user_id,content_type,title,creator_name,category").or("title.ilike."+pattern+",creator_name.ilike."+pattern+",category.ilike."+pattern).order("created_at",{ascending:false}).limit(30)
+  ];
+  if(isFullUserId){
+   requests.push(searchClient.from("public_profiles").select("id,display_name").eq("id",term).limit(1));
+   requests.push(searchClient.from("content_posts").select("id,user_id,content_type,title,creator_name,category").eq("user_id",term).order("created_at",{ascending:false}).limit(30));
+  }
+  const results=await Promise.all(requests);
   searchResults.replaceChildren();
-  if(usersResult.error)console.warn("User search:",usersResult.error.message);
-  if(postsResult.error)console.warn("Content search:",postsResult.error.message);
+  results.forEach(result=>{if(result.error)console.warn("Search query:",result.error.message);});
+  const users=[...(results[0].data||[]),...(results[2]?.data||[])];
+  const posts=[...(results[1].data||[]),...(results[3]?.data||[])];
+  const uniqueUsers=[...new Map(users.map(user=>[user.id,user])).values()];
+  const uniquePosts=[...new Map(posts.map(post=>[post.id,post])).values()];
   let count=0;
-  for(const user of usersResult.data||[]){
+  for(const user of uniqueUsers){
    addSearchResult(user.display_name||"Unnamed user", "User ID: "+user.id,"USER",null);count++;
   }
-  for(const post of postsResult.data||[]){
+  for(const post of uniquePosts){
    addSearchResult(post.title||"Untitled", (post.creator_name||"Creator")+" · "+(post.content_type||"Content")+" · User ID: "+post.user_id,post.content_type||"CONTENT",post.id);count++;
   }
   if(!count){const empty=document.createElement("div");empty.className="global-search-result";empty.textContent="No matching users or content found.";searchResults.append(empty);}
