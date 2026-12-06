@@ -627,14 +627,15 @@ async function publishItems(items){
    postId=post.id;item.postId=postId;
    if(item.videoFile){
     const ext=({"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","video/x-m4v":"m4v","video/ogg":"ogv"})[item.videoFile.type]||"mp4";
-    // Attached videos are always free to watch, even when the parent Book or Digital Product is paid.
-    uploadedBucket="creator-media";
-    uploadedPath=socialUser.id+"/videos/"+crypto.randomUUID()+"."+ext;
+    // Only a separately uploaded Paid Course is private. A Book-linked course video and Digital Product explanation video stay free/public.
+    const paidStandaloneCourse=item.type==="Course"&&String(item.price||"").startsWith("Paid")&&!item.bookBundle;
+    uploadedBucket=paidStandaloneCourse?"paid-content":"creator-media";
+    uploadedPath=paidStandaloneCourse?socialUser.id+"/"+postId+"/video."+ext:socialUser.id+"/videos/"+crypto.randomUUID()+"."+ext;
     if(m)m.textContent="ভিডিও Storage-এ আপলোড হচ্ছে…";
     const {error:uploadError}=await supabase.storage.from(uploadedBucket).upload(uploadedPath,item.videoFile,{upsert:false,contentType:item.videoFile.type});
     if(uploadError)throw uploadError;
     const update={video_path:uploadedPath,video_mime_type:item.videoFile.type,video_size_bytes:item.videoFile.size};
-    const {data:pub}=supabase.storage.from(uploadedBucket).getPublicUrl(uploadedPath);update.video_url=pub.publicUrl;
+    if(!paidStandaloneCourse){const {data:pub}=supabase.storage.from(uploadedBucket).getPublicUrl(uploadedPath);update.video_url=pub.publicUrl;}
     const {error:updateError}=await supabase.from("content_posts").update(update).eq("id",postId).eq("user_id",socialUser.id);
     if(updateError)throw updateError;
     const idx=items.indexOf(item);if(idx>-1)items.splice(idx,1);
