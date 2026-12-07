@@ -221,7 +221,7 @@ async function loadWalletExchangeRates(){
 }
 function renderLocalPayoutEstimate(){
  const country=el("payoutCountry")?.value||selectedPayoutCountry;
- const currency=payoutCurrencyByCountry[country];
+ const currency=verifiedPayoutProfiles.find(m=>String(m.country_code||"").toUpperCase()===country)?.currency||payoutCurrencyByCountry[country];
  const amount=Number(el("productPayoutAmount")?.value);
  const rate=currency?payoutExchangeRates[currency]:null;
  const status=el("currencyRateStatus"),estimate=el("localPayoutEstimate");
@@ -264,6 +264,8 @@ async function loadWalletPolicies(user){
  const {data:walletRows,error:walletError}=walletResult;
  const {data:adRows}=adsResult;
  verifiedPayoutProfiles=methods||[];
+ const countrySelect=el("payoutCountry");
+ verifiedPayoutProfiles.forEach(profile=>{const code=String(profile.country_code||"").toUpperCase();if(code&&countrySelect&&!Array.from(countrySelect.options).some(option=>option.value===code)){const option=document.createElement("option");option.value=code;option.textContent=code+" · "+(profile.currency||"Local currency");countrySelect.append(option);}});
  renderPayoutMethods();
  if(requestButton)requestButton.disabled=!verifiedPayoutProfiles.some(m=>String(m.country_code||"").toUpperCase()===(el("payoutCountry")?.value||""))||!!methodError;
  if(walletError)console.warn("Could not load USD product-sales wallet:",walletError.message);
