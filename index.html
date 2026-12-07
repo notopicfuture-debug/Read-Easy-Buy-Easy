@@ -607,6 +607,7 @@ nav.radial-nav .radial-toggle *{
 #shortTools.book-tools.open{display:none!important}
 
 
+body.upload-category-open #globalSearchShell,body.upload-category-open .feed-heading,body.upload-category-open .book-tools,body.upload-category-open .empty-note{visibility:hidden!important;pointer-events:none!important}
 /* Upload category strip: sticky floating controls like the Home browse categories */
 .upload-category-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:75;padding:calc(8px + env(safe-area-inset-top)) 10px 10px;background:linear-gradient(135deg,#101b30f2,#182542ed);border-bottom:1px solid #c8e8ff55;box-shadow:0 12px 30px #02061170,inset 0 1px #ffffff35;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
 .upload-category-bar.open{display:block}
@@ -896,10 +897,10 @@ document.getElementById("closeDetail").addEventListener("click",closeDetails);do
 const uploadOverlay=document.getElementById("uploadOverlay"),uploadOptions=document.getElementById("uploadOptions"),uploadForm=document.getElementById("uploadForm"),uploadCategoryBar=document.getElementById("uploadCategoryBar");
 let uploadKind="";const localUploadKey="reb_uploaded_content_v1";
 let uploadPageScrollY=0;
-function openUpload(){uploadForm.classList.remove("open");uploadOptions.style.display="grid";uploadCategoryBar.classList.add("open");uploadOverlay.classList.remove("open");}
-function beginUploadForm(){if(!document.body.classList.contains("upload-modal-open")){uploadPageScrollY=window.scrollY||window.pageYOffset||0;document.body.style.setProperty("--upload-lock-top",`-${uploadPageScrollY}px`);document.body.classList.add("upload-modal-open");}uploadCategoryBar.classList.remove("open");uploadOverlay.classList.add("open");uploadOptions.style.display="none";}
-function closeUpload(){uploadOverlay.classList.remove("open");uploadCategoryBar.classList.remove("open");uploadForm.classList.remove("open");uploadOptions.style.display="grid";if(document.body.classList.contains("upload-modal-open")){document.body.classList.remove("upload-modal-open");document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}if(history.state?.rebNav==="Upload"&&!window.__rebHandlingPopState)history.back();}
-function returnToUploadCategories(){uploadOverlay.classList.remove("open");uploadForm.classList.remove("open");uploadOptions.style.display="grid";if(document.body.classList.contains("upload-modal-open")){document.body.classList.remove("upload-modal-open");document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}uploadCategoryBar.classList.add("open");}
+function openUpload(){uploadForm.classList.remove("open");uploadOptions.style.display="grid";document.body.classList.add("upload-category-open");uploadCategoryBar.classList.add("open");uploadOverlay.classList.remove("open");}
+function beginUploadForm(){document.body.classList.remove("upload-category-open");if(!document.body.classList.contains("upload-modal-open")){uploadPageScrollY=window.scrollY||window.pageYOffset||0;document.body.style.setProperty("--upload-lock-top",`-${uploadPageScrollY}px`);document.body.classList.add("upload-modal-open");}uploadCategoryBar.classList.remove("open");uploadOverlay.classList.add("open");uploadOptions.style.display="none";}
+function closeUpload(){document.body.classList.remove("upload-category-open");uploadOverlay.classList.remove("open");uploadCategoryBar.classList.remove("open");uploadForm.classList.remove("open");uploadOptions.style.display="grid";if(document.body.classList.contains("upload-modal-open")){document.body.classList.remove("upload-modal-open");document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}if(history.state?.rebNav==="Upload"&&!window.__rebHandlingPopState)history.back();}
+function returnToUploadCategories(){uploadOverlay.classList.remove("open");uploadForm.classList.remove("open");document.body.classList.add("upload-category-open");uploadOptions.style.display="grid";if(document.body.classList.contains("upload-modal-open")){document.body.classList.remove("upload-modal-open");document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}uploadCategoryBar.classList.add("open");}
 function chooseUpload(kind){
  uploadKind=kind;uploadOptions.style.display="none";uploadForm.classList.add("open");
  document.getElementById("bookFields").hidden=!(kind==="book"||kind==="both");
