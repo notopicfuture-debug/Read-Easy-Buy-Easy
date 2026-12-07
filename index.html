@@ -432,6 +432,19 @@ body.detail-open .book-tools.open{
  .book-tools.open .book-category{min-height:28px!important;height:28px!important;padding:4px 8px!important;font-size:9.5px!important}
 }
 
+/* Remove the dark container behind category chips; keep chip styling */
+.book-tools.open,
+#bookTools.book-tools.open,
+#courseTools.book-tools.open,
+#digitalTools.book-tools.open,
+#videoTools.book-tools.open{
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ border-radius:0!important;
+ padding:0!important;
+}
+
 /* Shorts feed has no category/search rail */
 #shortTools.book-tools.open{display:none!important}
 
