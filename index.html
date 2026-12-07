@@ -1142,6 +1142,8 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
  if(!history.state||!history.state.rebNav)history.replaceState(initialNavState,"",location.href);
  document.querySelectorAll(".radial-item").forEach(button=>button.addEventListener("click",()=>{
   const label=button.dataset.label;setRadialOpen(false);
+  /* Close an opened book/video/product detail layer before changing the main view. */
+  if(document.getElementById("detailOverlay")?.classList.contains("open"))closeDetails();
   if(label==="Profile"){location.href="profile.html";return;}
   if(label==="Upload"){
    history.pushState({rebNav:"Upload"},"","#view=upload");
