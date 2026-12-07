@@ -17,10 +17,26 @@ input,button{font:inherit}input{width:100%;padding:12px;border:1px solid var(--l
 @media(max-width:650px){.grid{grid-template-columns:1fr}.search{flex-direction:column}.search button{width:100%}.kv{grid-template-columns:110px 1fr}}
 
 .navtabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.navtabs button{background:#14243a;border-color:#405873}.navtabs button.active{background:#087d70;border-color:#24b8a5}.admin-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}.admin-table th,.admin-table td{padding:10px 8px;border-bottom:1px solid #405873;text-align:left;vertical-align:top}.admin-table th{color:#a9bad0;font-weight:700}.table-wrap{overflow-x:auto}.admin-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-actions button{padding:7px 10px;font-size:12px}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field-grid label{display:block;color:var(--muted);font-size:12px}.field-grid input{margin-top:5px}.section-note{color:var(--muted);font-size:12px;line-height:1.5}.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.metric-grid .stat{min-width:0}.metric-grid strong{font-size:19px;overflow-wrap:anywhere}.admin-section[hidden]{display:none!important}@media(max-width:650px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field-grid{grid-template-columns:1fr}.admin-table{min-width:620px}}
+
+/* Compact premium admin refresh + accessible light/dark switch */
+body{padding:14px 12px 30px}
+.hero{padding:15px;margin-bottom:10px}.hero h1{font-size:clamp(20px,4vw,27px);margin:4px 0}.panel{padding:13px;margin:10px 0}.panel h2{font-size:15px}.stat{padding:12px}.stat strong{font-size:19px}.grid{gap:9px;margin:10px 0}.metric-grid{gap:8px}.navtabs{position:sticky;top:0;z-index:20;padding:8px 0;margin:8px 0;background:var(--bg);backdrop-filter:blur(14px)}.navtabs button{padding:8px 11px;font-size:12px}.admin-table{font-size:12px}.admin-table th,.admin-table td{padding:8px 7px}input{padding:10px;font-size:14px}button{padding:9px 12px;font-size:13px}
+body[data-theme="light"]{color-scheme:light;--bg:#f4f7fb;--panel:#ffffff;--panel2:#f8fafc;--line:#dbe3ee;--text:#172033;--muted:#64748b;--mint:#087f72;--gold:#9a6700;background:linear-gradient(145deg,#f7f9fc,#edf3fa);color:var(--text)}
+body[data-theme="light"] .hero,body[data-theme="light"] .panel,body[data-theme="light"] .stat,body[data-theme="light"] .result,body[data-theme="light"] .app-row{background:#fff;border:1px solid #e2e8f0;box-shadow:0 4px 16px #0f172a0a;backdrop-filter:none}
+body[data-theme="light"] input{background:#fff;color:#172033;border-color:#dbe3ee}
+body[data-theme="light"] button.secondary,body[data-theme="light"] .navtabs button{background:#f1f5f9;color:#334155;border-color:#dbe3ee}
+body[data-theme="light"] .navtabs button.active{background:#0f766e;color:#fff;border-color:#0f766e}
+body[data-theme="light"] .admin-table th,body[data-theme="light"] .admin-table td{border-bottom-color:#e2e8f0}
+body[data-theme="light"] .admin-table th{color:#475569}
+body[data-theme="light"] .pill{color:#475569;border-color:#cbd5e1}
+body[data-theme="light"] .top a{color:#0f766e}
+body[data-theme="light"] .status{color:#0f766e}
+body[data-theme="light"] .navtabs{background:#f4f7fb}
+@media(max-width:650px){body{padding:10px 9px 24px}.top{align-items:flex-start}.top .row{gap:6px}.brand{font-size:15px}.hero{padding:13px}.panel{padding:11px}.navtabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}.navtabs button{white-space:nowrap;flex:0 0 auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.search{flex-direction:row}.search button{width:auto}.admin-table{min-width:620px}}
 </style>
 </head>
 <body><main>
-<div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><div class="row"><a href="index.html">← Website</a> <button id="signOut" class="secondary hidden">Sign out</button></div></div>
+<div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><div class="row"><a href="index.html">← Website</a> <button id="themeToggle" class="secondary" type="button" aria-label="Switch color theme">☀ Light</button> <button id="signOut" class="secondary hidden">Sign out</button></div></div>
 <section class="hero"><div class="eyebrow">SECURE OWNER CONSOLE</div><h1>Admin Dashboard</h1><div class="muted">ব্যবহারকারী, Creator Page এবং Monetization আবেদন যাচাই করার নিরাপদ নিয়ন্ত্রণকেন্দ্র।</div></section>
 <section class="panel" id="authPanel"><h2>Admin Login</h2><p class="muted">ওয়েবসাইটে ব্যবহৃত একই Google অ্যাকাউন্ট দিয়ে লগইন করো। লগইনের পর Supabase তোমার Admin অনুমতি যাচাই করবে।</p><button id="login">Continue with Google</button><div class="status" id="authStatus" role="status"></div></section>
 <section id="denied" class="panel hidden"><h2>Admin access নেই</h2><p class="muted" id="deniedText">এই অ্যাকাউন্টটি এখনো Owner/Admin হিসেবে অনুমোদিত নয়। শুধু লগইন করলেই Admin হওয়া যায় না। তোমার User ID কপি করে Owner Admin হিসেবে নিরাপদে যুক্ত করতে হবে।</p><div class="kv"><span>Your User ID</span><strong id="myUid"></strong></div><button id="copyUid" class="secondary">Copy User ID</button> <button id="requestAdminAccess">Request Admin Access</button><div class="status" id="deniedStatus"></div></section>
@@ -56,6 +72,13 @@ input,button{font:inherit}input{width:100%;padding:12px;border:1px solid var(--l
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
 const $=id=>document.getElementById(id);
+
+// Theme switch: light is the default; the selection is remembered on this device.
+const themeToggle=$("themeToggle");
+function applyAdminTheme(theme){const next=theme==="dark"?"dark":"light";document.body.dataset.theme=next;themeToggle.textContent=next==="light"?"☾ Dark":"☀ Light";themeToggle.setAttribute("aria-label",next==="light"?"Switch to dark theme":"Switch to light theme");try{localStorage.setItem("rebe-admin-theme",next)}catch{}}
+let savedAdminTheme="light";try{savedAdminTheme=localStorage.getItem("rebe-admin-theme")||"light"}catch{}
+applyAdminTheme(savedAdminTheme);
+themeToggle.addEventListener("click",()=>applyAdminTheme(document.body.dataset.theme==="light"?"dark":"light"));
 let currentUser=null;
 function status(id,msg){$(id).textContent=msg||""}
 function safe(tag,text,className){const n=document.createElement(tag);n.textContent=text??"—";if(className)n.className=className;return n}
