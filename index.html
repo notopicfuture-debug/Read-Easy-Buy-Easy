@@ -355,6 +355,8 @@ body.detail-open .global-search-shell,body.detail-open .book-tools.open{transfor
     <div class="upload-field"><label for="digitalFile">Complete digital product file (optional)</label><input id="digitalFile" name="digitalFile" type="file"><small style="color:#9fb1c8">Attach the full file customers receive after purchase, such as ZIP, PDF, image, template or software package (maximum 50 MB).</small></div>
     <div class="upload-field"><label for="digitalVideo">Product explanation video (optional)</label><input id="digitalVideo" name="digitalVideo" type="file" accept="video/*"><small style="color:#9fb1c8">Upload a video explaining the product. Visitors can watch it on the Home feed and product details (maximum 100 MB).</small><div class="ads-note">Free Explanation Video · Available Ads Earning</div></div>
     <div class="upload-field"><label for="digitalAmount">Product price (Paid only)</label><input id="digitalAmount" type="number" min="0.01" step="0.01" placeholder="Enter product price" required><div class="ads-note">Paid Digital Product · Preview is free · Explanation video is free and eligible for Ads Earning</div></div>
+    <div class="upload-field"><label for="digitalInventoryMode">Available quantity</label><select id="digitalInventoryMode" name="digitalInventoryMode"><option value="unlimited">Unlimited — anyone can buy</option><option value="limited">Limited quantity — set a number</option><option value="exclusive">Exclusive — one buyer only</option></select><small style="color:#9fb1c8">Exclusive products are sold to one buyer only. Existing buyers keep access after the listing sells out.</small></div>
+    <div class="upload-field" id="digitalInventoryQuantityField" hidden><label for="digitalInventoryQuantity">How many copies are available?</label><input id="digitalInventoryQuantity" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
    </div>
    <div class="upload-actions"><button class="publish" type="submit">Publish</button><button id="backUploadOptions" type="button">Back</button></div>
    <p id="uploadMessage" role="status"></p>
@@ -513,6 +515,12 @@ function chooseUpload(kind){
 function updateAds(priceId,noteId,amountId){const paid=document.getElementById(priceId).value==="Paid";document.getElementById(noteId).textContent=paid?"No Ads":"Available Ads Earning";if(amountId){const amount=document.getElementById(amountId);amount.hidden=!paid;amount.required=paid;}}
 document.getElementById("bookPrice").addEventListener("change",()=>updateAds("bookPrice","bookAds","bookAmount"));
 document.getElementById("coursePrice").addEventListener("change",()=>{updateAds("coursePrice","courseAds","courseAmount");document.getElementById("courseVideoAds").textContent=document.getElementById("coursePrice").value==="Paid"?"No Ads":"Available Ads Earning";});
+document.getElementById("digitalInventoryMode").addEventListener("change",()=>{
+ const mode=document.getElementById("digitalInventoryMode").value;
+ const field=document.getElementById("digitalInventoryQuantityField");
+ field.hidden=mode!=="limited";
+ document.getElementById("digitalInventoryQuantity").required=mode==="limited";
+});
  
 uploadOptions.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>chooseUpload(b.dataset.kind)));
 document.getElementById("backUploadOptions").addEventListener("click",()=>{uploadForm.classList.remove("open");uploadOptions.style.display="grid";});
@@ -575,6 +583,11 @@ uploadForm.addEventListener("submit",async e=>{
    if(!title||!desc||!category)throw new Error("Please complete the product name, description and category.");
    const digitalAmount=document.getElementById("digitalAmount").value;if(!(Number(digitalAmount)>0))throw new Error("Enter a valid product price.");
    const product=attachSellerPrice(newUploadItem("Digital Product",title,desc,"Paid · "+digitalAmount,"","","",category),digitalAmount,true);
+   const inventoryMode=document.getElementById("digitalInventoryMode").value;
+   const inventoryQuantity=inventoryMode==="exclusive"?1:inventoryMode==="limited"?Number(document.getElementById("digitalInventoryQuantity").value):null;
+   if(inventoryMode==="limited"&&(!Number.isInteger(inventoryQuantity)||inventoryQuantity<1))throw new Error("Enter a whole number of available copies (at least 1).");
+   product.inventoryMode=inventoryMode;
+   product.inventoryQuantity=inventoryQuantity;
    const previewFile=document.getElementById("digitalPreview").files[0];if(previewFile){if(previewFile.size>20*1024*1024)throw new Error("Free preview must be 20 MB or smaller.");if(!previewFile.type.startsWith("image/")&&previewFile.type!=="application/pdf"&&!previewFile.name.toLowerCase().endsWith(".pdf"))throw new Error("Free preview must be an image or PDF.");product.previewId="digital-preview-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.previewName=previewFile.name;await saveUploadBlob(product.previewId,previewFile);product.previewUrl=URL.createObjectURL(previewFile);}
    const productFile=document.getElementById("digitalFile").files[0];if(productFile){if(productFile.size>50*1024*1024)throw new Error("Digital product file must be 50 MB or smaller.");product.fileId="digital-file-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.fileName=productFile.name;await saveUploadBlob(product.fileId,productFile);product.fileUrl=URL.createObjectURL(productFile);}
    const videoFile=document.getElementById("digitalVideo").files[0];
@@ -767,7 +780,7 @@ async function publishItems(items){
  for(const item of items){
   let postId=null,uploadedBucket=null,uploadedPath=null;
   try{
-   const payload={user_id:socialUser.id,content_type:item.type,title:item.title,description:item.desc||"",creator_name:item.creator||socialUser.user_metadata?.name||"Creator",category:item.category||"",price:String(item.price||""),thumbnail_data_url:item.thumbnail||"",seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,seller_price_amount:Number(item.seller_price_amount||0)};
+   const payload={user_id:socialUser.id,content_type:item.type,title:item.title,description:item.desc||"",creator_name:item.creator||socialUser.user_metadata?.name||"Creator",category:item.category||"",price:String(item.price||""),thumbnail_data_url:item.thumbnail||"",seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,seller_price_amount:Number(item.seller_price_amount||0),inventory_mode:item.type==="Digital Product"?(item.inventoryMode||"unlimited"):"unlimited",inventory_quantity:item.type==="Digital Product"&&item.inventoryMode!=="unlimited"?Number(item.inventoryQuantity||1):null};
    const {data:post,error:postError}=await supabase.from("content_posts").insert(payload).select().single();
    if(postError)throw postError;
    postId=post.id;item.postId=postId;
