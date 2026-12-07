@@ -927,8 +927,18 @@ function chooseUpload(kind){
  const needsSellerCurrency=kind!=="video"&&kind!=="short";
  sellerCurrencySection.hidden=!needsSellerCurrency;
  sellerCurrencySelect.required=needsSellerCurrency;
- document.getElementById("bookFields").hidden=!(kind==="book"||kind==="both");
- document.getElementById("courseFields").hidden=!(kind==="course"||kind==="both");
+ sellerCurrencySelect.disabled=!needsSellerCurrency;
+ const activeSections={
+  book:kind==="book"||kind==="both",
+  course:kind==="course"||kind==="both",
+  digital:kind==="digital",
+  video:kind==="video"||kind==="short"
+ };
+ for(const [sectionId,active] of Object.entries(activeSections)){
+  const section=document.getElementById(sectionId+"Fields");
+  section.hidden=!active;
+  section.querySelectorAll("input,select,textarea").forEach(control=>{control.disabled=!active;});
+ }
  document.getElementById("standaloneCoursePriceField").hidden=kind==="both";
  document.getElementById("bookCourseFreeNote").hidden=kind!=="both";
  document.getElementById("courseVideoAds").textContent=kind==="both"?"Free Video · Available Ads Earning":document.getElementById("coursePrice").value==="Paid"?"No Ads":"Available Ads Earning";
