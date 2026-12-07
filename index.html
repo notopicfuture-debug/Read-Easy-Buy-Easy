@@ -606,6 +606,17 @@ nav.radial-nav .radial-toggle *{
 /* Shorts feed has no category/search rail */
 #shortTools.book-tools.open{display:none!important}
 
+
+/* Upload category strip: sticky floating controls like the Home browse categories */
+.upload-category-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:75;padding:calc(8px + env(safe-area-inset-top)) 10px 10px;background:linear-gradient(135deg,#101b30f2,#182542ed);border-bottom:1px solid #c8e8ff55;box-shadow:0 12px 30px #02061170,inset 0 1px #ffffff35;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
+.upload-category-bar.open{display:block}
+.upload-category-close{position:absolute;right:10px;top:3px;z-index:2;width:27px;height:24px;min-height:24px;padding:0!important;font-size:18px!important;line-height:1;border-radius:8px!important}
+.upload-category-bar .upload-options{display:grid!important;grid-template-columns:repeat(6,minmax(82px,1fr));gap:8px;margin:20px 0 0;padding:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.upload-category-bar .upload-options::-webkit-scrollbar{display:none}
+.upload-category-bar .upload-option{min-width:82px;min-height:64px;padding:7px 6px!important;font-size:11px;line-height:1.2;border-radius:15px!important;white-space:normal}
+.upload-category-bar .upload-option span{font-size:20px;margin-bottom:4px}
+.upload-overlay{z-index:90!important}
+@media(max-width:650px){.upload-category-bar{padding-left:8px;padding-right:8px}.upload-category-bar .upload-options{grid-template-columns:repeat(6,minmax(78px,1fr));gap:7px}.upload-category-bar .upload-option{min-width:78px;min-height:60px;font-size:10px}}
 </style>
 </head>
 <body>
@@ -683,18 +694,21 @@ nav.radial-nav .radial-toggle *{
 </section>
 </div></div>
 
+<div class="upload-category-bar" id="uploadCategoryBar" aria-label="Upload categories">
+ <button class="upload-category-close" id="closeUploadCategoryBar" type="button" aria-label="Close upload categories">×</button>
+ <div class="upload-options" id="uploadOptions">
+  <button class="upload-option" type="button" data-kind="book"><span>📚</span>Only Book</button>
+  <button class="upload-option" type="button" data-kind="course"><span>🎓</span>Only Course</button>
+  <button class="upload-option" type="button" data-kind="both"><span>📚 🎓</span>Book &amp; Course</button>
+  <button class="upload-option" type="button" data-kind="digital"><span>💎</span>Digital Product</button>
+  <button class="upload-option" type="button" data-kind="video"><span>▶️</span>Video</button>
+  <button class="upload-option" type="button" data-kind="short"><span>📱</span>Shorts</button>
+ </div>
+</div>
 <div class="upload-overlay" id="uploadOverlay" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
  <div class="upload-dialog">
   <button class="upload-close" id="closeUpload" type="button" aria-label="Close">×</button>
   <div class="upload-heading-card"><h2 id="uploadTitle">Upload your content</h2><p id="uploadIntro">Choose what you want to publish.</p></div>
-  <div class="upload-options" id="uploadOptions">
-   <button class="upload-option" type="button" data-kind="book"><span>📚</span>Only Book</button>
-   <button class="upload-option" type="button" data-kind="course"><span>🎓</span>Only Course</button>
-   <button class="upload-option" type="button" data-kind="both"><span>📚 🎓</span>Book &amp; Course</button>
-   <button class="upload-option" type="button" data-kind="digital"><span>💎</span>Digital Product</button>
-   <button class="upload-option" type="button" data-kind="video"><span>▶️</span>Video</button>
-   <button class="upload-option" type="button" data-kind="short"><span>📱</span>Shorts</button>
-  </div>
   <form class="upload-form" id="uploadForm">
    <div class="upload-section" id="sellerCurrencySection">
     <h3>Seller pricing currency</h3>
@@ -879,11 +893,13 @@ window.addEventListener("beforeunload",()=>{if(speechAvailable())window.speechSy
 function closeDetails(){stopSpeech();document.getElementById("detailOverlay").classList.remove("open");document.body.classList.remove("detail-open");}
 document.getElementById("closeDetail").addEventListener("click",closeDetails);document.getElementById("detailOverlay").addEventListener("click",e=>{if(e.target.id==="detailOverlay")closeDetails();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetails();});
 
-const uploadOverlay=document.getElementById("uploadOverlay"),uploadOptions=document.getElementById("uploadOptions"),uploadForm=document.getElementById("uploadForm");
+const uploadOverlay=document.getElementById("uploadOverlay"),uploadOptions=document.getElementById("uploadOptions"),uploadForm=document.getElementById("uploadForm"),uploadCategoryBar=document.getElementById("uploadCategoryBar");
 let uploadKind="";const localUploadKey="reb_uploaded_content_v1";
 let uploadPageScrollY=0;
-function openUpload(){if(!document.body.classList.contains("upload-modal-open")){uploadPageScrollY=window.scrollY||window.pageYOffset||0;document.body.style.setProperty("--upload-lock-top",`-${uploadPageScrollY}px`);document.body.classList.add("upload-modal-open");}uploadOverlay.classList.add("open");uploadOptions.style.display="grid";uploadForm.classList.remove("open");document.getElementById("uploadIntro").textContent="Choose what you want to publish.";}
-function closeUpload(){uploadOverlay.classList.remove("open");uploadForm.classList.remove("open");uploadOptions.style.display="grid";if(document.body.classList.contains("upload-modal-open")){document.body.classList.remove("upload-modal-open");document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}if(history.state?.rebNav==="Upload"&&!window.__rebHandlingPopState)history.back();}
+function openUpload(){uploadForm.classList.remove("open");uploadOptions.style.display="grid";uploadCategoryBar.classList.add("open");uploadOverlay.classList.remove("open");}
+function beginUploadForm(){if(!document.body.classList.contains("upload-modal-open")){uploadPageScrollY=window.scrollY||window.pageYOffset||0;document.body.style.setProperty("--upload-lock-top",`-${uploadPageScrollY}px`);document.body.classList.add("upload-modal-open");}uploadCategoryBar.classList.remove("open");uploadOverlay.classList.add("open");uploadOptions.style.display="none";}
+function closeUpload(){uploadOverlay.classList.remove("open");uploadCategoryBar.classList.remove("open");uploadForm.classList.remove("open");uploadOptions.style.display="grid";if(document.body.classList.contains("upload-modal-open")){document.body.classList.remove("upload-modal-open");document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}if(history.state?.rebNav==="Upload"&&!window.__rebHandlingPopState)history.back();}
+function returnToUploadCategories(){uploadOverlay.classList.remove("open");uploadForm.classList.remove("open");uploadOptions.style.display="grid";if(document.body.classList.contains("upload-modal-open")){document.body.classList.remove("upload-modal-open");document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}uploadCategoryBar.classList.add("open");}
 function chooseUpload(kind){
  uploadKind=kind;uploadOptions.style.display="none";uploadForm.classList.add("open");
  document.getElementById("bookFields").hidden=!(kind==="book"||kind==="both");
@@ -913,9 +929,10 @@ uploadForm.addEventListener("reset",()=>{
  },0);
 });
  
-uploadOptions.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>chooseUpload(b.dataset.kind)));
-document.getElementById("backUploadOptions").addEventListener("click",()=>{uploadForm.classList.remove("open");uploadOptions.style.display="grid";});
+uploadOptions.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{beginUploadForm();chooseUpload(b.dataset.kind);}));
+document.getElementById("backUploadOptions").addEventListener("click",returnToUploadCategories);
 document.getElementById("closeUpload").addEventListener("click",closeUpload);
+document.getElementById("closeUploadCategoryBar").addEventListener("click",closeUpload);
 uploadOverlay.addEventListener("click",e=>{if(e.target===uploadOverlay)closeUpload();});
 function fileAsDataUrl(file){return new Promise((resolve,reject)=>{if(!file){resolve("");return;}if(!file.type.startsWith("image/")){reject(new Error("Please select an image file."));return;}if(file.size>2*1024*1024){reject(new Error("Thumbnail must be 2 MB or smaller."));return;}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read thumbnail."));reader.readAsDataURL(file);});}
 function getSellerPriceSettings(){
@@ -1100,7 +1117,7 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
  document.addEventListener("keydown",e=>{if(e.key==="Escape")setRadialOpen(false);});
  function applyNavView(label){
   document.querySelectorAll(".radial-item").forEach(item=>{const selected=item.dataset.label===label;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
-  if(uploadOverlay.classList.contains("open")&&label!=="Upload")closeUpload();
+  if((uploadOverlay.classList.contains("open")||uploadCategoryBar.classList.contains("open"))&&label!=="Upload")closeUpload();
   if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
   if(label==="Books"){activeFeedFilter="Book";activeBookCategory="All Books";bookSearchTerm="";document.getElementById("bookSearchInput").value="";renderHomeFeed();return;}
   if(label==="Courses"){activeFeedFilter="Course";activeCourseCategory="All Courses";courseSearchTerm="";document.getElementById("courseSearchInput").value="";renderHomeFeed();return;}
