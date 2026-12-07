@@ -1186,7 +1186,7 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
 </script>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
 const saveButton=document.getElementById("saveContentButton"),saveStatus=document.getElementById("contentSaveStatus");
 let currentUser=null,currentItem=null,isSaved=false;
 function itemKey(item){return (String(item.type||"content")+"_"+String(item.title||"untitled")).normalize("NFKC").toLowerCase().replace(/[^a-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,140)||"content_item";}
@@ -1227,7 +1227,7 @@ supabase.auth.onAuthStateChange((_event,session)=>{setCurrentUser(session?.user|
 </script>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
 let socialUser=null,remotePosts=[],loadingPosts=false;const feedRoot=document.getElementById("homeFeed");
 const count=async(table,id)=>{const {count,error}=await supabase.from(table).select("id",{count:"exact",head:true}).eq("post_id",id);if(error)throw error;return count||0;};
 async function publishItems(items){
@@ -1447,7 +1447,7 @@ supabase.auth.onAuthStateChange((_e,session)=>{socialUser=session?.user||null;lo
 </script>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const authClient=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+const authClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
 const authEl=id=>document.getElementById(id);
 const authOverlay=authEl("authOverlay"),authStatus=authEl("authStatus"),authOpen=authEl("authOpenButton");
 function showAuth(open=true){authOverlay.classList.toggle("open",open);if(open)authEl("authEmail").focus();}
@@ -1501,7 +1501,7 @@ authClient.auth.onAuthStateChange((_event,session)=>setAuthUser(session?.user||n
 
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const searchClient=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+const searchClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
 const searchForm=document.getElementById("globalSearchForm");
 const searchInput=document.getElementById("globalSearchInput");
 const searchResults=document.getElementById("globalSearchResults");
@@ -1582,7 +1582,7 @@ document.addEventListener("click",event=>{if(!document.getElementById("globalSea
 
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const activityClient=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+const activityClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
 let activityUser=null,activityTimer=null,activityWritePending=false,activityCountryCode=null;
 async function recordActivity(){
  if(!activityUser||document.visibilityState!=="visible"||activityWritePending)return;
@@ -1651,7 +1651,7 @@ activityClient.auth.onAuthStateChange((_event,nextSession)=>setActivityUser(next
 </script>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const paymentClient=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+const paymentClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
 const buyButton=document.getElementById("buyNowButton"),countrySelect=document.getElementById("buyerCountrySelect"),checkoutStatus=document.getElementById("checkoutStatus");
 let checkoutItem=null;
 window.addEventListener("reb:item-opened",event=>{
