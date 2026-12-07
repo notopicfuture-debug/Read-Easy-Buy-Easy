@@ -554,7 +554,7 @@ nav.radial-nav.open .radial-item{
  pointer-events:auto!important;
  visibility:visible!important;
  opacity:1!important;
- transform:translate(calc(-50% + var(--x)),calc(50% - var(--y))) scale(1)!important;
+ transform:translate(calc(-50% + var(--x)),calc(50% + var(--y))) scale(1)!important;
 }
 nav.radial-nav .radial-toggle{
  position:absolute!important;
@@ -569,7 +569,7 @@ nav.radial-nav .radial-item *,
 nav.radial-nav .radial-toggle *{pointer-events:none!important}
 @media(prefers-reduced-motion:no-preference){
  nav.radial-nav.open .radial-item:active{
-  transform:translate(calc(-50% + var(--x)),calc(50% - var(--y))) scale(.96)!important;
+  transform:translate(calc(-50% + var(--x)),calc(50% + var(--y))) scale(.96)!important;
  }
  nav.radial-nav .radial-toggle:active{filter:brightness(1.15)!important}
 }
