@@ -302,6 +302,66 @@ body.is-scrolling .book-tools.open,body.detail-open .book-tools.open{
  overflow-y:hidden!important;overscroll-behavior-x:contain;touch-action:pan-x;
 }
 @media(max-width:650px){.book-tools.open{top:50px!important}}
+
+/* Final browse rail behavior: sticky category pills, hidden during movement, quick reveal on idle */
+.book-tools.open{
+ position:sticky!important;
+ top:52px!important;
+ z-index:86!important;
+ display:block!important;
+ min-height:58px!important;
+ width:100%!important;
+ margin:0 0 12px!important;
+ padding:4px 0 6px!important;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ transform:translateY(0)!important;
+ opacity:1!important;
+ visibility:visible!important;
+ pointer-events:auto!important;
+ transition:opacity .12s ease,transform .12s ease,visibility .12s ease!important;
+}
+.book-tools.open .book-search{display:none!important}
+.book-tools.open .book-categories{
+ display:flex!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ gap:8px!important;
+ min-height:48px!important;
+ width:100%!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ padding:3px 2px 6px!important;
+ scrollbar-width:none!important;
+ overscroll-behavior-x:contain!important;
+ touch-action:pan-x!important;
+}
+.book-tools.open .book-categories::-webkit-scrollbar{display:none!important}
+.book-tools.open .book-category{
+ flex:0 0 auto!important;
+ min-height:42px!important;
+ padding:9px 15px!important;
+ white-space:nowrap!important;
+}
+body.is-scrolling .book-tools.open{
+ opacity:0!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+ transform:translateY(-110%)!important;
+}
+body.detail-open .book-tools.open{
+ opacity:0!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+ transform:translateY(-110%)!important;
+}
+#digitalTools.book-tools.open,#videoTools.book-tools.open,#shortTools.book-tools.open{top:52px!important}
+@media(max-width:650px){
+ .book-tools.open{top:50px!important;min-height:56px!important}
+ #digitalTools.book-tools.open,#videoTools.book-tools.open,#shortTools.book-tools.open{top:50px!important}
+ .book-tools.open .book-category{min-height:42px!important;padding:9px 14px!important}
+}
 </style>
 </head>
 <body>
@@ -832,7 +892,7 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
   scrollIdleTimer=setTimeout(()=>{
    document.body.classList.remove("is-scrolling");
    scrollIdleTimer=null;
-  },420);
+  },160);
  },{passive:true});
 
 </script>
