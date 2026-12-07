@@ -80,7 +80,8 @@ let savedAdminTheme="light";try{savedAdminTheme=localStorage.getItem("rebe-admin
 applyAdminTheme(savedAdminTheme);
 themeToggle.addEventListener("click",()=>applyAdminTheme(document.body.dataset.theme==="light"?"dark":"light"));
 let currentUser=null;
-let currentAdminRole=null;\nconst ADMIN_ROLE_LABELS={owner:"Owner / Super Admin",user_management_admin:"User Management Admin",content_admin:"Content Admin",finance_admin:"Finance Admin",support_admin:"Support Admin",analytics_admin:"Analytics Admin"};
+let currentAdminRole=null;
+const ADMIN_ROLE_LABELS={owner:"Owner / Super Admin",user_management_admin:"User Management Admin",content_admin:"Content Admin",finance_admin:"Finance Admin",support_admin:"Support Admin",analytics_admin:"Analytics Admin"};
 function status(id,msg){$(id).textContent=msg||""}
 function safe(tag,text,className){const n=document.createElement(tag);n.textContent=text??"—";if(className)n.className=className;return n}
 $("login").addEventListener("click",async()=>{status("authStatus","Opening Google sign-in…");const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0],queryParams:{prompt:"select_account"}}});if(error)status("authStatus","Login error: "+error.message)});
