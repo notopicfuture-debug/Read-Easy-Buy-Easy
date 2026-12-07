@@ -43,11 +43,11 @@ body[data-theme="light"] .navtabs{background:#f4f7fb}
 <div id="dashboard" class="hidden">
 <div class="grid">
 <div class="stat"><small>Signed-in Admin</small><strong id="adminEmail">—</strong></div>
-<div class="stat"><small>Admin permission</small><strong>Verified</strong></div>
+<div class="stat"><small>Admin role</small><strong id="adminRoleLabel">—</strong></div>
 <div class="stat"><small>Security</small><strong>Supabase RLS</strong></div>
 </div>
-<section class="panel"><h2>Find User</h2><div class="search"><input id="userIdInput" placeholder="Enter Supabase User ID" autocomplete="off"><button id="searchUser">Search User</button></div><div class="status" id="userStatus"></div><div id="userResult"></div></section>
-<section class="panel"><div class="row"><h2>Monetization Applications</h2><button id="refreshApps" class="secondary">Refresh</button></div><div class="status" id="appStatus"></div><div id="applications"></div></section>
+<section class="panel" id="ownerUserSearchPanel"><h2>Find User</h2><div class="search"><input id="userIdInput" placeholder="Enter Supabase User ID" autocomplete="off"><button id="searchUser">Search User</button></div><div class="status" id="userStatus"></div><div id="userResult"></div></section>
+<section class="panel" id="ownerMonetizationPanel"><div class="row"><h2>Monetization Applications</h2><button id="refreshApps" class="secondary">Refresh</button></div><div class="status" id="appStatus"></div><div id="applications"></div></section>
 
 <nav class="navtabs" aria-label="Admin sections">
 <button class="active" data-admin-tab="overview">Overview</button>
@@ -64,7 +64,7 @@ body[data-theme="light"] .navtabs{background:#f4f7fb}
 <section class="panel admin-section" id="tab-reports" hidden><div class="row"><h2>Reports & Complaints</h2><button class="secondary" id="refreshReports">Refresh</button></div><div class="status" id="reportsStatus"></div><div class="table-wrap" id="reportsTable"></div></section>
 <section class="panel admin-section" id="tab-finance" hidden><div class="row"><h2>Payments, Earnings & Wallet</h2><button class="secondary" id="refreshFinance">Refresh</button></div><p class="section-note">Transactions, creator balances and payout requests.</p><div class="metric-grid" id="financeMetrics"></div><h3>Recent Purchases</h3><div class="table-wrap" id="purchasesTable"></div><h3>Withdrawal Requests</h3><div class="table-wrap" id="payoutsTable"></div><h3>Wallet Balances</h3><div class="table-wrap" id="walletTable"></div><div class="status" id="financeStatus"></div></section>
 <section class="panel admin-section" id="tab-settings" hidden><div class="row"><h2>Platform Settings</h2><button class="secondary" id="refreshSettings">Refresh</button></div><p class="section-note">Edit platform thresholds, revenue shares and fees.</p><div class="field-grid" id="settingsFields"></div><div class="admin-actions" style="margin-top:12px"><button id="saveSettings">Save Settings</button></div><div class="status" id="settingsStatus"></div><h3>Content Categories</h3><div class="table-wrap" id="categoriesTable"></div><div class="status" id="categoriesStatus"></div></section>
-<section class="panel admin-section" id="tab-security" hidden><h2>Admin Security</h2><p class="section-note">Owner access is verified by Supabase.</p><div class="result"><div class="kv"><span>Signed-in account</span><strong id="securityEmail">—</strong></div><div class="kv"><span>Admin verification</span><strong>Verified by Supabase</strong></div><div class="kv"><span>Access control</span><strong>Row Level Security</strong></div></div><p class="section-note">Only the Owner can approve admin access.</p><div class="row"><h3>Pending Admin Requests</h3><button class="secondary" id="refreshAdminRequests">Refresh Requests</button></div><div class="status" id="adminRequestsStatus"></div><div class="table-wrap" id="adminRequestsTable"></div><h3>Recent Moderation Actions</h3><div class="status" id="auditStatus"></div><div class="table-wrap" id="auditTable"></div></section>
+<section class="panel admin-section" id="tab-security" hidden><h2>Admin Security</h2><p class="section-note">Owner access is verified by Supabase.</p><div class="result"><div class="kv"><span>Signed-in account</span><strong id="securityEmail">—</strong></div><div class="kv"><span>Admin verification</span><strong>Verified by Supabase</strong></div><div class="kv"><span>Access control</span><strong>Row Level Security</strong></div></div><p class="section-note">Only the Owner can approve admin access.</p><div class="row"><h3>Pending Admin Requests</h3><button class="secondary" id="refreshAdminRequests">Refresh Requests</button></div><div class="status" id="adminRequestsStatus"></div><div class="table-wrap" id="adminRequestsTable"></div><h3>Current Admin Accounts</h3><div class="status" id="adminDirectoryStatus"></div><div class="table-wrap" id="adminDirectoryTable"></div><h3>Recent Moderation Actions</h3><div class="status" id="auditStatus"></div><div class="table-wrap" id="auditTable"></div></section>
 
 </div>
 </main>
@@ -79,7 +79,7 @@ function applyAdminTheme(theme){const next=theme==="dark"?"dark":"light";documen
 let savedAdminTheme="light";try{savedAdminTheme=localStorage.getItem("rebe-admin-theme")||"light"}catch{}
 applyAdminTheme(savedAdminTheme);
 themeToggle.addEventListener("click",()=>applyAdminTheme(document.body.dataset.theme==="light"?"dark":"light"));
-let currentUser=null;
+let currentUser=null;\nlet currentAdminRole=null;\nconst ADMIN_ROLE_LABELS={owner:"Owner / Super Admin",user_management_admin:"User Management Admin",content_admin:"Content Admin",finance_admin:"Finance Admin",support_admin:"Support Admin",analytics_admin:"Analytics Admin"};
 function status(id,msg){$(id).textContent=msg||""}
 function safe(tag,text,className){const n=document.createElement(tag);n.textContent=text??"—";if(className)n.className=className;return n}
 $("login").addEventListener("click",async()=>{status("authStatus","Opening Google sign-in…");const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0],queryParams:{prompt:"select_account"}}});if(error)status("authStatus","Login error: "+error.message)});
@@ -90,13 +90,16 @@ async function start(){
  if(error){status("authStatus",error.message);return}
  if(!session?.user){$("authPanel").classList.remove("hidden");return}
  currentUser=session.user;$("signOut").classList.remove("hidden");$("authPanel").classList.add("hidden");
- const {data:isAdmin,error:checkError}=await supabase.rpc("is_app_admin");
+ const {data:role,error:checkError}=await supabase.rpc("get_my_admin_role");
  if(checkError){$("denied").classList.remove("hidden");$("myUid").textContent=currentUser.id;status("deniedStatus","Admin verification failed: "+checkError.message);return}
- if(isAdmin!==true){$("denied").classList.remove("hidden");$("myUid").textContent=currentUser.id;return}
+ if(!role){$("denied").classList.remove("hidden");$("myUid").textContent=currentUser.id;return}
+ currentAdminRole=role;
  $("dashboard").classList.remove("hidden");$("adminEmail").textContent=currentUser.email||currentUser.id;
- await loadApplications();
+ $("adminRoleLabel").textContent=ADMIN_ROLE_LABELS[role]||role;
+ applyRoleUI();
+ if(role==="owner") await loadApplications();
  $("securityEmail").textContent=currentUser.email||currentUser.id;
- activateTab("overview");
+ activateTab(role==="owner"?"overview":({user_management_admin:"users",content_admin:"content",finance_admin:"finance",support_admin:"reports",analytics_admin:"overview"}[role]||"overview"));
 }
 async function loadApplications(){
  status("appStatus","Loading applications…");$("applications").replaceChildren();
@@ -162,12 +165,16 @@ async function loadAdminRequests(){
   const {data,error}=await supabase.from("admin_access_requests").select("id,requester_email,requester_id,status,created_at").eq("status","pending").order("created_at",{ascending:false});
   if(error)throw error;
   makeTable("adminRequestsTable",data,["requester_email","requester_id","created_at"],(item,box)=>{
+   const roleSelect=document.createElement("select");
+   roleSelect.style.cssText="max-width:190px;padding:8px;border-radius:9px;background:#0d1a2a;color:var(--text);border:1px solid var(--line)";
+   for(const [value,label] of Object.entries(ADMIN_ROLE_LABELS)){if(value==="owner")continue;const opt=document.createElement("option");opt.value=value;opt.textContent=label;roleSelect.append(opt)}
+   box.append(roleSelect);
    for(const [label,approve] of [["Approve",true],["Reject",false]]){
     const b=safe("button",label);b.className="secondary";
     b.addEventListener("click",async()=>{
-     if(!confirm((approve?"Approve admin access for this account":"Reject this admin request")+" ?"))return;
+     if(!confirm((approve?"Approve as "+roleSelect.options[roleSelect.selectedIndex].text:"Reject this admin request")+" ?"))return;
      b.disabled=true;
-     const {error}=await supabase.rpc("review_admin_access_request",{p_request_id:item.id,p_approve:approve});
+     const {error}=await supabase.rpc("review_admin_access_request",{p_request_id:item.id,p_approve:approve,p_role:roleSelect.value});
      if(error){status("adminRequestsStatus","Update failed: "+error.message);b.disabled=false;return;}
      status("adminRequestsStatus",approve?"Admin access approved.":"Request rejected.");
      await loadAdminRequests();
@@ -177,6 +184,20 @@ async function loadAdminRequests(){
   });
   status("adminRequestsStatus",(data?.length||0)+" pending requests.");
  }catch(e){status("adminRequestsStatus","Could not load requests: "+e.message)}
+}
+async function loadAdminDirectory(){
+ status("adminDirectoryStatus","Loading admin accounts…");
+ try{
+  const {data,error}=await supabase.rpc("get_admin_directory");if(error)throw error;
+  makeTable("adminDirectoryTable",data,["user_id","role","created_at"],(item,box)=>{
+   const select=document.createElement("select");select.style.cssText="max-width:180px;padding:7px;background:#0d1a2a;color:var(--text);border:1px solid var(--line);border-radius:8px";
+   for(const [value,label] of Object.entries(ADMIN_ROLE_LABELS)){if(value==="owner")continue;const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o)}
+   select.value=item.role;box.append(select);
+   const save=safe("button","Save Role");save.className="secondary";save.addEventListener("click",async()=>{save.disabled=true;const {error}=await supabase.rpc("set_admin_role",{p_user_id:item.user_id,p_role:select.value});if(error){status("adminDirectoryStatus","Role update failed: "+error.message);save.disabled=false;return}status("adminDirectoryStatus","Admin role updated.");await loadAdminDirectory()});box.append(save);
+   const remove=safe("button","Remove");remove.className="secondary";remove.addEventListener("click",async()=>{if(!confirm("Remove admin access for this account?"))return;remove.disabled=true;const {error}=await supabase.rpc("remove_admin",{p_user_id:item.user_id});if(error){status("adminDirectoryStatus","Remove failed: "+error.message);remove.disabled=false;return}await loadAdminDirectory()});box.append(remove);
+  });
+  status("adminDirectoryStatus",(data?.length||0)+" admin account(s).");
+ }catch(e){status("adminDirectoryStatus","Could not load admin accounts: "+e.message)}
 }
 $("refreshAdminRequests").addEventListener("click",loadAdminRequests);
 $("requestAdminAccess").addEventListener("click",async()=>{
@@ -189,7 +210,14 @@ $("requestAdminAccess").addEventListener("click",async()=>{
  finally{$("requestAdminAccess").disabled=false}
 });
 async function loadAudit(){status("auditStatus","Loading moderation log…");try{const {data,error}=await supabase.from("moderation_actions").select("action_type,target_user_id,content_id,reason,admin_id,created_at").order("created_at",{ascending:false}).limit(50);if(error)throw error;makeTable("auditTable",data,adminTables.audit);status("auditStatus",(data?.length||0)+" moderation actions.")}catch(e){status("auditStatus","Could not load moderation log: "+e.message)}}
-function activateTab(name){document.querySelectorAll("[data-admin-tab]").forEach(b=>b.classList.toggle("active",b.dataset.adminTab===name));document.querySelectorAll(".admin-section").forEach(p=>p.hidden=p.id!=="tab-"+name);if(name==="overview")loadOverview();if(name==="users")loadUsers();if(name==="content")loadContent();if(name==="reports")loadReports();if(name==="finance")loadFinance();if(name==="settings"){loadSettings();loadCategories()}if(name==="security"){ $("securityEmail").textContent=currentUser.email||currentUser.id;loadAdminRequests();loadAudit()}}
+function applyRoleUI(){
+ const allowed={owner:["overview","users","content","reports","finance","settings","security"],user_management_admin:["users"],content_admin:["content"],finance_admin:["finance"],support_admin:["reports"],analytics_admin:["overview"]};
+ const tabs=allowed[currentAdminRole]||[];
+ document.querySelectorAll("[data-admin-tab]").forEach(b=>{b.hidden=!tabs.includes(b.dataset.adminTab)});
+ $("ownerUserSearchPanel").hidden=currentAdminRole!=="owner";
+ $("ownerMonetizationPanel").hidden=currentAdminRole!=="owner";
+}
+function activateTab(name){const allowed={owner:["overview","users","content","reports","finance","settings","security"],user_management_admin:["users"],content_admin:["content"],finance_admin:["finance"],support_admin:["reports"],analytics_admin:["overview"]};if(!(allowed[currentAdminRole]||[]).includes(name))return;document.querySelectorAll("[data-admin-tab]").forEach(b=>b.classList.toggle("active",b.dataset.adminTab===name));document.querySelectorAll(".admin-section").forEach(p=>p.hidden=p.id!=="tab-"+name);if(name==="overview")loadOverview();if(name==="users"&&(currentAdminRole==="owner"||currentAdminRole==="user_management_admin"))loadUsers();if(name==="content"&&(currentAdminRole==="owner"||currentAdminRole==="content_admin"))loadContent();if(name==="reports"&&(currentAdminRole==="owner"||currentAdminRole==="support_admin"))loadReports();if(name==="finance"&&(currentAdminRole==="owner"||currentAdminRole==="finance_admin"))loadFinance();if(name==="settings"&&currentAdminRole==="owner"){loadSettings();loadCategories()}if(name==="security"&&currentAdminRole==="owner"){ $("securityEmail").textContent=currentUser.email||currentUser.id;loadAdminRequests();loadAdminDirectory();loadAudit()}}
 document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>activateTab(b.dataset.adminTab)));
 $("refreshOverview").addEventListener("click",loadOverview);$("refreshUsers").addEventListener("click",loadUsers);$("searchDirectory").addEventListener("click",loadUsers);$("directorySearch").addEventListener("keydown",e=>{if(e.key==="Enter")loadUsers()});
 $("refreshContent").addEventListener("click",loadContent);$("searchContent").addEventListener("click",loadContent);$("contentSearch").addEventListener("keydown",e=>{if(e.key==="Enter")loadContent()});
