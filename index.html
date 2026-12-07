@@ -1066,5 +1066,32 @@ searchInput.addEventListener("input",()=>{if(!searchInput.value.trim()){searchRe
 document.addEventListener("click",event=>{if(!document.getElementById("globalSearchShell").contains(event.target)){searchResults.classList.remove("open");}});
 </script>
 
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const activityClient=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+let activityUser=null,activityTimer=null,activityWritePending=false;
+async function recordActivity(){
+ if(!activityUser||document.visibilityState!=="visible"||activityWritePending)return;
+ activityWritePending=true;
+ try{
+  const {error}=await activityClient.from("user_activity").upsert({user_id:activityUser.id},{onConflict:"user_id"});
+  if(error)console.warn("Activity tracking unavailable:",error.message);
+ }catch(error){console.warn("Activity tracking unavailable:",error)}
+ finally{activityWritePending=false}
+}
+function setActivityUser(user){
+ activityUser=user||null;
+ if(activityTimer){clearInterval(activityTimer);activityTimer=null}
+ if(!activityUser)return;
+ setTimeout(recordActivity,0);
+ activityTimer=setInterval(recordActivity,60000);
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")recordActivity()});
+const {data:{session},error}=await activityClient.auth.getSession();
+if(error)console.warn("Activity session check failed:",error.message);
+setActivityUser(session?.user||null);
+activityClient.auth.onAuthStateChange((_event,nextSession)=>setActivityUser(nextSession?.user||null));
+</script>
 </body>
 </html>
