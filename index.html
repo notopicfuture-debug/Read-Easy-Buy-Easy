@@ -796,7 +796,7 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
    history.pushState({rebNav:"Upload"},"","#view=upload");
    window.dispatchEvent(new Event("reb:open-upload"));return;
   }
-  history.pushState({rebNav:label},"","#view="+encodeURIComponent(label.toLowerCase().replace(/\\s+/g,"-")));
+  history.pushState({rebNav:label},"","#view="+encodeURIComponent(label.toLowerCase().replace(/\s+/g,"-")));
   applyNavView(label);
  }));
  window.addEventListener("popstate",event=>{
