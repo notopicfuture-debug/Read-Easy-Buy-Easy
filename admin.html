@@ -172,7 +172,7 @@ button.secondary{background:#edf3ff!important;color:#214477!important;border:1px
 </section>
 <section class="panel admin-section" id="tab-activity" hidden>
  <div class="row"><h2>User Activity Tracker</h2><button class="secondary" id="refreshActivity">Refresh</button></div>
- <div class="metric-grid" id="activityMetrics"></div><h3>Recently Active Accounts</h3><div class="table-wrap" id="activityTable"></div><h3>Individual User Activity</h3><div class="search"><input id="activityUserId" placeholder="Enter User ID"><button id="loadUserActivity">View History</button></div><div class="table-wrap" id="userActivityDetail"></div>
+ <div class="metric-grid" id="activityMetrics"></div><h3>Users by Country</h3><div class="table-wrap" id="countryAnalyticsTable"></div><h3>Country Engagement</h3><div class="table-wrap" id="countryEngagementTable"></div><h3>Recently Active Accounts</h3><div class="table-wrap" id="activityTable"></div><h3>Individual User Activity</h3><div class="search"><input id="activityUserId" placeholder="Enter User ID"><button id="loadUserActivity">View History</button></div><div class="table-wrap" id="userActivityDetail"></div>
  <div class="status" id="activityStatus"></div>
 </section>
 <section class="panel admin-section" id="tab-notifications" hidden>
@@ -394,15 +394,28 @@ async function loadCopyright(){
  }catch(e){status("copyrightStatus","Copyright records unavailable: "+e.message)}
 }
 async function loadActivity(){
- status("activityStatus","Loading activity…");
+ status("activityStatus","Loading activity and country analytics…");
  try{
-  const {data,error}=await supabase.from("user_activity").select("user_id,last_seen_at,country_code,last_page").order("last_seen_at",{ascending:false}).limit(100);
-  if(error)throw error;
-  const rows=data||[],now=Date.now(),activeNow=rows.filter(x=>x.last_seen_at&&now-new Date(x.last_seen_at).getTime()<5*60*1000).length,activeToday=rows.filter(x=>x.last_seen_at&&now-new Date(x.last_seen_at).getTime()<24*60*60*1000).length;
+  const [activeResult,eventsResult]=await Promise.all([
+   supabase.from("user_activity").select("user_id,last_seen_at,country_code,last_page").order("last_seen_at",{ascending:false}).limit(1000),
+   supabase.from("user_content_activity").select("user_id,country_code,event_type,watch_seconds,created_at").order("created_at",{ascending:false}).limit(5000)
+  ]);
+  if(activeResult.error)throw activeResult.error;if(eventsResult.error)throw eventsResult.error;
+  const rows=activeResult.data||[],events=eventsResult.data||[],now=Date.now();
+  const activeNow=rows.filter(x=>x.last_seen_at&&now-new Date(x.last_seen_at).getTime()<5*60*1000).length;
+  const activeToday=rows.filter(x=>x.last_seen_at&&now-new Date(x.last_seen_at).getTime()<24*60*60*1000).length;
+  const totalWatch=events.reduce((n,x)=>n+(Number(x.watch_seconds)||0),0);
+  const viewCount=events.filter(x=>x.event_type==="view").length;
+  const purchaseCount=events.filter(x=>x.event_type==="purchase").length;
   const host=$("activityMetrics");host.replaceChildren();
-  [["Active Now (5 min)",activeNow],["Active Today (24 hr)",activeToday],["Tracked Accounts",rows.length]].forEach(([l,v])=>{const c=document.createElement("div");c.className="stat";c.append(safe("small",l),safe("strong",String(v)));host.append(c)});
+  [["Active Now (5 min)",activeNow],["Active Today (24 hr)",activeToday],["Tracked Accounts",rows.length],["Content Opens",viewCount],["Watch Time (min)",Math.round(totalWatch/60)],["Purchase Events",purchaseCount]].forEach(([l,v])=>{const c=document.createElement("div");c.className="stat";c.append(safe("small",l),safe("strong",String(v)));host.append(c)});
   makeTable("activityTable",rows.map(x=>({...x,last_seen_at:x.last_seen_at?new Date(x.last_seen_at).toLocaleString():"—",country_code:x.country_code||"Unknown",last_page:x.last_page||"—"})),["user_id","country_code","last_page","last_seen_at"]);
-  status("activityStatus","Latest 100 tracked accounts. Counts are based on recorded last_seen_at timestamps.");
+  const countryCounts={};for(const x of rows){const code=x.country_code||"Unknown";countryCounts[code]=(countryCounts[code]||0)+1;}
+  const countryRows=Object.entries(countryCounts).map(([country,users])=>({country,users})).sort((a,b)=>b.users-a.users);
+  makeTable("countryAnalyticsTable",countryRows,["country","users"]);
+  const eventCountry={};for(const x of events){const code=x.country_code||"Unknown";eventCountry[code]??={country:code,views:0,purchases:0,watch_seconds:0};if(x.event_type==="view")eventCountry[code].views++;if(x.event_type==="purchase")eventCountry[code].purchases++;eventCountry[code].watch_seconds+=(Number(x.watch_seconds)||0);}
+  makeTable("countryEngagementTable",Object.values(eventCountry).sort((a,b)=>b.views-a.views),["country","views","purchases","watch_seconds"]);
+  status("activityStatus","Loaded up to 1,000 active accounts and 5,000 recent content events. Country is network-estimated and may be affected by VPN; watch time records video playback while the page is visible.");
  }catch(e){status("activityStatus","Activity data unavailable: "+e.message)}
 }
 async function loadIndividualActivity(){
