@@ -285,6 +285,23 @@ body.is-scrolling .radial-toggle{box-shadow:none!important}
  #digitalTools.book-tools.open,#videoTools.book-tools.open,#shortTools.book-tools.open{top:50px!important}
 }
 
+/* Scroll-idle recovery: restore floating menu and sticky category rails after scrolling */
+body.is-scrolling nav.radial-nav{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body:not(.is-scrolling) nav.radial-nav{opacity:1!important;visibility:visible!important}
+body:not(.is-scrolling) nav.radial-nav .radial-toggle{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+.book-tools.open{
+ display:block!important;position:sticky!important;top:54px!important;
+ z-index:85!important;opacity:1!important;visibility:visible!important;
+ pointer-events:auto!important;transform:none!important;
+}
+body.is-scrolling .book-tools.open,body.detail-open .book-tools.open{
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;
+}
+.book-tools.open .book-categories{
+ display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;
+ overflow-y:hidden!important;overscroll-behavior-x:contain;touch-action:pan-x;
+}
+@media(max-width:650px){.book-tools.open{top:50px!important}}
 </style>
 </head>
 <body>
@@ -808,9 +825,14 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
   applyNavView(label);
  });
 
+ let scrollIdleTimer=null;
  window.addEventListener("scroll",()=>{
-  document.body.classList.add("is-scrolling");setRadialOpen(false);clearTimeout(scrollIdleTimer);
-  scrollIdleTimer=setTimeout(()=>document.body.classList.remove("is-scrolling"),420);
+  document.body.classList.add("is-scrolling");setRadialOpen(false);
+  if(scrollIdleTimer!==null)clearTimeout(scrollIdleTimer);
+  scrollIdleTimer=setTimeout(()=>{
+   document.body.classList.remove("is-scrolling");
+   scrollIdleTimer=null;
+  },420);
  },{passive:true});
 
 </script>
