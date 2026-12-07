@@ -311,6 +311,10 @@ body.detail-open .global-search-shell,body.detail-open .book-tools.open{transfor
    <button class="upload-option" type="button" data-kind="short"><span>📱</span>Shorts</button>
   </div>
   <form class="upload-form" id="uploadForm">
+   <div class="upload-section" id="sellerCurrencySection">
+    <h3>Seller pricing currency</h3>
+    <div class="upload-field"><label for="sellerCurrency">Your country and original price currency</label><select id="sellerCurrency" required><option value="">Select your country/currency</option><option value="BD:BDT">Bangladesh · BDT</option><option value="IN:INR">India · INR</option><option value="PK:PKR">Pakistan · PKR</option><option value="LK:LKR">Sri Lanka · LKR</option><option value="NP:NPR">Nepal · NPR</option><option value="US:USD">United States · USD</option><option value="GB:GBP">United Kingdom · GBP</option><option value="EU:EUR">Eurozone · EUR</option><option value="CA:CAD">Canada · CAD</option><option value="AU:AUD">Australia · AUD</option><option value="AE:AED">United Arab Emirates · AED</option><option value="SA:SAR">Saudi Arabia · SAR</option><option value="SG:SGD">Singapore · SGD</option><option value="MY:MYR">Malaysia · MYR</option><option value="ID:IDR">Indonesia · IDR</option><option value="NG:NGN">Nigeria · NGN</option><option value="ZA:ZAR">South Africa · ZAR</option><option value="BR:BRL">Brazil · BRL</option><option value="JP:JPY">Japan · JPY</option><option value="TR:TRY">Türkiye · TRY</option></select><small style="color:#9fb1c8">Paid content will be priced in this currency. You can change it for future uploads.</small></div>
+   </div>
    <div id="bookFields" class="upload-section" hidden>
     <h3>📚 Book details</h3>
     <div class="upload-field"><label for="bookTitle">Book name</label><input id="bookTitle" name="bookTitle" maxlength="120" placeholder="Enter book name"></div>
@@ -515,6 +519,20 @@ document.getElementById("backUploadOptions").addEventListener("click",()=>{uploa
 document.getElementById("closeUpload").addEventListener("click",closeUpload);
 uploadOverlay.addEventListener("click",e=>{if(e.target===uploadOverlay)closeUpload();});
 function fileAsDataUrl(file){return new Promise((resolve,reject)=>{if(!file){resolve("");return;}if(!file.type.startsWith("image/")){reject(new Error("Please select an image file."));return;}if(file.size>2*1024*1024){reject(new Error("Thumbnail must be 2 MB or smaller."));return;}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read thumbnail."));reader.readAsDataURL(file);});}
+function getSellerPriceSettings(){
+ const raw=document.getElementById("sellerCurrency")?.value||"";
+ const [country,currency]=raw.split(":");
+ if(!country||!currency)throw new Error("Please select your country and original price currency.");
+ return {seller_country_code:country,seller_currency:currency};
+}
+function attachSellerPrice(item,amount,paid){
+ const settings=getSellerPriceSettings();
+ item.seller_country_code=settings.seller_country_code;
+ item.seller_currency=settings.seller_currency;
+ item.seller_price_amount=paid?Number(amount):0;
+ item.price=paid?"Paid · "+Number(amount).toLocaleString(undefined,{maximumFractionDigits:2})+" "+settings.seller_currency:"Free";
+ return item;
+}
 function newUploadItem(type,title,desc,price,thumb,language,author,category){
  return {type,title,desc,price,language:language||"",author:author||"",category:category||"Other",icon:type==="Book"?"📘":type==="Course"?"🎓":"💎",colors:type==="Book"?["#174d68","#273a78"]:type==="Course"?["#185b55","#284b88"]:["#67418c","#284d83"],creator:"Creator",views:0,thumbnail:thumb||""};
 }
@@ -534,7 +552,7 @@ uploadForm.addEventListener("submit",async e=>{
    const thumb=await fileAsDataUrl(document.getElementById("bookThumb").files[0]);
    const pdfFile=document.getElementById("bookPdf").files[0];if(!pdfFile||pdfFile.type!=="application/pdf"&&!pdfFile.name.toLowerCase().endsWith(".pdf"))throw new Error("Please upload the book as a PDF file.");if(pdfFile.size>50*1024*1024)throw new Error("Book PDF must be 50 MB or smaller.");
    const bookPrice=document.getElementById("bookPrice").value,bookAmount=document.getElementById("bookAmount").value;if(bookPrice==="Paid"&&!(Number(bookAmount)>0))throw new Error("Enter a valid book price.");
-   const book=newUploadItem("Book",title,desc,bookPrice==="Paid"?"Paid · "+bookAmount:bookPrice,thumb,language,author,category);book.pdfId="book-pdf-"+Date.now()+"-"+Math.random().toString(36).slice(2);book.pdfName=pdfFile.name;await saveUploadBlob(book.pdfId,pdfFile);book.pdfUrl=URL.createObjectURL(pdfFile);additions.push(book);
+   const book=attachSellerPrice(newUploadItem("Book",title,desc,bookPrice==="Paid"?"Paid · "+bookAmount:bookPrice,thumb,language,author,category),bookAmount,bookPrice==="Paid");book.pdfId="book-pdf-"+Date.now()+"-"+Math.random().toString(36).slice(2);book.pdfName=pdfFile.name;await saveUploadBlob(book.pdfId,pdfFile);book.pdfUrl=URL.createObjectURL(pdfFile);additions.push(book);
   }
   if(uploadKind==="course"||uploadKind==="both"){
    const title=document.getElementById("courseTitle").value.trim(),desc=document.getElementById("courseDesc").value.trim();
@@ -542,7 +560,7 @@ uploadForm.addEventListener("submit",async e=>{
    const thumb=await fileAsDataUrl(document.getElementById("courseThumb").files[0]);
    const category=document.getElementById("courseCategory").value;if(!category)throw new Error("Please select a course category.");
    const coursePrice=uploadKind==="both"?"Free":document.getElementById("coursePrice").value,courseAmount=document.getElementById("courseAmount").value;if(coursePrice==="Paid"&&!(Number(courseAmount)>0))throw new Error("Enter a valid course price.");
-   const course=newUploadItem("Course",title,desc,coursePrice==="Paid"?"Paid · "+courseAmount:"Free",thumb,"","",category);course.bookBundle=uploadKind==="both";const lesson=document.getElementById("courseVideo").files[0],material=document.getElementById("courseMaterial").files[0];if(lesson){if(!lesson.type.startsWith("video/"))throw new Error("Please select a valid course video.");if(lesson.size>100*1024*1024)throw new Error("Course video must be 100 MB or smaller.");course.videoId="course-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);await saveVideoBlob(course.videoId,lesson);course.videoUrl=URL.createObjectURL(lesson);course.videoFile=lesson;}if(material){if(material.type!=="application/pdf"&&!material.name.toLowerCase().endsWith(".pdf"))throw new Error("Course material must be a PDF file.");if(material.size>50*1024*1024)throw new Error("Course PDF must be 50 MB or smaller.");course.materialId="course-material-"+Date.now()+"-"+Math.random().toString(36).slice(2);course.materialName=material.name;await saveUploadBlob(course.materialId,material);course.materialUrl=URL.createObjectURL(material);}additions.push(course);
+   const course=attachSellerPrice(newUploadItem("Course",title,desc,coursePrice==="Paid"?"Paid · "+courseAmount:"Free",thumb,"","",category),courseAmount,coursePrice==="Paid");course.bookBundle=uploadKind==="both";const lesson=document.getElementById("courseVideo").files[0],material=document.getElementById("courseMaterial").files[0];if(lesson){if(!lesson.type.startsWith("video/"))throw new Error("Please select a valid course video.");if(lesson.size>100*1024*1024)throw new Error("Course video must be 100 MB or smaller.");course.videoId="course-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);await saveVideoBlob(course.videoId,lesson);course.videoUrl=URL.createObjectURL(lesson);course.videoFile=lesson;}if(material){if(material.type!=="application/pdf"&&!material.name.toLowerCase().endsWith(".pdf"))throw new Error("Course material must be a PDF file.");if(material.size>50*1024*1024)throw new Error("Course PDF must be 50 MB or smaller.");course.materialId="course-material-"+Date.now()+"-"+Math.random().toString(36).slice(2);course.materialName=material.name;await saveUploadBlob(course.materialId,material);course.materialUrl=URL.createObjectURL(material);}additions.push(course);
   }
   if(uploadKind==="video"||uploadKind==="short"){
    const title=document.getElementById("videoTitle").value.trim(),desc=document.getElementById("videoDesc").value.trim(),category=document.getElementById("videoCategory").value,videoFile=document.getElementById("videoFile").files[0];
@@ -556,7 +574,7 @@ uploadForm.addEventListener("submit",async e=>{
    const title=document.getElementById("digitalTitle").value.trim(),desc=document.getElementById("digitalDesc").value.trim(),category=document.getElementById("digitalCategory").value;
    if(!title||!desc||!category)throw new Error("Please complete the product name, description and category.");
    const digitalAmount=document.getElementById("digitalAmount").value;if(!(Number(digitalAmount)>0))throw new Error("Enter a valid product price.");
-   const product=newUploadItem("Digital Product",title,desc,"Paid · "+digitalAmount,"","","",category);
+   const product=attachSellerPrice(newUploadItem("Digital Product",title,desc,"Paid · "+digitalAmount,"","","",category),digitalAmount,true);
    const previewFile=document.getElementById("digitalPreview").files[0];if(previewFile){if(previewFile.size>20*1024*1024)throw new Error("Free preview must be 20 MB or smaller.");if(!previewFile.type.startsWith("image/")&&previewFile.type!=="application/pdf"&&!previewFile.name.toLowerCase().endsWith(".pdf"))throw new Error("Free preview must be an image or PDF.");product.previewId="digital-preview-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.previewName=previewFile.name;await saveUploadBlob(product.previewId,previewFile);product.previewUrl=URL.createObjectURL(previewFile);}
    const productFile=document.getElementById("digitalFile").files[0];if(productFile){if(productFile.size>50*1024*1024)throw new Error("Digital product file must be 50 MB or smaller.");product.fileId="digital-file-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.fileName=productFile.name;await saveUploadBlob(product.fileId,productFile);product.fileUrl=URL.createObjectURL(productFile);}
    const videoFile=document.getElementById("digitalVideo").files[0];
@@ -749,7 +767,7 @@ async function publishItems(items){
  for(const item of items){
   let postId=null,uploadedBucket=null,uploadedPath=null;
   try{
-   const payload={user_id:socialUser.id,content_type:item.type,title:item.title,description:item.desc||"",creator_name:item.creator||socialUser.user_metadata?.name||"Creator",category:item.category||"",price:String(item.price||""),thumbnail_data_url:item.thumbnail||""};
+   const payload={user_id:socialUser.id,content_type:item.type,title:item.title,description:item.desc||"",creator_name:item.creator||socialUser.user_metadata?.name||"Creator",category:item.category||"",price:String(item.price||""),thumbnail_data_url:item.thumbnail||"",seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,seller_price_amount:Number(item.seller_price_amount||0)};
    const {data:post,error:postError}=await supabase.from("content_posts").insert(payload).select().single();
    if(postError)throw postError;
    postId=post.id;item.postId=postId;
