@@ -710,6 +710,8 @@ async function refreshSavedState(){
 }
 async function setCurrentUser(user){currentUser=user;saveButton.disabled=false;if(!user){saveButton.textContent="♡ Save";saveStatus.textContent="Sign in with Google to save";return;}saveStatus.textContent="";await refreshSavedState();}
 window.addEventListener("reb:item-opened",async event=>{
+ const openedItem=event.detail||{};
+ if(currentUser){try{await activityClient.from("user_content_activity").insert({user_id:currentUser.id,item_key:itemKey(openedItem),content_type:openedItem.type||"Content",content_title:openedItem.title||"Untitled",creator:openedItem.creator||null,country_code:activityCountryCode,event_type:"view"});}catch(trackError){console.warn("Content activity tracking unavailable:",trackError);}}
  currentItem=event.detail;isSaved=false;saveButton.textContent="♡ Save";saveButton.disabled=!currentUser;
  if(!currentUser){saveStatus.textContent="Sign in to save";return;}
  try{
@@ -1070,21 +1072,24 @@ document.addEventListener("click",event=>{if(!document.getElementById("globalSea
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const activityClient=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
-let activityUser=null,activityTimer=null,activityWritePending=false;
+let activityUser=null,activityTimer=null,activityWritePending=false,activityCountryCode=null;
 async function recordActivity(){
  if(!activityUser||document.visibilityState!=="visible"||activityWritePending)return;
  activityWritePending=true;
  try{
-  const {error}=await activityClient.from("user_activity").upsert({user_id:activityUser.id},{onConflict:"user_id"});
+  const {error}=await activityClient.from("user_activity").upsert({user_id:activityUser.id,country_code:activityCountryCode,last_page:location.pathname},{onConflict:"user_id"});
   if(error)console.warn("Activity tracking unavailable:",error.message);
  }catch(error){console.warn("Activity tracking unavailable:",error)}
  finally{activityWritePending=false}
+}
+async function detectActivityCountry(){
+ try{const response=await fetch("https://ipapi.co/json/",{cache:"no-store"});if(!response.ok)throw new Error("Country lookup unavailable");const data=await response.json();activityCountryCode=String(data.country_code||"").toUpperCase().slice(0,2)||null;}catch(error){console.warn("Country detection unavailable:",error);activityCountryCode=null;}
 }
 function setActivityUser(user){
  activityUser=user||null;
  if(activityTimer){clearInterval(activityTimer);activityTimer=null}
  if(!activityUser)return;
- setTimeout(recordActivity,0);
+ detectActivityCountry().finally(()=>recordActivity());
  activityTimer=setInterval(recordActivity,60000);
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")recordActivity()});
