@@ -618,10 +618,22 @@ body.upload-category-open #globalSearchShell,body.upload-category-open .feed-hea
 .upload-category-bar .upload-option span{font-size:20px;margin-bottom:4px}
 .upload-overlay{z-index:90!important}
 @media(max-width:650px){.upload-category-bar{padding-left:8px;padding-right:8px}.upload-category-bar .upload-options{grid-template-columns:repeat(6,minmax(78px,1fr));gap:7px}.upload-category-bar .upload-option{min-width:78px;min-height:60px;font-size:10px}}
+
+/* Compact full-brand header with avatar-only account control */
+header{padding:5px 8px 3px!important}
+.logo{width:100%!important;min-height:50px!important;padding:7px 58px 7px 10px!important;gap:7px!important;border-radius:14px!important;font-size:clamp(17px,4.6vw,23px)!important;white-space:nowrap}
+.logo-icon{font-size:25px!important;flex:0 0 auto}
+.brand-full-name{display:inline-block;white-space:nowrap;letter-spacing:-.45px}
+.auth-open{right:8px!important;width:42px;height:42px;min-width:42px;padding:0!important;display:grid;place-items:center;border-radius:50%!important;overflow:hidden;font-size:19px!important}
+.auth-open.has-avatar{background:linear-gradient(135deg,#3a6c91,#654b9b)!important;border:2px solid #d6f5ff!important;box-shadow:0 0 0 2px #80e8ff40,0 5px 14px #0008!important}
+.auth-open img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.global-search-shell{margin-bottom:6px!important;padding:7px 9px!important}
+.feed-heading{margin-top:5px!important;margin-bottom:12px!important}
+@media(max-width:380px){.logo{font-size:16px!important;gap:5px!important;padding-left:7px!important}.logo-icon{font-size:22px!important}}
 </style>
 </head>
 <body>
-<header><div class="logo" aria-label="Read Easy. Buy Easy."><span class="logo-icon" aria-hidden="true">📚</span><span>Read Easy. <span class="logo-accent">Buy Easy.</span></span><button id="authOpenButton" class="auth-open" type="button">Sign in</button></div></header>
+<header><div class="logo" aria-label="Read Easy Buy Easy"><span class="logo-icon" aria-hidden="true">📚</span><span class="brand-full-name">Read Easy. <span class="logo-accent">Buy Easy.</span></span><button id="authOpenButton" class="auth-open" type="button">Sign in</button></div></header>
 
 <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <section class="auth-dialog">
@@ -1426,7 +1438,10 @@ const authEl=id=>document.getElementById(id);
 const authOverlay=authEl("authOverlay"),authStatus=authEl("authStatus"),authOpen=authEl("authOpenButton");
 function showAuth(open=true){authOverlay.classList.toggle("open",open);if(open)authEl("authEmail").focus();}
 function setAuthUser(user){
- authOpen.textContent=user?(user.email?.split("@")[0]||"Account"):"Sign in";
+ const photo=user?(user.user_metadata?.avatar_url||user.user_metadata?.picture||user.identities?.[0]?.identity_data?.avatar_url||""):"";
+ if(user&&photo){authOpen.innerHTML="";const img=document.createElement("img");img.src=photo;img.alt="Profile";img.referrerPolicy="no-referrer";authOpen.append(img);authOpen.classList.add("has-avatar");}
+ else if(user){authOpen.textContent="👤";authOpen.classList.add("has-avatar");}
+ else{authOpen.textContent="Sign in";authOpen.classList.remove("has-avatar");}
  authOpen.setAttribute("aria-label",user?"Open account options":"Sign in");
  authEl("authSignOutButton").hidden=!user;
  authEl("authForm").hidden=!!user;
