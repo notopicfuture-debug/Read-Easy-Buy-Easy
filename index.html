@@ -922,6 +922,11 @@ function closeUpload(){const wasLocked=document.body.classList.contains("upload-
 function returnToUploadCategories(){uploadOverlay.classList.remove("open");uploadForm.classList.remove("open");document.body.classList.remove("upload-modal-open");document.body.classList.add("upload-category-open");document.body.style.setProperty("--upload-lock-top",`-${uploadPageScrollY}px`);uploadOptions.style.display="grid";uploadCategoryBar.classList.add("open");}
 function chooseUpload(kind){
  uploadKind=kind;uploadOptions.style.display="none";uploadForm.classList.add("open");
+ const sellerCurrencySection=document.getElementById("sellerCurrencySection");
+ const sellerCurrencySelect=document.getElementById("sellerCurrency");
+ const needsSellerCurrency=kind!=="video"&&kind!=="short";
+ sellerCurrencySection.hidden=!needsSellerCurrency;
+ sellerCurrencySelect.required=needsSellerCurrency;
  document.getElementById("bookFields").hidden=!(kind==="book"||kind==="both");
  document.getElementById("courseFields").hidden=!(kind==="course"||kind==="both");
  document.getElementById("standaloneCoursePriceField").hidden=kind==="both";
