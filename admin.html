@@ -33,6 +33,73 @@ body[data-theme="light"] .top a{color:#0f766e}
 body[data-theme="light"] .status{color:#0f766e}
 body[data-theme="light"] .navtabs{background:#f4f7fb}
 @media(max-width:650px){body{padding:10px 9px 24px}.top{align-items:flex-start}.top .row{gap:6px}.brand{font-size:15px}.hero{padding:13px}.panel{padding:11px}.navtabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}.navtabs button{white-space:nowrap;flex:0 0 auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.search{flex-direction:row}.search button{width:auto}.admin-table{min-width:620px}}
+
+/* 2026 premium dashboard visual refresh */
+:root{color-scheme:light;--bg:#edf2ff;--panel:#ffffff;--panel2:#f8faff;--line:#dbe5ff;--text:#10183b;--muted:#566487;--mint:#087fda;--gold:#ffbf22}
+*{box-sizing:border-box}
+body{padding:0 0 28px!important;min-height:100vh;background:radial-gradient(ellipse at 76% 0%,#c6dcff 0,transparent 36%),radial-gradient(ellipse at 98% 40%,#d9d2ff 0,transparent 32%),linear-gradient(135deg,#f5f7ff,#e9efff 58%,#f8f4ff)!important;color:#10183b}
+main{width:100%!important;max-width:none!important;margin:0!important;padding:94px 24px 30px 258px}
+.top{position:fixed;z-index:50;top:0;left:230px;right:0;height:78px;margin:0;padding:12px 26px;background:#ffffffb8;border-bottom:1px solid #ffffffd9;backdrop-filter:blur(22px);box-shadow:0 6px 24px #324c9910}
+.brand{position:fixed;z-index:60;left:22px;top:20px;width:185px;color:#fff!important;font-size:20px!important;line-height:1.25}
+.brand span{color:#ffd33d!important}
+.top>a,.top .row>a{color:#145bd7!important}
+.top .row{gap:12px}
+#themeToggle{border-radius:30px;background:#edf3ff!important;color:#18366f!important;border:1px solid #d7e4ff!important}
+#signOut{border-radius:30px;background:#e9efff!important;color:#18366f!important;border:1px solid #d7e4ff!important}
+.navtabs{position:fixed!important;z-index:55;left:0;top:0;bottom:0;width:230px;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:7px;margin:0!important;padding:104px 12px 22px!important;overflow-y:auto;background:linear-gradient(180deg,#071b55,#102d78 65%,#081c50)!important;border-right:1px solid #5e8dff55;box-shadow:8px 0 30px #152c6b20}
+.navtabs button{width:100%;text-align:left;white-space:nowrap;padding:13px 14px!important;border:1px solid transparent!important;border-radius:13px!important;background:transparent!important;color:#e8efff!important;font-size:14px!important}
+.navtabs button.active{background:linear-gradient(110deg,#147cff,#06b8e8)!important;border-color:#68d9ff!important;box-shadow:0 7px 20px #008bff55;color:white!important}
+.hero,.panel,.stat,.result,.app-row{background:linear-gradient(145deg,#ffffffed,#f5f8ffdb)!important;border:1px solid #ffffff!important;border-radius:20px!important;box-shadow:0 9px 28px #4567b51c,inset 0 1px 1px #fff!important;backdrop-filter:blur(18px)!important}
+.hero{padding:24px 26px!important;margin:0 0 16px!important;background:linear-gradient(110deg,#ffffffed,#dceaffc9)!important}
+.eyebrow{color:#1675e9!important}
+.hero h1{color:#10183b;font-size:clamp(24px,4vw,34px)!important}
+.muted,.section-note{color:#637293!important}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important;margin:14px 0!important}
+.stat{padding:17px!important;min-height:92px}
+.stat small{color:#f7fbff!important;font-weight:650}
+.stat strong{color:#fff!important;font-size:24px!important}
+.grid .stat:nth-child(1){background:linear-gradient(135deg,#168cff,#0754dc)!important;border:0!important}
+.grid .stat:nth-child(2){background:linear-gradient(135deg,#20d66b,#069b50)!important;border:0!important}
+.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.metric-grid .stat{background:linear-gradient(135deg,#197eff,#1452d8)!important;border:0!important}
+.metric-grid .stat:nth-child(2){background:linear-gradient(135deg,#22d878,#08a35d)!important}
+.metric-grid .stat:nth-child(3){background:linear-gradient(135deg,#9d4bff,#5523d6)!important}
+.metric-grid .stat:nth-child(4){background:linear-gradient(135deg,#ffc52e,#ff8700)!important}
+.metric-grid .stat:nth-child(5){background:linear-gradient(135deg,#18c9c2,#008b9c)!important}
+.metric-grid .stat:nth-child(6){background:linear-gradient(135deg,#ff5b9d,#d92b77)!important}
+.metric-grid .stat:nth-child(7){background:linear-gradient(135deg,#607dff,#3946ca)!important}
+.metric-grid .stat:nth-child(8){background:linear-gradient(135deg,#22bd9b,#087f72)!important}
+.panel{padding:19px!important;margin:14px 0!important}
+.panel h2{color:#10183b;font-size:18px!important}
+input{background:#f7f9ff!important;color:#142044!important;border:1px solid #d9e4fa!important;border-radius:13px!important}
+button{background:linear-gradient(110deg,#168cff,#075be5)!important;border:0!important;border-radius:12px!important;box-shadow:0 5px 14px #176fe52a}
+button.secondary{background:#edf3ff!important;color:#214477!important;border:1px solid #d6e3fb!important;box-shadow:none!important}
+.admin-table th{color:#42577e!important}
+.admin-table td{color:#18264a}
+.admin-table th,.admin-table td{border-bottom:1px solid #e5ebf7!important}
+.pill{color:#21558f;border-color:#c9d9f4}
+.status{color:#087caa}
+.result{background:#f8faff!important}
+.admin-profile-avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 2px #55baff,0 5px 18px #2354a544;display:block}
+.admin-profile-fallback{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#168cff,#6847e8);color:#fff;font-size:20px;font-weight:800;border:3px solid #fff;box-shadow:0 0 0 2px #55baff}
+#adminEmail{display:none!important}
+#securityEmail{display:none!important}
+@media(max-width:760px){
+ main{padding:82px 12px 24px!important}
+ .top{left:0;height:68px;padding:10px 12px}
+ .brand{position:static;width:auto;color:#14224c!important;font-size:15px!important}
+ .brand span{color:#e1a600!important}
+ .navtabs{position:sticky!important;top:68px;left:auto;bottom:auto;width:calc(100% + 24px);margin:0 -12px 12px!important;padding:8px 10px!important;flex-direction:row;overflow-x:auto;gap:7px;background:linear-gradient(90deg,#071b55,#102d78)!important}
+ .navtabs button{width:auto;flex:0 0 auto;padding:10px 12px!important;font-size:12px!important}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{padding:18px!important}
+ .panel{padding:14px!important}
+ .top .row{gap:5px}
+ #themeToggle,#signOut{padding:8px 10px;font-size:11px}
+}
+@media(max-width:420px){main{padding-left:9px!important;padding-right:9px!important}.top{padding:9px}.brand{font-size:13px!important}.grid .stat{padding:12px!important}.stat strong{font-size:19px!important}}
+
 </style>
 </head>
 <body><main>
@@ -82,6 +149,17 @@ themeToggle.addEventListener("click",()=>applyAdminTheme(document.body.dataset.t
 let currentUser=null;
 let currentAdminRole=null;
 const ADMIN_ROLE_LABELS={owner:"Owner / Super Admin",user_management_admin:"User Management Admin",content_admin:"Content Admin",finance_admin:"Finance Admin",support_admin:"Support Admin",analytics_admin:"Analytics Admin"};
+
+function showAdminAvatar(){
+ const host=document.querySelector(".top .row");
+ if(!host||document.getElementById("adminProfileAvatar"))return;
+ const url=currentUser?.user_metadata?.avatar_url||currentUser?.user_metadata?.picture||"";
+ const avatar=url?document.createElement("img"):document.createElement("div");
+ avatar.id="adminProfileAvatar";avatar.className=url?"admin-profile-avatar":"admin-profile-fallback";
+ if(url){avatar.src=url;avatar.alt="";avatar.referrerPolicy="no-referrer"}else avatar.textContent="A";
+ avatar.title="Admin profile";host.insertBefore(avatar,host.querySelector("#signOut")||null);
+}
+
 function status(id,msg){$(id).textContent=msg||""}
 function safe(tag,text,className){const n=document.createElement(tag);n.textContent=text??"—";if(className)n.className=className;return n}
 $("login").addEventListener("click",async()=>{status("authStatus","Opening Google sign-in…");const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0],queryParams:{prompt:"select_account"}}});if(error)status("authStatus","Login error: "+error.message)});
@@ -91,16 +169,16 @@ async function start(){
  const {data:{session},error}=await supabase.auth.getSession();
  if(error){status("authStatus",error.message);return}
  if(!session?.user){$("authPanel").classList.remove("hidden");return}
- currentUser=session.user;$("signOut").classList.remove("hidden");$("authPanel").classList.add("hidden");
+ currentUser=session.user;showAdminAvatar();$("signOut").classList.remove("hidden");$("authPanel").classList.add("hidden");
  const {data:role,error:checkError}=await supabase.rpc("get_my_admin_role");
  if(checkError){$("denied").classList.remove("hidden");$("myUid").textContent=currentUser.id;status("deniedStatus","Admin verification failed: "+checkError.message);return}
  if(!role){$("denied").classList.remove("hidden");$("myUid").textContent=currentUser.id;return}
  currentAdminRole=role;
- $("dashboard").classList.remove("hidden");$("adminEmail").textContent=currentUser.email||currentUser.id;
+ $("dashboard").classList.remove("hidden");$("adminEmail").textContent="Admin";
  $("adminRoleLabel").textContent=ADMIN_ROLE_LABELS[role]||role;
  applyRoleUI();
  if(role==="owner") await loadApplications();
- $("securityEmail").textContent=currentUser.email||currentUser.id;
+ $("securityEmail").textContent="Verified";
  activateTab(role==="owner"?"overview":({user_management_admin:"users",content_admin:"content",finance_admin:"finance",support_admin:"reports",analytics_admin:"overview"}[role]||"overview"));
 }
 async function loadApplications(){
@@ -166,7 +244,7 @@ async function loadAdminRequests(){
  try{
   const {data,error}=await supabase.from("admin_access_requests").select("id,requester_email,requester_id,status,created_at").eq("status","pending").order("created_at",{ascending:false});
   if(error)throw error;
-  makeTable("adminRequestsTable",data,["requester_email","requester_id","created_at"],(item,box)=>{
+  makeTable("adminRequestsTable",data,["requester_id","created_at"],(item,box)=>{
    const roleSelect=document.createElement("select");
    roleSelect.style.cssText="max-width:190px;padding:8px;border-radius:9px;background:#0d1a2a;color:var(--text);border:1px solid var(--line)";
    for(const [value,label] of Object.entries(ADMIN_ROLE_LABELS)){if(value==="owner")continue;const opt=document.createElement("option");opt.value=value;opt.textContent=label;roleSelect.append(opt)}
