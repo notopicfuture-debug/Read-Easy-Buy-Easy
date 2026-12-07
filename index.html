@@ -521,6 +521,12 @@ document.getElementById("digitalInventoryMode").addEventListener("change",()=>{
  field.hidden=mode!=="limited";
  document.getElementById("digitalInventoryQuantity").required=mode==="limited";
 });
+uploadForm.addEventListener("reset",()=>{
+ setTimeout(()=>{
+  document.getElementById("digitalInventoryQuantityField").hidden=true;
+  document.getElementById("digitalInventoryQuantity").required=false;
+ },0);
+});
  
 uploadOptions.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>chooseUpload(b.dataset.kind)));
 document.getElementById("backUploadOptions").addEventListener("click",()=>{uploadForm.classList.remove("open");uploadOptions.style.display="grid";});
