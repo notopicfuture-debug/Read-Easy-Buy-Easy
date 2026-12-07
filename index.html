@@ -362,6 +362,75 @@ body.detail-open .book-tools.open{
  #digitalTools.book-tools.open,#videoTools.book-tools.open,#shortTools.book-tools.open{top:50px!important}
  .book-tools.open .book-category{min-height:42px!important;padding:9px 14px!important}
 }
+
+/* Unified compact sticky category rail for every feed type */
+.book-tools.open,
+#bookTools.book-tools.open,
+#courseTools.book-tools.open,
+#digitalTools.book-tools.open,
+#videoTools.book-tools.open,
+#shortTools.book-tools.open{
+ position:sticky!important;
+ top:50px!important;
+ z-index:90!important;
+ display:block!important;
+ width:100%!important;
+ min-height:0!important;
+ margin:0 0 8px!important;
+ padding:2px 0 4px!important;
+ opacity:1!important;
+ visibility:visible!important;
+ pointer-events:auto!important;
+ transform:none!important;
+ background:linear-gradient(90deg,#101b30ee,#182542e8)!important;
+ border:1px solid #c8e8ff35!important;
+ border-radius:12px!important;
+ box-shadow:0 5px 14px #02061155!important;
+}
+.book-tools.open .book-search{display:none!important}
+.book-tools.open .book-categories{
+ display:flex!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ gap:5px!important;
+ min-height:0!important;
+ width:100%!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ padding:3px 6px!important;
+ scrollbar-width:none!important;
+ overscroll-behavior-x:contain!important;
+ touch-action:pan-x!important;
+}
+.book-tools.open .book-categories::-webkit-scrollbar{display:none!important}
+.book-tools.open .book-category{
+ flex:0 0 auto!important;
+ min-height:29px!important;
+ height:29px!important;
+ padding:4px 9px!important;
+ margin:0!important;
+ font-size:10px!important;
+ line-height:1!important;
+ font-weight:700!important;
+ white-space:nowrap!important;
+ border-radius:999px!important;
+}
+.book-tools.open .book-results{font-size:10px!important;margin:2px 7px 0!important}
+body.is-scrolling .book-tools.open{
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+ transform:translateY(-110%)!important;
+}
+body.detail-open .book-tools.open{
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+ transform:translateY(-110%)!important;
+}
+@media(max-width:650px){
+ .book-tools.open,#bookTools.book-tools.open,#courseTools.book-tools.open,
+ #digitalTools.book-tools.open,#videoTools.book-tools.open,#shortTools.book-tools.open{
+  top:48px!important;margin-bottom:6px!important;
+ }
+ .book-tools.open .book-category{min-height:28px!important;height:28px!important;padding:4px 8px!important;font-size:9.5px!important}
+}
 </style>
 </head>
 <body>
