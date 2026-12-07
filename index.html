@@ -225,7 +225,7 @@ body.detail-open .global-search-shell,body.detail-open .book-tools.open{transfor
 /* Browse/search refinement: clean floating controls, no dark backing plates */
 .global-search-shell{
  position:sticky!important;top:0!important;z-index:90!important;
- display:flex;justify-content:flex-end;align-items:flex-start;
+ display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start;
  margin:0 -10px 8px!important;padding:8px 10px!important;
  min-height:52px;background:transparent!important;border:0!important;
  border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;
@@ -242,7 +242,7 @@ body.detail-open .global-search-shell,body.detail-open .book-tools.open{transfor
  display:none;pointer-events:auto;flex:1;min-width:0;max-width:calc(100% - 108px);
 }
 .global-search-shell.search-expanded .global-search-form input{display:block}
-.global-search-results{pointer-events:auto;background:#101b30f5;border:1px solid #b8d9ff30;border-radius:14px;box-shadow:0 8px 20px #0003}
+.global-search-results{flex:0 0 100%;width:100%;pointer-events:auto;background:#101b30f5;border:1px solid #b8d9ff30;border-radius:14px;box-shadow:0 8px 20px #0003}
 .book-tools.open{
  position:sticky!important;top:54px!important;z-index:85!important;
  width:100%!important;margin:0 0 12px!important;padding:3px 0 7px!important;
@@ -562,7 +562,7 @@ const uploadOverlay=document.getElementById("uploadOverlay"),uploadOptions=docum
 let uploadKind="";const localUploadKey="reb_uploaded_content_v1";
 let uploadPageScrollY=0;
 function openUpload(){if(!document.body.classList.contains("upload-modal-open")){uploadPageScrollY=window.scrollY||window.pageYOffset||0;document.body.style.setProperty("--upload-lock-top",`-${uploadPageScrollY}px`);document.body.classList.add("upload-modal-open");}uploadOverlay.classList.add("open");uploadOptions.style.display="grid";uploadForm.classList.remove("open");document.getElementById("uploadIntro").textContent="Choose what you want to publish.";}
-function closeUpload(){uploadOverlay.classList.remove("open");uploadForm.classList.remove("open");uploadOptions.style.display="grid";if(document.body.classList.contains("upload-modal-open")){document.body.classList.remove("upload-modal-open");document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}}
+function closeUpload(){uploadOverlay.classList.remove("open");uploadForm.classList.remove("open");uploadOptions.style.display="grid";if(document.body.classList.contains("upload-modal-open")){document.body.classList.remove("upload-modal-open");document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}if(history.state?.rebNav==="Upload"&&!window.__rebHandlingPopState)history.back();}
 function chooseUpload(kind){
  uploadKind=kind;uploadOptions.style.display="none";uploadForm.classList.add("open");
  document.getElementById("bookFields").hidden=!(kind==="book"||kind==="both");
@@ -801,7 +801,7 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
  }));
  window.addEventListener("popstate",event=>{
   const label=event.state?.rebNav||"Home";
-  if(label==="Upload"){closeUpload();return;}
+  if(label==="Upload"){window.__rebHandlingPopState=true;closeUpload();window.__rebHandlingPopState=false;return;}
   if(document.getElementById("shortsViewer")?.classList.contains("open")){
    document.getElementById("shortsViewer").classList.remove("open");
   }
