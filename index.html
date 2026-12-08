@@ -1679,7 +1679,7 @@ async function renderPost(post){
   playableVideoUrl=signed?.signedUrl||"";
  }
  const {data:contentRecord}=await supabase.from("contents").select("id").eq("legacy_post_id",post.id).maybeSingle();
- const detailAssets={};let hasPaidAccess=false;
+ const detailAssets={};let hasPaidAccess=!!(post.video_path&&!post.video_url&&playableVideoUrl);
  if(contentRecord?.id){
   const {data:fileRows,error:fileError}=await supabase.from("content_files").select("bucket_id,storage_path,original_filename,mime_type,file_role").eq("content_id",contentRecord.id);
   if(fileError)console.warn("Could not load content file metadata:",fileError.message);
