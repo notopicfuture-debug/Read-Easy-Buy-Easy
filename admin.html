@@ -150,6 +150,7 @@ button.secondary{background:#edf3ff!important;color:#214477!important;border:1px
 <button data-admin-tab="roles">Admin Roles</button>
 <button data-admin-tab="system">System Management</button>
 <button data-admin-tab="health">Platform Health</button>
+<button data-admin-tab="test-mode">Test Mode</button>
 <button data-admin-tab="settings">Settings</button>
 <button data-admin-tab="security">Admin Security</button>
 </nav>
@@ -206,6 +207,15 @@ button.secondary{background:#edf3ff!important;color:#214477!important;border:1px
 <section class="panel admin-section" id="tab-health" hidden>
  <div class="row"><h2>Platform Health</h2><button class="secondary" id="refreshHealth">Run Checks</button></div>
  <div class="health-chip" id="healthOverall">Awaiting checks</div><div class="module-grid" id="healthChecks"></div><div class="status" id="healthStatus"></div>
+</section>
+
+<section class="panel admin-section" id="tab-test-mode" hidden>
+ <div class="row"><h2>Read-only Functional Test Mode</h2><button class="secondary" id="refreshTestMode" type="button">Run Checks</button></div>
+ <p class="section-note">Owner-only diagnostics for the live platform. These checks only read Supabase data. They do not publish content, upload files, create likes/comments/shares/connections, or start payments.</p>
+ <div class="health-chip" id="testModeOverall">Awaiting checks</div>
+ <div class="module-grid" id="testModeChecks"></div>
+ <div class="status" id="testModeStatus" role="status" aria-live="polite"></div>
+ <p class="section-note"><a href="index.html" target="_blank" rel="noopener">Open the main website in a new tab</a> to manually check its visible player and controls. A successful database check does not prove that a video can play or that a button's write action works.</p>
 </section>
 
 <section class="panel admin-section" id="tab-security" hidden><h2>Admin Security</h2><p class="section-note">Owner access is verified by Supabase.</p><div class="result"><div class="kv"><span>Signed-in account</span><strong id="securityEmail">—</strong></div><div class="kv"><span>Admin verification</span><strong>Verified by Supabase</strong></div><div class="kv"><span>Access control</span><strong>Row Level Security</strong></div></div><p class="section-note">Only the Owner can approve admin access.</p><div class="row"><h3>Pending Admin Requests</h3><button class="secondary" id="refreshAdminRequests">Refresh Requests</button></div><div class="status" id="adminRequestsStatus"></div><div class="table-wrap" id="adminRequestsTable"></div><h3>Current Admin Accounts</h3><div class="status" id="adminDirectoryStatus"></div><div class="table-wrap" id="adminDirectoryTable"></div><h3>Recent Moderation Actions</h3><div class="status" id="auditStatus"></div><div class="table-wrap" id="auditTable"></div></section>
@@ -473,6 +483,60 @@ async function loadHealth(){
  $("healthOverall").textContent=ok===checks.length?"Services responding":"Some checks need attention";
  status("healthStatus",ok+" of "+checks.length+" database checks succeeded. This is not a full uptime or performance monitor.");
 }
+async function runTestMode(){
+ const host=$("testModeChecks");
+ host.replaceChildren();
+ $("testModeOverall").textContent="Checking…";
+ status("testModeStatus","Running read-only checks. No user actions or data writes will be performed.");
+ let passed=0,failed=0,warnings=0;
+ function result(label,detail,state){
+  const card=document.createElement("article");card.className="module-card";
+  card.append(safe("h3",label),safe("p",detail),safe("span",state==="pass"?"Operational":state==="warning"?"Needs Attention":"Failed","module-status"+(state==="pass"?"":" pending")));
+  host.append(card);
+  if(state==="pass")passed++;else if(state==="warning")warnings++;else failed++;
+ }
+ try{
+  const {data:{session},error:sessionError}=await supabase.auth.getSession();
+  if(sessionError||!session?.user)result("Admin session",sessionError?.message||"No signed-in session found.","fail");
+  else result("Admin session","Signed in. User ID: "+session.user.id,"pass");
+  const {data:role,error:roleError}=await supabase.rpc("get_my_admin_role");
+  if(roleError||role!=="owner")result("Owner authorization",roleError?.message||("Current role: "+(role||"none")+". Owner role is required."),"fail");
+  else result("Owner authorization","Supabase verified the Owner / Super Admin role.","pass");
+  const tables=[
+   ["content_posts","Main feed posts"],["contents","Legacy content index"],["creator_pages","Creator pages"],
+   ["content_likes","Likes"],["content_comments","Comments"],["content_shares","Shares"],["connections","Connectors"],
+   ["watch_history","Watch history"],["saved_items","Saved items"],["user_activity","User activity"],
+   ["user_content_activity","Content watch events"],["content_files","Uploaded content files"],
+   ["videos","Video records"],["books","Book records"],["courses","Course records"],
+   ["digital_products","Digital product records"],["categories","Database categories"]
+  ];
+  const checks=await Promise.all(tables.map(async ([table,label])=>{
+   const {count,error}=await supabase.from(table).select("*",{head:true,count:"exact"});
+   return {table,label,count,error};
+  }));
+  for(const item of checks){
+   if(item.error)result(item.label,"Database read failed: "+item.error.message,"fail");
+   else result(item.label,"Read-only query succeeded. Visible records: "+(item.count??0),"pass");
+  }
+  const {data:posts,error:postsError}=await supabase.from("content_posts").select("content_type,video_url,video_path").limit(500);
+  if(postsError)result("Feed content types","Could not inspect content types: "+postsError.message,"fail");
+  else{
+   const counts={};(posts||[]).forEach(p=>{const k=p.content_type||"Unknown";counts[k]=(counts[k]||0)+1;});
+   const summary=Object.entries(counts).map(([k,v])=>k+": "+v).join(" · ")||"No published feed posts found.";
+   result("Feed content types",summary,posts?.length?"pass":"warning");
+   const media=(posts||[]).filter(p=>["Video","Short","Course"].includes(p.content_type)&&(p.video_url||p.video_path));
+   const videoItems=(posts||[]).filter(p=>["Video","Short"].includes(p.content_type));
+   if(!videoItems.length)result("Video media references","No Video or Short posts are currently available to test.","warning");
+   else if(media.length<videoItems.length)result("Video media references",videoItems.length+" Video/Short post(s) found; only "+media.length+" have a video URL or storage path. Playback itself is not tested here.","warning");
+   else result("Video media references",media.length+" Video/Short post(s) have a URL or storage path. Actual playback still needs browser testing.","pass");
+  }
+ }catch(error){result("Test runner",error.message||"Unexpected test error.","fail");}
+ const total=passed+failed+warnings;
+ $("testModeOverall").textContent=failed?"Checks completed · "+failed+" failed":warnings?"Checks completed · "+warnings+" need attention":"All checks passed";
+ status("testModeStatus",passed+" passed · "+warnings+" need attention · "+failed+" failed. Completed "+new Date().toLocaleString()+". All checks were read-only.");
+}
+$("refreshTestMode").addEventListener("click",runTestMode);
+
 $("refreshAnalytics").addEventListener("click",loadAnalytics);
 $("refreshCopyright").addEventListener("click",loadCopyright);
 $("refreshActivity").addEventListener("click",loadActivity);
@@ -483,13 +547,13 @@ $("exportCurrent").addEventListener("click",exportCurrentTable);
 $("refreshHealth").addEventListener("click",loadHealth);
 
 function applyRoleUI(){
- const allowed={owner:["overview","users","content","reports","finance","analytics","copyright","activity","notifications","roles","system","health","settings","security"],user_management_admin:["users","activity"],content_admin:["content","copyright"],finance_admin:["finance"],support_admin:["reports","notifications"],analytics_admin:["overview","analytics"]};
+ const allowed={owner:["overview","users","content","reports","finance","analytics","copyright","activity","notifications","roles","system","health","test-mode","settings","security"],user_management_admin:["users","activity"],content_admin:["content","copyright"],finance_admin:["finance"],support_admin:["reports","notifications"],analytics_admin:["overview","analytics"]};
  const tabs=allowed[currentAdminRole]||[];
  document.querySelectorAll("[data-admin-tab]").forEach(b=>{b.hidden=!tabs.includes(b.dataset.adminTab)});
  $("ownerUserSearchPanel").hidden=currentAdminRole!=="owner";
  $("ownerMonetizationPanel").hidden=currentAdminRole!=="owner";
 }
-function activateTab(name){const allowed={owner:["overview","users","content","reports","finance","analytics","copyright","activity","notifications","roles","system","health","settings","security"],user_management_admin:["users","activity"],content_admin:["content","copyright"],finance_admin:["finance"],support_admin:["reports","notifications"],analytics_admin:["overview","analytics"]};if(!(allowed[currentAdminRole]||[]).includes(name))return;document.querySelectorAll("[data-admin-tab]").forEach(b=>b.classList.toggle("active",b.dataset.adminTab===name));document.querySelectorAll(".admin-section").forEach(p=>p.hidden=p.id!=="tab-"+name);if(name==="overview")loadOverview();if(name==="users"&&(currentAdminRole==="owner"||currentAdminRole==="user_management_admin"))loadUsers();if(name==="content"&&(currentAdminRole==="owner"||currentAdminRole==="content_admin"))loadContent();if(name==="reports"&&(currentAdminRole==="owner"||currentAdminRole==="support_admin"))loadReports();if(name==="finance"&&(currentAdminRole==="owner"||currentAdminRole==="finance_admin"))loadFinance();if(name==="settings"&&currentAdminRole==="owner"){loadSettings();loadCategories()}if(name==="security"&&currentAdminRole==="owner"){ $("securityEmail").textContent="Verified";loadAdminRequests();loadAdminDirectory();loadAudit()}if(name==="analytics")loadAnalytics();if(name==="copyright")loadCopyright();if(name==="activity")loadActivity();if(name==="notifications")loadNotifications();if(name==="roles"&&currentAdminRole==="owner")loadRoles();if(name==="system")loadSystem();if(name==="health")loadHealth()}
+function activateTab(name){const allowed={owner:["overview","users","content","reports","finance","analytics","copyright","activity","notifications","roles","system","health","test-mode","settings","security"],user_management_admin:["users","activity"],content_admin:["content","copyright"],finance_admin:["finance"],support_admin:["reports","notifications"],analytics_admin:["overview","analytics"]};if(!(allowed[currentAdminRole]||[]).includes(name))return;document.querySelectorAll("[data-admin-tab]").forEach(b=>b.classList.toggle("active",b.dataset.adminTab===name));document.querySelectorAll(".admin-section").forEach(p=>p.hidden=p.id!=="tab-"+name);if(name==="overview")loadOverview();if(name==="users"&&(currentAdminRole==="owner"||currentAdminRole==="user_management_admin"))loadUsers();if(name==="content"&&(currentAdminRole==="owner"||currentAdminRole==="content_admin"))loadContent();if(name==="reports"&&(currentAdminRole==="owner"||currentAdminRole==="support_admin"))loadReports();if(name==="finance"&&(currentAdminRole==="owner"||currentAdminRole==="finance_admin"))loadFinance();if(name==="settings"&&currentAdminRole==="owner"){loadSettings();loadCategories()}if(name==="security"&&currentAdminRole==="owner"){ $("securityEmail").textContent="Verified";loadAdminRequests();loadAdminDirectory();loadAudit()}if(name==="analytics")loadAnalytics();if(name==="copyright")loadCopyright();if(name==="activity")loadActivity();if(name==="notifications")loadNotifications();if(name==="roles"&&currentAdminRole==="owner")loadRoles();if(name==="system")loadSystem();if(name==="health")loadHealth();if(name==="test-mode"&&currentAdminRole==="owner")runTestMode()}
 document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>activateTab(b.dataset.adminTab)));
 $("refreshOverview").addEventListener("click",loadOverview);$("refreshUsers").addEventListener("click",loadUsers);$("searchDirectory").addEventListener("click",loadUsers);$("directorySearch").addEventListener("keydown",e=>{if(e.key==="Enter")loadUsers()});
 $("refreshContent").addEventListener("click",loadContent);$("searchContent").addEventListener("click",loadContent);$("contentSearch").addEventListener("keydown",e=>{if(e.key==="Enter")loadContent()});
