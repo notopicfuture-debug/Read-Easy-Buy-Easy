@@ -1522,7 +1522,7 @@ const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnq
 let socialUser=null,remotePosts=[],loadingPosts=false;const feedRoot=document.getElementById("homeFeed");
 const count=async(table,id)=>{const {count,error}=await supabase.from(table).select("id",{count:"exact",head:true}).eq("post_id",id);if(error)throw error;return count||0;};
 async function publishItems(items){
- const createdPosts=[],createdContentIds=[],uploadedObjects=[];
+ const createdPosts=[],createdContentIds=[],createdCourseIds=[],uploadedObjects=[];
  const {data:{session},error:sessionError}=await supabase.auth.getSession();
  if(sessionError)throw sessionError;
  socialUser=session?.user||null;
@@ -1593,6 +1593,12 @@ async function publishItems(items){
     if(!paidVideo)update.video_url=video.url;
     const {error:updateVideoError}=await supabase.from("content_posts").update(update).eq("id",post.id).eq("user_id",socialUser.id);
     if(updateVideoError)throw updateVideoError;
+    const {data:videoRow,error:videoRowError}=await supabase.from("videos").insert({
+     content_id:contentId,owner_id:socialUser.id,storage_path:video.path,
+     external_video_url:video.url||null,aspect_ratio:item.type==="Short"?"9:16":"16:9"
+    }).select("id").single();
+    if(videoRowError)throw videoRowError;
+    files.videoRecordId=videoRow.id;
    }
    if(item.pdfFile){
     files.bookPdf=await uploadAsset(post.id,contentId,item.pdfFile,"book_pdf",isPaidBook,false);
@@ -1610,8 +1616,14 @@ async function publishItems(items){
     files.courseMaterial=await uploadAsset(post.id,contentId,item.materialFile,"course_material",false,false);
    }
    if(item.type==="Course"){
-    const {error:courseError}=await supabase.from("courses").insert({content_id:contentId,owner_id:socialUser.id,total_lessons:item.videoFile?1:0});
+    const {data:courseRow,error:courseError}=await supabase.from("courses").insert({content_id:contentId,owner_id:socialUser.id,total_lessons:1}).select("id").single();
     if(courseError)throw courseError;
+    createdCourseIds.push(courseRow.id);
+    const {error:lessonError}=await supabase.from("course_lessons").insert({
+     course_id:courseRow.id,owner_id:socialUser.id,title:(item.title||"Course")+" · Lesson 1",
+     description:item.desc||"",video_id:files.videoRecordId,lesson_order:1,is_preview:false
+    });
+    if(lessonError)throw lessonError;
    }
    if(item.previewFile){
     files.preview=await uploadAsset(post.id,contentId,item.previewFile,"free_preview",false,false);
@@ -1628,6 +1640,10 @@ async function publishItems(items){
   if(createdContentIds.length){
    const {error:contentPublishError}=await supabase.from("contents").update({status:"published",published_at:new Date().toISOString()}).in("id",createdContentIds).eq("owner_id",socialUser.id);
    if(contentPublishError)throw contentPublishError;
+  }
+  if(createdCourseIds.length){
+   const {error:lessonPublishError}=await supabase.from("course_lessons").update({is_preview:true}).in("course_id",createdCourseIds).eq("owner_id",socialUser.id);
+   if(lessonPublishError)throw lessonPublishError;
   }
   if(createdPosts.length){
    const {error:publishError}=await supabase.from("content_posts").update({is_published:true}).in("id",createdPosts).eq("user_id",socialUser.id);
