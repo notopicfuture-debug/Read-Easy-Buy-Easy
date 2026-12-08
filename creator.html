@@ -89,7 +89,7 @@ img{filter:drop-shadow(0 10px 18px #0004)}
  </form>
 </section>
 <div id="creatorDashboard" class="hidden">
-<div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><a href="profile.html">← My Profile</a></div>
+<div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><div class="action-row"><a href="index.html" id="creatorBackLink">← Back</a><button type="button" class="secondary" id="creatorLogout">↪ Log Out</button></div></div>
 <section class="panel" style="padding:0;overflow:hidden">
  <label for="editPageCover" class="cover-upload-box" style="border:0;border-radius:0;height:150px" aria-label="Change cover photo">
   <img id="creatorCoverPreview" class="preview-cover" alt="Creator cover photo">
@@ -186,6 +186,19 @@ if(location.hash==="#wallet")showTab("wallet");
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
 const el=id=>document.getElementById(id);const fmt=n=>Number(n||0).toLocaleString();
+el("creatorBackLink")?.addEventListener("click",event=>{
+ event.preventDefault();
+ if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1)history.back();
+ else location.assign("index.html");
+});
+el("creatorLogout")?.addEventListener("click",async()=>{
+ const button=el("creatorLogout");button.disabled=true;button.textContent="Signing out…";
+ try{
+  const {error}=await supabase.auth.signOut();if(error)throw error;
+  try{sessionStorage.removeItem("reb.pendingUpload");}catch{}
+  location.replace("index.html");
+ }catch(error){alert("Sign-out failed: "+error.message);button.disabled=false;button.textContent="↪ Log Out";}
+});
 // All creator wallet accounting is denominated in USD. Local currency is an estimated payout display only.
 const walletAmountsUSD={totalEarnings:null,available:0,pending:null,withdrawn:null,productSales:0,adsIncome:0};
 const payoutCurrencyByCountry={BD:"BDT",IN:"INR",US:"USD",GB:"GBP",PK:"PKR",LK:"LKR",NP:"NPR",AE:"AED",SA:"SAR",MY:"MYR",SG:"SGD",CA:"CAD",AU:"AUD",NZ:"NZD",DE:"EUR",FR:"EUR",ES:"EUR",IT:"EUR",NL:"EUR",JP:"JPY",BR:"BRL",NG:"NGN",ZA:"ZAR",KE:"KES",GH:"GHS"};
