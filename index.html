@@ -1534,7 +1534,7 @@ async function publishItems(items){
   const {data:record,error:recordError}=await supabase.from("content_files").insert({
    content_id:contentId,owner_id:socialUser.id,bucket_id:bucket,storage_path:path,
    original_filename:file.name||role+"."+ext,mime_type:file.type||null,
-   file_size_bytes:file.size||0,file_role:role,is_downloadable:!thumbnail&&role!=="free_preview"
+   file_size_bytes:file.size||0,file_role:role,is_downloadable:["book_pdf","course_material","digital_product_file"].includes(role)
   }).select("id").single();
   if(recordError)throw recordError;
   const publicUrl=isPaid?"":supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
