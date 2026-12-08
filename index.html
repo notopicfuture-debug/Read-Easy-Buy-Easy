@@ -1625,6 +1625,10 @@ async function publishItems(items){
     if(productError)throw productError;
    }
   }
+  if(createdContentIds.length){
+   const {error:contentPublishError}=await supabase.from("contents").update({status:"published",published_at:new Date().toISOString()}).in("id",createdContentIds).eq("owner_id",socialUser.id);
+   if(contentPublishError)throw contentPublishError;
+  }
   if(createdPosts.length){
    const {error:publishError}=await supabase.from("content_posts").update({is_published:true}).in("id",createdPosts).eq("user_id",socialUser.id);
    if(publishError)throw publishError;
