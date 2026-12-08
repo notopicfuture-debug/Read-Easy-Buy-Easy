@@ -916,7 +916,7 @@ document.getElementById("closeDetail").addEventListener("click",closeDetails);do
 const uploadOverlay=document.getElementById("uploadOverlay"),uploadOptions=document.getElementById("uploadOptions"),uploadForm=document.getElementById("uploadForm"),uploadCategoryBar=document.getElementById("uploadCategoryBar");
 let uploadKind="";const localUploadKey="reb_uploaded_content_v1";
 let uploadPageScrollY=0;
-function openUpload(){if(document.getElementById("detailOverlay")?.classList.contains("open"))closeDetails();if(document.getElementById("shortsViewer")?.classList.contains("open"))closeShortsViewer();setRadialOpen(false);if(!document.body.classList.contains("upload-modal-open")&&!document.body.classList.contains("upload-category-open")){uploadPageScrollY=window.scrollY||window.pageYOffset||0;document.body.style.setProperty("--upload-lock-top",`-${uploadPageScrollY}px`);}document.body.classList.remove("upload-modal-open");document.body.classList.add("upload-category-open");uploadForm.classList.remove("open");uploadOptions.style.display="grid";uploadCategoryBar.classList.add("open");uploadOverlay.classList.remove("open");}
+function openUpload(){if(document.getElementById("detailOverlay")?.classList.contains("open"))closeDetails();if(document.getElementById("shortsViewer")?.classList.contains("open"))window.dispatchEvent(new Event("reb:close-shorts"));setRadialOpen(false);if(!document.body.classList.contains("upload-modal-open")&&!document.body.classList.contains("upload-category-open")){uploadPageScrollY=window.scrollY||window.pageYOffset||0;document.body.style.setProperty("--upload-lock-top",`-${uploadPageScrollY}px`);}document.body.classList.remove("upload-modal-open");document.body.classList.add("upload-category-open");uploadForm.classList.remove("open");uploadOptions.style.display="grid";uploadCategoryBar.classList.add("open");uploadOverlay.classList.remove("open");}
 function beginUploadForm(){document.body.classList.remove("upload-category-open");if(!document.body.classList.contains("upload-modal-open")){uploadPageScrollY=window.scrollY||window.pageYOffset||0;document.body.style.setProperty("--upload-lock-top",`-${uploadPageScrollY}px`);document.body.classList.add("upload-modal-open");}uploadCategoryBar.classList.remove("open");uploadOverlay.classList.add("open");uploadOptions.style.display="none";}
 function closeUpload(){const wasLocked=document.body.classList.contains("upload-modal-open")||document.body.classList.contains("upload-category-open");document.body.classList.remove("upload-category-open","upload-modal-open");uploadOverlay.classList.remove("open");uploadCategoryBar.classList.remove("open");uploadForm.classList.remove("open");uploadOptions.style.display="grid";if(wasLocked){document.body.style.removeProperty("--upload-lock-top");window.scrollTo(0,uploadPageScrollY);}if(history.state?.rebNav==="Upload"&&!window.__rebHandlingPopState)history.back();}
 function returnToUploadCategories(){uploadOverlay.classList.remove("open");uploadForm.classList.remove("open");document.body.classList.remove("upload-modal-open");document.body.classList.add("upload-category-open");document.body.style.setProperty("--upload-lock-top",`-${uploadPageScrollY}px`);uploadOptions.style.display="grid";uploadCategoryBar.classList.add("open");}
@@ -1168,7 +1168,7 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
   /* Close an opened book/video/product detail layer before changing the main view. */
   if(document.getElementById("detailOverlay")?.classList.contains("open"))closeDetails();
   if((uploadOverlay.classList.contains("open")||uploadCategoryBar.classList.contains("open"))&&label!=="Upload")closeUpload();
-  if(document.getElementById("shortsViewer")?.classList.contains("open")&&label!=="Shorts")closeShortsViewer();
+  if(document.getElementById("shortsViewer")?.classList.contains("open")&&label!=="Shorts")window.dispatchEvent(new Event("reb:close-shorts"));
   updateRadialToggleIcon();
   if(label==="Profile"){
    /* Existing creator pages open directly from the Profile button. */
@@ -1434,6 +1434,7 @@ let shortFeedRows=[],shortProfileMap={},shortFilterTerm="",shortObserver=null;
 const shortsViewer=document.getElementById("shortsViewer"),shortsScroll=document.getElementById("shortsScroll");
 function shortProfileUrl(uid){return "user.html?id="+encodeURIComponent(uid);}
 function closeShortsViewer(){shortsViewer.classList.remove("open");document.body.classList.remove("shorts-open");if(shortObserver)shortObserver.disconnect();shortsScroll.replaceChildren();}
+ window.addEventListener("reb:close-shorts",closeShortsViewer);
 async function openShortsViewer(){
  shortsViewer.classList.add("open");document.body.classList.add("shorts-open");shortsScroll.replaceChildren();
  const loading=document.createElement("div");loading.className="short-empty";loading.textContent="Loading Shorts…";shortsScroll.append(loading);
