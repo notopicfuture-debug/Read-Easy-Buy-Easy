@@ -1208,6 +1208,34 @@ history.replaceState({rebNav:label},"","#view="+encodeURIComponent(label.toLower
   applyNavView(label);
  });
 
+ /* Resume the last screen only when the browser restores a backgrounded tab.
+    A deliberate refresh always starts from Home. */
+ const rebResumeKey="reb_resume_nav_v1";
+ const rebNavigationType=performance.getEntriesByType("navigation")[0]?.type||"navigate";
+ if(rebNavigationType==="reload"){
+  try{sessionStorage.removeItem(rebResumeKey);}catch{}
+  history.replaceState({rebNav:"Home"},"",location.pathname+location.search);
+  applyNavView("Home");
+ }else{
+  let savedNav="";
+  try{savedNav=sessionStorage.getItem(rebResumeKey)||"";}catch{}
+  if(savedNav){
+   try{sessionStorage.removeItem(rebResumeKey);}catch{}
+   if(["Home","Books","Courses","Digital Products","Videos","Shorts"].includes(savedNav)){
+    history.replaceState({rebNav:savedNav},"",location.pathname+location.search+"#view="+encodeURIComponent(savedNav.toLowerCase().replace(/\\s+/g,"-")));
+    applyNavView(savedNav);
+   }
+  }
+ }
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){
+   const active=radialNav.querySelector(".radial-item.active")?.dataset.label||"Home";
+   try{sessionStorage.setItem(rebResumeKey,active);}catch{}
+  }else{
+   try{sessionStorage.removeItem(rebResumeKey);}catch{}
+  }
+ });
+
  /* Horizontal swipe changes the eight main navigation destinations.
     Category rails keep native horizontal scrolling; vertical page scrolling remains unchanged. */
  let rebSwipeStart=null,rebSwipeConsumed=false;
