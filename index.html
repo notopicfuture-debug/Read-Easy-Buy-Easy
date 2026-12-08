@@ -1306,7 +1306,7 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
   else if(label==="Videos"){activeFeedFilter="Video";renderHomeFeed();}
   else if(label==="Shorts"){activeFeedFilter="Shorts";renderHomeFeed();window.dispatchEvent(new Event("reb:open-shorts"));}
   const saved=navScreenStates[label];
-  requestAnimationFrame(()=>{if(saved&&Number.isFinite(saved.scrollY))window.scrollTo({top:saved.scrollY,behavior:"instant"});});
+  requestAnimationFrame(()=>{if(saved&&Number.isFinite(saved.scrollY))window.scrollTo(0,saved.scrollY);});
  }
  const initialNavState={rebNav:"Home"};
  if(!history.state||!history.state.rebNav)history.replaceState(initialNavState,"",location.href);
