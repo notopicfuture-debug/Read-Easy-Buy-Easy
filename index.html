@@ -1113,7 +1113,7 @@ function chooseUpload(kind){
  }
  document.getElementById("standaloneCoursePriceField").hidden=kind==="both"||kind==="course";
  document.getElementById("bookCourseFreeNote").hidden=kind!=="both";
- document.getElementById("courseVideoAds").textContent="Free Video · Available Ads Earning";
+ document.getElementById("coursePrice").value="Free";updateAds("coursePrice","courseAds","courseAmount");document.getElementById("courseVideoAds").textContent="Free Video · Available Ads Earning";
  document.getElementById("digitalFields").hidden=kind!=="digital";
  document.getElementById("videoFields").hidden=kind!=="video"&&kind!=="short";
  if(kind==="video"||kind==="short")document.getElementById("uploadIntro").textContent=kind==="video"?"Upload a standard video to your Video feed.":"Upload a short video to your Shorts feed.";
@@ -1122,7 +1122,7 @@ function chooseUpload(kind){
 }
 function updateAds(priceId,noteId,amountId){const paid=document.getElementById(priceId).value==="Paid";document.getElementById(noteId).textContent=paid?"No Ads":"Available Ads Earning";if(amountId){const amount=document.getElementById(amountId);amount.hidden=!paid;amount.required=paid;}}
 document.getElementById("bookPrice").addEventListener("change",()=>updateAds("bookPrice","bookAds","bookAmount"));
-document.getElementById("coursePrice").addEventListener("change",()=>{updateAds("coursePrice","courseAds","courseAmount");document.getElementById("courseVideoAds").textContent=document.getElementById("coursePrice").value==="Paid"?"No Ads":"Available Ads Earning";});
+document.getElementById("coursePrice").addEventListener("change",()=>{document.getElementById("coursePrice").value="Free";updateAds("coursePrice","courseAds","courseAmount");document.getElementById("courseVideoAds").textContent="Free Video · Available Ads Earning";});
 document.getElementById("digitalInventoryMode").addEventListener("change",()=>{
  const mode=document.getElementById("digitalInventoryMode").value;
  const field=document.getElementById("digitalInventoryQuantityField");
