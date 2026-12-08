@@ -184,7 +184,7 @@ if(location.hash==="#wallet")showTab("wallet");
 </script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
-const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
 const el=id=>document.getElementById(id);const fmt=n=>Number(n||0).toLocaleString();
 // All creator wallet accounting is denominated in USD. Local currency is an estimated payout display only.
 const walletAmountsUSD={totalEarnings:null,available:0,pending:null,withdrawn:null,productSales:0,adsIncome:0};
