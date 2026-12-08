@@ -645,6 +645,44 @@ header{padding:5px 8px 3px!important}
 .global-search-shell{margin-bottom:6px!important;padding:7px 9px!important}
 .feed-heading{margin-top:5px!important;margin-bottom:12px!important}
 @media(max-width:380px){.logo{font-size:16px!important;gap:5px!important;padding-left:7px!important}.logo-icon{font-size:22px!important}}
+
+/* Final floating wheel refinement: keep the menu button fixed low and centered. */
+nav.radial-nav .radial-toggle{
+ left:50%!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;top:auto!important;
+ transform:translate(-50%,-50%)!important;filter:brightness(.5) saturate(1.1)!important;
+ transition:filter .22s ease,box-shadow .22s ease,transform .18s ease!important;
+}
+nav.radial-nav .radial-item{
+ left:50%!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;top:auto!important;
+}
+/* Eight destinations fan out as a circular wheel above the fixed center button. */
+.radial-item:nth-child(1){--x:0px;--y:-205px}
+.radial-item:nth-child(2){--x:-145px;--y:-58px}
+.radial-item:nth-child(3){--x:-112px;--y:-112px}
+.radial-item:nth-child(4){--x:-58px;--y:-150px}
+.radial-item:nth-child(5){--x:58px;--y:-150px}
+.radial-item:nth-child(6){--x:112px;--y:-112px}
+.radial-item:nth-child(7){--x:145px;--y:-58px}
+.radial-item:nth-child(8){--x:0px;--y:-265px}
+nav.radial-nav.open .radial-toggle{filter:brightness(1) saturate(1.2)!important}
+body.is-scrolling nav.radial-nav .radial-toggle{
+ filter:brightness(1) saturate(1.2)!important;
+ box-shadow:inset 0 3px 5px #ffffffed,inset 0 -6px 9px #002f8b9c,0 4px 0 #063b91,0 8px 0 #03245f,0 12px 24px #000b,0 0 34px #20baffff!important;
+}
+body:not(.is-scrolling) nav.radial-nav:not(.open) .radial-toggle{filter:brightness(.5) saturate(1.1)!important}
+nav.radial-nav.open .radial-item{
+ filter:brightness(1.15) saturate(1.2)!important;
+ box-shadow:inset 0 2px 5px #ffffffed,inset 0 -5px 8px #0043a9a8,0 3px 0 #06439b,0 6px 0 #032b70,0 9px 17px #000b,0 0 24px #19baffed!important;
+}
+@media(max-width:380px){
+ .radial-item:nth-child(2){--x:-125px;--y:-52px}
+ .radial-item:nth-child(3){--x:-98px;--y:-102px}
+ .radial-item:nth-child(4){--x:-50px;--y:-138px}
+ .radial-item:nth-child(5){--x:50px;--y:-138px}
+ .radial-item:nth-child(6){--x:98px;--y:-102px}
+ .radial-item:nth-child(7){--x:125px;--y:-52px}
+}
+
 </style>
 </head>
 <body>
