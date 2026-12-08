@@ -53,7 +53,7 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 </style>
 </head>
 <body><main>
-<div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><a href="index.html">← Home</a></div>
+<div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><a id="profileHomeLink" href="./index.html" role="button">← Home</a></div>
 
 <section class="panel center" id="signedOut">
 <h1 style="font-size:22px;margin:4px 0 7px">Your Profile</h1>
@@ -121,6 +121,7 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 <p id="status" role="status" aria-live="polite"></p>
 </main>
 <script>
+document.getElementById("profileHomeLink").addEventListener("click",function(event){event.preventDefault();window.location.assign(new URL("./index.html",window.location.href).href);});
 const historyTab=document.getElementById("historyTab"),savedTab=document.getElementById("savedTab");
 historyTab.addEventListener("click",()=>{historyTab.classList.add("active");savedTab.classList.remove("active");historyTab.setAttribute("aria-selected","true");savedTab.setAttribute("aria-selected","false");document.getElementById("historyPanel").classList.remove("hidden");document.getElementById("savedPanel").classList.add("hidden");});
 savedTab.addEventListener("click",()=>{savedTab.classList.add("active");historyTab.classList.remove("active");savedTab.setAttribute("aria-selected","true");historyTab.setAttribute("aria-selected","false");document.getElementById("savedPanel").classList.remove("hidden");document.getElementById("historyPanel").classList.add("hidden");});
