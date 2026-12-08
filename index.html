@@ -780,6 +780,36 @@ html body.is-scrolling nav#mainRadialNav .radial-toggle{bottom:220px!important;t
  html body nav#mainRadialNav .radial-item:nth-child(6){--x:-122px;--y:28px}
  html body nav#mainRadialNav .radial-item:nth-child(7){--x:-100px;--y:-78px}
 }
+
+/* Bottom-centered menu with a wide bow-shaped navigation arc. */
+html body nav#mainRadialNav .radial-toggle{
+ bottom:34px!important;
+ transform:translate(-50%,50%)!important;
+}
+html body nav#mainRadialNav.open .radial-toggle{bottom:34px!important}
+html body nav#mainRadialNav .radial-item{bottom:34px!important}
+html body nav#mainRadialNav.open .radial-item{
+ transform:translate(calc(-50% + var(--x)),calc(50% + var(--y))) scale(1)!important;
+}
+/* Seven buttons form one smooth upward arc from the left edge to the right edge. */
+html body nav#mainRadialNav .radial-item:nth-child(1){--x:-150px;--y:-42px}
+html body nav#mainRadialNav .radial-item:nth-child(2){--x:-105px;--y:-91px}
+html body nav#mainRadialNav .radial-item:nth-child(3){--x:-55px;--y:-121px}
+html body nav#mainRadialNav .radial-item:nth-child(4){--x:0px;--y:-132px}
+html body nav#mainRadialNav .radial-item:nth-child(5){--x:55px;--y:-121px}
+html body nav#mainRadialNav .radial-item:nth-child(6){--x:105px;--y:-91px}
+html body nav#mainRadialNav .radial-item:nth-child(7){--x:150px;--y:-42px}
+html body.is-scrolling nav#mainRadialNav .radial-toggle{bottom:34px!important}
+@media(max-width:380px){
+ html body nav#mainRadialNav .radial-item{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important}
+ html body nav#mainRadialNav .radial-item:nth-child(1){--x:-137px;--y:-35px}
+ html body nav#mainRadialNav .radial-item:nth-child(2){--x:-96px;--y:-78px}
+ html body nav#mainRadialNav .radial-item:nth-child(3){--x:-50px;--y:-104px}
+ html body nav#mainRadialNav .radial-item:nth-child(4){--x:0px;--y:-114px}
+ html body nav#mainRadialNav .radial-item:nth-child(5){--x:50px;--y:-104px}
+ html body nav#mainRadialNav .radial-item:nth-child(6){--x:96px;--y:-78px}
+ html body nav#mainRadialNav .radial-item:nth-child(7){--x:137px;--y:-35px}
+}
 </style>
 </head>
 <body>
