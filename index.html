@@ -1564,7 +1564,7 @@ authEl("authSignOutButton").addEventListener("click",async()=>{
 const {data:{session},error}=await authClient.auth.getSession();
 if(error)authStatus.textContent="Could not verify login: "+error.message;
 setAuthUser(session?.user||null);
-if(session?.user)void routeAfterAuthentication(session.user);
+// Existing sessions stay on the page the user opened; redirect only after a fresh sign-in.
 authClient.auth.onAuthStateChange((event,session)=>{
  setAuthUser(session?.user||null);
  if(event==="SIGNED_IN"&&session?.user)void routeAfterAuthentication(session.user);
