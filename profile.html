@@ -50,6 +50,29 @@ a{color:#83f4ed;text-shadow:0 0 14px #69e9e955}
 img{filter:drop-shadow(0 10px 18px #0004)}
 @media(max-width:650px){.thumb{border-radius:18px!important}nav{border-radius:20px 20px 0 0!important}}
 
+
+/* Profile refresh: consistent premium glass cards */
+body{background:radial-gradient(ellipse at 12% 0%,#24456e 0,transparent 35%),radial-gradient(ellipse at 95% 12%,#482b69 0,transparent 32%),linear-gradient(145deg,#081222,#111c34)!important;padding:14px 14px 44px!important}
+main{width:min(900px,100%)!important}
+.top{position:sticky;top:0;z-index:40;padding:10px 0!important;background:#0b1628dc;backdrop-filter:blur(18px);border-radius:0 0 16px 16px}
+.panel{background:linear-gradient(145deg,#ffffff17,#ffffff08)!important;border:1px solid #b9dcff40!important;border-radius:20px!important;padding:clamp(15px,3vw,22px)!important;box-shadow:inset 0 1px #ffffff30,0 12px 28px #0003!important}
+.profile-head,.creator-link,.connection-stat,.tab,.media-empty{border-radius:16px!important}
+.creator-link{background:linear-gradient(120deg,#123e51,#25335c)!important;border:1px solid #7de9df66!important;box-shadow:0 12px 25px #0003}
+.connection-stat{background:#ffffff0d!important;border:1px solid #b9dcff35!important}
+button{border-radius:12px!important;transition:transform .18s,filter .18s!important}
+button:active{transform:scale(.98)}
+input,textarea{border-radius:12px!important;background:#ffffff0d!important;border:1px solid #b9dcff50!important}
+#rebThemeToggle{padding:8px 12px!important;border:1px solid #b9dcff55!important;border-radius:12px!important;background:#ffffff16!important;color:#fff!important;font-size:17px!important}
+body[data-theme="light"]{color-scheme:light;background:linear-gradient(145deg,#f4f7fc,#eaf0fb)!important;color:#172033!important}
+body[data-theme="light"] .top{background:#f4f7fce8}
+body[data-theme="light"] .panel,body[data-theme="light"] .creator-link,body[data-theme="light"] .connection-stat,body[data-theme="light"] .media-empty{background:#fff!important;border-color:#dbe4f0!important;color:#172033!important;box-shadow:0 8px 24px #1e3a5f12!important}
+body[data-theme="light"] h1,body[data-theme="light"] h2,body[data-theme="light"] h3{color:#172033!important;-webkit-text-fill-color:#172033}
+body[data-theme="light"] p,body[data-theme="light"] .muted,body[data-theme="light"] .email,body[data-theme="light"] .bio{color:#64748b!important}
+body[data-theme="light"] input,body[data-theme="light"] textarea{background:#fff!important;color:#172033!important;border-color:#d5deeb!important}
+body[data-theme="light"] button,body[data-theme="light"] .tab{color:#334155!important;background:#f1f5f9!important;border-color:#dbe3ee!important}
+body[data-theme="light"] .tab.active{background:#d9f5f0!important;color:#087f72!important;border-color:#8bd9cc!important}
+body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff!important}
+
 </style>
 </head>
 <body><main>
@@ -270,4 +293,16 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
  if(event==="SIGNED_IN"&&nextSession?.user)continuePendingUpload();
 });
 </script>
+
+<script>
+(function(){
+ const body=document.body,host=document.querySelector(".top")||document.querySelector("header")||document.querySelector("main");
+ if(!host)return;
+ const button=document.createElement("button");button.type="button";button.id="rebThemeToggle";button.setAttribute("aria-label","Switch color theme");
+ const apply=value=>{body.dataset.theme=value;button.textContent=value==="light"?"☀️":"🌙";button.setAttribute("aria-label",value==="light"?"Switch to dark theme":"Switch to light theme");try{localStorage.setItem("reb-theme",value);}catch{}};
+ let initial="dark";try{initial=localStorage.getItem("reb-theme")==="light"?"light":"dark";}catch{}
+ apply(initial);host.append(button);button.addEventListener("click",()=>apply(body.dataset.theme==="light"?"dark":"light"));
+})();
+</script>
+
 </body></html>
