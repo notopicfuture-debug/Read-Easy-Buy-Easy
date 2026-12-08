@@ -1457,7 +1457,10 @@ window.addEventListener("reb:open-upload",async()=>{
   const {data:{session:latestSession},error:sessionError}=await supabase.auth.getSession();
   if(sessionError)throw sessionError;
   socialUser=latestSession?.user||null;
-  if(!socialUser){document.getElementById("authOpenButton")?.click();return;}
+  if(!socialUser){
+   try{sessionStorage.setItem("reb.pendingUpload","1");}catch{}
+   document.getElementById("authOpenButton")?.click();return;
+  }
   const {data:creatorPage,error:creatorPageError}=await supabase.from("creator_pages").select("id").eq("user_id",socialUser.id).maybeSingle();
   if(creatorPageError)throw creatorPageError;
   if(!creatorPage){location.href="creator.html?return=upload";return;}
@@ -1476,52 +1479,96 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const authClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
 const authEl=id=>document.getElementById(id);
 const authOverlay=authEl("authOverlay"),authStatus=authEl("authStatus"),authOpen=authEl("authOpenButton");
-function showAuth(open=true){authOverlay.classList.toggle("open",open);if(open)authEl("authEmail").focus();}
+let authRedirectBusy=false;
+function showAuth(open=true){
+ authOverlay.classList.toggle("open",open);
+ if(open&&!authEl("authForm").hidden)authEl("authEmail").focus();
+}
 function setAuthUser(user){
  const photo=user?(user.user_metadata?.avatar_url||user.user_metadata?.picture||user.identities?.[0]?.identity_data?.avatar_url||""):"";
- if(user&&photo){authOpen.innerHTML="";const img=document.createElement("img");img.src=photo;img.alt="Profile";img.referrerPolicy="no-referrer";authOpen.append(img);authOpen.classList.add("has-avatar");}
+ if(user&&photo){authOpen.replaceChildren();const img=document.createElement("img");img.src=photo;img.alt="Profile";img.referrerPolicy="no-referrer";authOpen.append(img);authOpen.classList.add("has-avatar");}
  else if(user){authOpen.textContent="👤";authOpen.classList.add("has-avatar");}
  else{authOpen.textContent="Sign in";authOpen.classList.remove("has-avatar");}
  authOpen.setAttribute("aria-label",user?"Open account options":"Sign in");
  authEl("authSignOutButton").hidden=!user;
  authEl("authForm").hidden=!!user;
  authEl("authGoogleButton").hidden=!!user;
- authEl("authStatus").textContent=user?"Signed in as "+(user.email||"your account"):"";
+ if(!authStatus.textContent||authStatus.textContent.startsWith("Signed in as "))authStatus.textContent=user?"Signed in as "+(user.email||"your account"):"";
 }
-authOpen.addEventListener("click",async()=>{const {data:{user}}=await authClient.auth.getUser();setAuthUser(user);showAuth(true);});
+async function routeAfterAuthentication(user){
+ if(!user||authRedirectBusy)return;
+ let pendingUpload=false;
+ try{pendingUpload=sessionStorage.getItem("reb.pendingUpload")==="1";}catch{}
+ authRedirectBusy=true;
+ try{
+  const {data:page,error}=await authClient.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
+  if(error)throw error;
+  if(page){try{sessionStorage.removeItem("reb.pendingUpload");}catch{}location.replace("creator.html");return;}
+  if(pendingUpload){try{sessionStorage.removeItem("reb.pendingUpload");}catch{}location.replace("creator.html?return=upload");return;}
+ }catch(error){console.warn("Creator page auto-routing unavailable:",error.message);}
+ finally{authRedirectBusy=false;}
+}
+authOpen.addEventListener("click",async()=>{
+ try{
+  const {data:{session},error}=await authClient.auth.getSession();
+  if(error)throw error;
+  setAuthUser(session?.user||null);showAuth(true);
+ }catch(error){authStatus.textContent="Could not check your login: "+error.message;showAuth(true);}
+});
 authEl("authCloseButton").addEventListener("click",()=>showAuth(false));
 authOverlay.addEventListener("click",e=>{if(e.target===authOverlay)showAuth(false);});
 authEl("authGoogleButton").addEventListener("click",async()=>{
- authStatus.textContent="Opening Google sign-in…";
- const {error}=await authClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});
- if(error)authStatus.textContent="Google sign-in failed: "+error.message;
+ authEl("authGoogleButton").disabled=true;authStatus.textContent="Opening Google sign-in…";
+ try{
+  const {error}=await authClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});
+  if(error)throw error;
+ }catch(error){authStatus.textContent="Google sign-in failed: "+error.message;authEl("authGoogleButton").disabled=false;}
 });
 authEl("authForm").addEventListener("submit",async e=>{
  e.preventDefault();const email=authEl("authEmail").value.trim(),password=authEl("authPassword").value;
  authEl("authSignInButton").disabled=true;authEl("authSignUpButton").disabled=true;authStatus.textContent="Signing in…";
  try{
   const {data,error}=await authClient.auth.signInWithPassword({email,password});
-  if(error)throw error;setAuthUser(data.user);authStatus.textContent="Signed in successfully.";showAuth(false);
+  if(error)throw error;
+  setAuthUser(data.user);authStatus.textContent="Signed in successfully.";showAuth(false);
+  await routeAfterAuthentication(data.user);
  }catch(error){authStatus.textContent=error.message||"Sign-in failed.";}
  finally{authEl("authSignInButton").disabled=false;authEl("authSignUpButton").disabled=false;}
 });
 authEl("authSignUpButton").addEventListener("click",async()=>{
  const email=authEl("authEmail").value.trim(),password=authEl("authPassword").value;
  if(!email||password.length<8){authStatus.textContent="Enter a valid email and a password with at least 8 characters.";return;}
- authEl("authSignUpButton").disabled=true;authStatus.textContent="Creating account…";
+ authEl("authSignUpButton").disabled=true;authEl("authSignInButton").disabled=true;authStatus.textContent="Creating account…";
  try{
-  const {data,error}=await authClient.auth.signUp({email,password,options:{emailRedirectTo:location.href}});
+  const {data,error}=await authClient.auth.signUp({email,password,options:{emailRedirectTo:new URL("index.html",location.href).href}});
   if(error)throw error;
-  if(data.session){setAuthUser(data.user);authStatus.textContent="Account created and signed in.";showAuth(false);}
-  else authStatus.textContent="Account created. Check your email to confirm the account, then sign in.";
+  if(data.session&&data.user){
+   setAuthUser(data.user);authStatus.textContent="Account created and signed in.";showAuth(false);
+   await routeAfterAuthentication(data.user);
+  }else{
+   authStatus.textContent="Account created. Supabase requires email confirmation before sign-in. Open the confirmation email, then return here and sign in.";
+  }
  }catch(error){authStatus.textContent=error.message||"Account creation failed.";}
- finally{authEl("authSignUpButton").disabled=false;}
+ finally{authEl("authSignUpButton").disabled=false;authEl("authSignInButton").disabled=false;}
 });
 authEl("authSignOutButton").addEventListener("click",async()=>{
- const {error}=await authClient.auth.signOut();authStatus.textContent=error?"Sign-out failed: "+error.message:"Signed out.";if(!error){setAuthUser(null);showAuth(false);}
+ authEl("authSignOutButton").disabled=true;authStatus.textContent="Signing out…";
+ try{
+  const {error}=await authClient.auth.signOut();if(error)throw error;
+  try{sessionStorage.removeItem("reb.pendingUpload");}catch{}
+  setAuthUser(null);authStatus.textContent="Signed out.";showAuth(false);
+ }catch(error){authStatus.textContent="Sign-out failed: "+error.message;}
+ finally{authEl("authSignOutButton").disabled=false;}
 });
-const {data:{session}}=await authClient.auth.getSession();setAuthUser(session?.user||null);
-authClient.auth.onAuthStateChange((_event,session)=>setAuthUser(session?.user||null));
+const {data:{session},error}=await authClient.auth.getSession();
+if(error)authStatus.textContent="Could not verify login: "+error.message;
+setAuthUser(session?.user||null);
+if(session?.user)void routeAfterAuthentication(session.user);
+authClient.auth.onAuthStateChange((event,session)=>{
+ setAuthUser(session?.user||null);
+ if(event==="SIGNED_IN"&&session?.user)void routeAfterAuthentication(session.user);
+ if(event==="SIGNED_OUT"){try{sessionStorage.removeItem("reb.pendingUpload");}catch{}}
+});
 </script>
 
 
