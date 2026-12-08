@@ -986,20 +986,9 @@ html body nav#mainRadialNav .radial-item:nth-child(8){
  <button class="radial-toggle" id="radialToggle" type="button" aria-label="Open navigation menu" aria-expanded="false"><span aria-hidden="true">✦</span><small>Menu</small></button>
 </nav>
 <script>
-const items=[
- {type:"Book",category:"Education",title:"The Art of Learning",desc:"A practical guide to building skills and learning more effectively.",icon:"📘",colors:["#174d68","#273a78"],creator:"Read Easy Library",views:9850,price:"Free",chapters:[{title:"Chapter 1 · Learning to Learn",text:"Learning is not simply collecting facts. It is a process of asking better questions, practicing with purpose, and reflecting on what changes as we gain experience. A small, consistent effort often creates more progress than a long session without a clear goal."},{title:"Chapter 2 · Build a Daily Practice",text:"A useful learning routine begins with one clear objective. Divide that objective into manageable steps, practice each step, and return to difficult ideas more than once. Rest matters too, because the mind needs time to organize new information and connect it with what we already know."}]},
- {type:"Book",category:"Fiction",title:"Stories That Inspire",desc:"A collection of thoughtful stories for curious readers.",icon:"📚",colors:["#70452e","#873d69"],creator:"Open Pages",views:8420,price:"Free",chapters:[{title:"Chapter 1 · A Small Beginning",text:"On a quiet morning, a small act of kindness changed the direction of an ordinary day. The people in the town did not know that their simple choices would become a story remembered by many."},{title:"Chapter 2 · The Unexpected Friend",text:"Friendship sometimes begins with a conversation between strangers. Listening carefully, offering help, and keeping a promise can turn a brief meeting into a lasting connection."}]},
- {type:"Digital Product",title:"Creator Planner Template",desc:"A ready-to-use digital planner for organizing projects and ideas.",icon:"🗂️",colors:["#225d60","#29447f"],creator:"Studio North",views:9230,price:"Paid"},
- {type:"Digital Product",title:"Modern Presentation Pack",desc:"Editable presentation layouts for work, study and business.",icon:"🎨",colors:["#67418c","#284d83"],creator:"Pixel Works",views:7610,price:"Paid"},
- {type:"Course",title:"Learn Web Design",desc:"A beginner-friendly course covering the foundations of web design.",icon:"💻",colors:["#185b55","#284b88"],creator:"Skill Path",views:11200,price:"Paid"},
- {type:"Course",title:"English Communication",desc:"Build confidence in everyday English conversations.",icon:"🎓",colors:["#805126","#633d83"],creator:"Learning Hub",views:10600,price:"Free"},
- {type:"Book",category:"Technology",title:"A Beginner's Guide to AI",desc:"Understand useful AI concepts with simple explanations.",icon:"🤖",colors:["#244e79","#493b85"],creator:"Future Reads",views:7350,price:"Free",chapters:[{title:"Chapter 1 · Understanding AI",text:"Artificial intelligence describes computer systems designed to perform tasks that usually require human-like abilities, such as recognizing patterns, working with language, and making predictions. These systems learn from examples and are shaped by the quality of the information they receive."},{title:"Chapter 2 · Using AI Thoughtfully",text:"AI tools can help people explore ideas, summarize information, and automate routine work. Their output still needs human judgment. Check important facts, protect private information, and treat generated answers as assistance rather than unquestionable truth."}]},
- {type:"Book",category:"Business",title:"The Little Book of Business",desc:"Simple ideas for planning and growing a small business.",icon:"📖",colors:["#72502d","#3b567b"],creator:"Open Pages",views:6880,price:"Paid",chapters:[{title:"Chapter 1 · Start with a Problem",text:"A business begins by understanding a real problem that people want solved. Talk with potential customers, observe their needs, and test a simple solution before investing heavily in a larger plan."},{title:"Chapter 2 · Make a Practical Plan",text:"A practical business plan explains who the customers are, what value the product provides, how it will reach people, and what it costs to operate. Review the plan regularly and improve it as new information becomes available."}]},
- {type:"Digital Product",title:"Social Media Design Kit",desc:"A collection of reusable graphics and content templates.",icon:"✨",colors:["#7b3f69","#384c86"],creator:"Pixel Works",views:8200,price:"Paid"},
- {type:"Digital Product",title:"Study Notes Bundle",desc:"Organized digital notes and study resources.",icon:"📝",colors:["#23645b","#6b4b37"],creator:"Study Desk",views:6520,price:"Free"},
- {type:"Course",title:"Introduction to Programming",desc:"Start coding with clear lessons and hands-on examples.",icon:"⌨️",colors:["#1b526c","#39417e"],creator:"Skill Path",views:9700,price:"Paid"},
- {type:"Course",title:"Digital Marketing Basics",desc:"Learn the essentials of online marketing and content strategy.",icon:"📈",colors:["#77512b","#793d63"],creator:"Learning Hub",views:8950,price:"Free"}
-];
+const items=[];
+// Demo listings are intentionally disabled: only published Supabase content is shown publicly.
+
 // One unified Home feed: Books, Courses and Digital Products appear together.
 items.sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
 const mixed=items.slice();
@@ -1013,7 +1002,7 @@ mixed.forEach(item=>{
  card.dataset.postId=item.postId||"";const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
 });
 let detailHistoryActive=false;
-function showDetails(item){if(!detailHistoryActive){history.pushState({...history.state,rebDetail:true},"",location.href);detailHistoryActive=true;}document.getElementById("detailThumb").innerHTML=makeThumb(item);["detailVideo","detailPdf","detailFileLink","detailPreviewLink"].forEach(id=>{const old=document.getElementById(id);if(old)old.remove();});if(item.videoUrl){const video=document.createElement("video");video.id="detailVideo";video.className="detail-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";document.getElementById("detailThumb").after(video);}if(item.pdfUrl){const frame=document.createElement("iframe");frame.id="detailPdf";frame.title="Book PDF preview";frame.src=item.pdfUrl;frame.style="width:100%;height:65vh;border:1px solid #405873;border-radius:10px;background:#fff;margin-top:12px";document.getElementById("detailThumb").after(frame);}const preview=item.previewUrl?{url:item.previewUrl,name:item.previewName}:null;if(preview){const link=document.createElement("a");link.id="detailPreviewLink";link.href=preview.url;link.target="_blank";link.rel="noopener";link.textContent="👁 View free preview · "+(preview.name||"Preview");link.style="display:inline-block;margin:12px 8px 12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}const attachment=item.type==="Digital Product"&&String(item.price||"").startsWith("Paid")?null:item.fileUrl?{url:item.fileUrl,name:item.fileName}:item.materialUrl?{url:item.materialUrl,name:item.materialName}:null;if(attachment){const link=document.createElement("a");link.id="detailFileLink";link.href=attachment.url;link.download=attachment.name||"download";link.textContent="⬇ Download "+(attachment.name||"attached file");link.style="display:inline-block;margin:12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}document.getElementById("detailTitle").textContent=item.title;document.getElementById("detailDescription").textContent=item.desc;document.getElementById("detailMeta").textContent=item.type+" · "+item.creator+" · "+item.price;document.body.classList.add("detail-open");document.getElementById("detailOverlay").classList.add("open");window.dispatchEvent(new CustomEvent("reb:item-opened",{detail:{type:item.type||"",title:item.title||"",desc:item.desc||"",creator:item.creator||"",price:item.price||"",category:item.category||"",postId:item.postId||null,seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,seller_price_amount:Number(item.seller_price_amount||0)}}));}
+function showDetails(item){if(!detailHistoryActive){history.pushState({...history.state,rebDetail:true},"",location.href);detailHistoryActive=true;}document.getElementById("detailThumb").innerHTML=makeThumb(item);["detailVideo","detailPdf","detailFileLink","detailPreviewLink"].forEach(id=>{const old=document.getElementById(id);if(old)old.remove();});if(item.videoUrl){const video=document.createElement("video");video.id="detailVideo";video.className="detail-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";document.getElementById("detailThumb").after(video);}if(item.pdfUrl){const frame=document.createElement("iframe");frame.id="detailPdf";frame.title="Book PDF preview";frame.src=item.pdfUrl;frame.style="width:100%;height:65vh;border:1px solid #405873;border-radius:10px;background:#fff;margin-top:12px";document.getElementById("detailThumb").after(frame);}const preview=item.previewUrl?{url:item.previewUrl,name:item.previewName}:null;if(preview){const link=document.createElement("a");link.id="detailPreviewLink";link.href=preview.url;link.target="_blank";link.rel="noopener";link.textContent="👁 View free preview · "+(preview.name||"Preview");link.style="display:inline-block;margin:12px 8px 12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}const attachment=item.fileUrl?{url:item.fileUrl,name:item.fileName}:item.materialUrl?{url:item.materialUrl,name:item.materialName}:null;if(attachment){const link=document.createElement("a");link.id="detailFileLink";link.href=attachment.url;link.download=attachment.name||"download";link.textContent="⬇ Download "+(attachment.name||"attached file");link.style="display:inline-block;margin:12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}document.getElementById("detailTitle").textContent=item.title;document.getElementById("detailDescription").textContent=item.desc;document.getElementById("detailMeta").textContent=item.type+" · "+item.creator+" · "+item.price;document.body.classList.add("detail-open");document.getElementById("detailOverlay").classList.add("open");window.dispatchEvent(new CustomEvent("reb:item-opened",{detail:{type:item.type||"",title:item.title||"",desc:item.desc||"",creator:item.creator||"",price:item.price||"",category:item.category||"",postId:item.postId||null,seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,seller_price_amount:Number(item.seller_price_amount||0)}}));}
 
 const readerPanel=document.getElementById("readerPanel");
 const readerLaunch=document.getElementById("readerLaunch");
@@ -1122,9 +1111,9 @@ function chooseUpload(kind){
   section.hidden=!active;
   section.querySelectorAll("input,select,textarea").forEach(control=>{control.disabled=!active;});
  }
- document.getElementById("standaloneCoursePriceField").hidden=kind==="both";
+ document.getElementById("standaloneCoursePriceField").hidden=kind==="both"||kind==="course";
  document.getElementById("bookCourseFreeNote").hidden=kind!=="both";
- document.getElementById("courseVideoAds").textContent=kind==="both"?"Free Video · Available Ads Earning":document.getElementById("coursePrice").value==="Paid"?"No Ads":"Available Ads Earning";
+ document.getElementById("courseVideoAds").textContent="Free Video · Available Ads Earning";
  document.getElementById("digitalFields").hidden=kind!=="digital";
  document.getElementById("videoFields").hidden=kind!=="video"&&kind!=="short";
  if(kind==="video"||kind==="short")document.getElementById("uploadIntro").textContent=kind==="video"?"Upload a standard video to your Video feed.":"Upload a short video to your Shorts feed.";
@@ -1180,21 +1169,22 @@ uploadForm.addEventListener("submit",async e=>{
  e.preventDefault();const msg=document.getElementById("uploadMessage");msg.textContent="Preparing your content…";
  try{
   const additions=[];
+  const bundleId=uploadKind==="both"?crypto.randomUUID():null;
   if(uploadKind==="book"||uploadKind==="both"){
    const title=document.getElementById("bookTitle").value.trim(),desc=document.getElementById("bookDesc").value.trim(),language=document.getElementById("bookLanguage").value,author=document.getElementById("bookAuthor").value.trim(),category=document.getElementById("bookCategory").value;
    if(!title||!desc||!language||!category)throw new Error("Please complete the book name, description, language and category.");
    const thumb=await fileAsDataUrl(document.getElementById("bookThumb").files[0]);
    const pdfFile=document.getElementById("bookPdf").files[0];if(!pdfFile||pdfFile.type!=="application/pdf"&&!pdfFile.name.toLowerCase().endsWith(".pdf"))throw new Error("Please upload the book as a PDF file.");if(pdfFile.size>50*1024*1024)throw new Error("Book PDF must be 50 MB or smaller.");
    const bookPrice=document.getElementById("bookPrice").value,bookAmount=document.getElementById("bookAmount").value;if(bookPrice==="Paid"&&!(Number(bookAmount)>0))throw new Error("Enter a valid book price.");
-   const book=attachSellerPrice(newUploadItem("Book",title,desc,bookPrice==="Paid"?"Paid · "+bookAmount:bookPrice,thumb,language,author,category),bookAmount,bookPrice==="Paid");book.pdfId="book-pdf-"+Date.now()+"-"+Math.random().toString(36).slice(2);book.pdfName=pdfFile.name;await saveUploadBlob(book.pdfId,pdfFile);book.pdfUrl=URL.createObjectURL(pdfFile);additions.push(book);
+   const book=attachSellerPrice(newUploadItem("Book",title,desc,bookPrice==="Paid"?"Paid · "+bookAmount:bookPrice,thumb,language,author,category),bookAmount,bookPrice==="Paid");book.pdfId="book-pdf-"+Date.now()+"-"+Math.random().toString(36).slice(2);book.pdfName=pdfFile.name;book.pdfFile=pdfFile;book.bundleId=bundleId;book.bundleRole=uploadKind==="both"?"book":null;await saveUploadBlob(book.pdfId,pdfFile);book.pdfUrl=URL.createObjectURL(pdfFile);additions.push(book);
   }
   if(uploadKind==="course"||uploadKind==="both"){
    const title=document.getElementById("courseTitle").value.trim(),desc=document.getElementById("courseDesc").value.trim();
    if(!title||!desc)throw new Error("Please complete the course title and description.");
    const thumb=await fileAsDataUrl(document.getElementById("courseThumb").files[0]);
    const category=document.getElementById("courseCategory").value;if(!category)throw new Error("Please select a course category.");
-   const coursePrice=uploadKind==="both"?"Free":document.getElementById("coursePrice").value,courseAmount=document.getElementById("courseAmount").value;if(coursePrice==="Paid"&&!(Number(courseAmount)>0))throw new Error("Enter a valid course price.");
-   const course=attachSellerPrice(newUploadItem("Course",title,desc,coursePrice==="Paid"?"Paid · "+courseAmount:"Free",thumb,"","",category),courseAmount,coursePrice==="Paid");course.bookBundle=uploadKind==="both";const lesson=document.getElementById("courseVideo").files[0],material=document.getElementById("courseMaterial").files[0];if(lesson){if(!lesson.type.startsWith("video/"))throw new Error("Please select a valid course video.");if(lesson.size>100*1024*1024)throw new Error("Course video must be 100 MB or smaller.");course.videoId="course-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);await saveVideoBlob(course.videoId,lesson);course.videoUrl=URL.createObjectURL(lesson);course.videoFile=lesson;}if(material){if(material.type!=="application/pdf"&&!material.name.toLowerCase().endsWith(".pdf"))throw new Error("Course material must be a PDF file.");if(material.size>50*1024*1024)throw new Error("Course PDF must be 50 MB or smaller.");course.materialId="course-material-"+Date.now()+"-"+Math.random().toString(36).slice(2);course.materialName=material.name;await saveUploadBlob(course.materialId,material);course.materialUrl=URL.createObjectURL(material);}additions.push(course);
+   const coursePrice="Free",courseAmount="";
+   const course=attachSellerPrice(newUploadItem("Course",title,desc,"Free",thumb,"","",category),"",false);course.bookBundle=uploadKind==="both";course.bundleId=bundleId;course.bundleRole=uploadKind==="both"?"course":null;const lesson=document.getElementById("courseVideo").files[0],material=document.getElementById("courseMaterial").files[0];if(!lesson||!lesson.type.startsWith("video/"))throw new Error("Please upload at least one valid course video.");if(lesson.size>100*1024*1024)throw new Error("Course video must be 100 MB or smaller.");course.videoId="course-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);await saveVideoBlob(course.videoId,lesson);course.videoUrl=URL.createObjectURL(lesson);course.videoFile=lesson;if(material){if(material.type!=="application/pdf"&&!material.name.toLowerCase().endsWith(".pdf"))throw new Error("Course material must be a PDF file.");if(material.size>50*1024*1024)throw new Error("Course PDF must be 50 MB or smaller.");course.materialId="course-material-"+Date.now()+"-"+Math.random().toString(36).slice(2);course.materialName=material.name;course.materialFile=material;await saveUploadBlob(course.materialId,material);course.materialUrl=URL.createObjectURL(material);}additions.push(course);
   }
   if(uploadKind==="video"||uploadKind==="short"){
    const title=document.getElementById("videoTitle").value.trim(),desc=document.getElementById("videoDesc").value.trim(),category=document.getElementById("videoCategory").value,videoFile=document.getElementById("videoFile").files[0];
@@ -1214,19 +1204,19 @@ uploadForm.addEventListener("submit",async e=>{
    if(inventoryMode==="limited"&&(!Number.isInteger(inventoryQuantity)||inventoryQuantity<1))throw new Error("Enter a whole number of available copies (at least 1).");
    product.inventoryMode=inventoryMode;
    product.inventoryQuantity=inventoryQuantity;
-   const previewFile=document.getElementById("digitalPreview").files[0];if(previewFile){if(previewFile.size>20*1024*1024)throw new Error("Free preview must be 20 MB or smaller.");if(!previewFile.type.startsWith("image/")&&previewFile.type!=="application/pdf"&&!previewFile.name.toLowerCase().endsWith(".pdf"))throw new Error("Free preview must be an image or PDF.");product.previewId="digital-preview-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.previewName=previewFile.name;await saveUploadBlob(product.previewId,previewFile);product.previewUrl=URL.createObjectURL(previewFile);}
-   const productFile=document.getElementById("digitalFile").files[0];if(productFile){if(productFile.size>50*1024*1024)throw new Error("Digital product file must be 50 MB or smaller.");product.fileId="digital-file-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.fileName=productFile.name;await saveUploadBlob(product.fileId,productFile);product.fileUrl=URL.createObjectURL(productFile);}
+   const previewFile=document.getElementById("digitalPreview").files[0];if(previewFile){if(previewFile.size>20*1024*1024)throw new Error("Free preview must be 20 MB or smaller.");if(!previewFile.type.startsWith("image/")&&previewFile.type!=="application/pdf"&&!previewFile.name.toLowerCase().endsWith(".pdf"))throw new Error("Free preview must be an image or PDF.");product.previewId="digital-preview-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.previewName=previewFile.name;product.previewFile=previewFile;await saveUploadBlob(product.previewId,previewFile);product.previewUrl=URL.createObjectURL(previewFile);}
+   const productFile=document.getElementById("digitalFile").files[0];if(productFile){if(productFile.size>50*1024*1024)throw new Error("Digital product file must be 50 MB or smaller.");product.fileId="digital-file-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.fileName=productFile.name;product.productFile=productFile;await saveUploadBlob(product.fileId,productFile);product.fileUrl=URL.createObjectURL(productFile);}
+   if(!productFile&&!document.getElementById("digitalVideo").files[0])throw new Error("Upload the digital product file or a product video.");
    const videoFile=document.getElementById("digitalVideo").files[0];
    if(videoFile){if(!videoFile.type.startsWith("video/"))throw new Error("Please select a valid video file.");if(videoFile.size>100*1024*1024)throw new Error("Product video must be 100 MB or smaller.");product.videoId="product-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);await saveVideoBlob(product.videoId,videoFile);product.videoUrl=URL.createObjectURL(videoFile);product.videoFile=videoFile;}
    additions.push(product);
   }
-  const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");const combined=saved.concat(additions.filter(item=>!item.videoFile).map(({videoUrl,pdfUrl,fileUrl,materialUrl,...item})=>item));
-  try{localStorage.setItem(localUploadKey,JSON.stringify(combined));}catch(storageError){throw new Error("This upload is too large for this browser's temporary storage. Please use a smaller thumbnail.");}
-  additions.forEach(item=>{items.unshift(item);});
-  window.dispatchEvent(new CustomEvent("reb:uploads-ready",{detail:{items:additions}}));
-  renderHomeFeed();msg.textContent=additions.some(item=>item.videoFile)?"Uploading video…":"Publishing your content…";
-  uploadForm.reset();updateAds("bookPrice","bookAds","bookAmount");updateAds("coursePrice","courseAds","courseAmount");document.getElementById("courseVideoAds").textContent="Available Ads Earning";
-  if(!additions.some(item=>item.videoFile))setTimeout(closeUpload,1800);
+  msg.textContent="Uploading files securely and publishing…";
+  if(typeof window.rebPublishItems!=="function")throw new Error("The secure upload service is still starting. Please try again in a moment.");
+  const result=await window.rebPublishItems(additions);
+  if(!result?.ok)throw new Error(result?.error||"Publishing failed. Your form is still available so you can retry.");
+  uploadForm.reset();updateAds("bookPrice","bookAds","bookAmount");updateAds("coursePrice","courseAds","courseAmount");document.getElementById("courseVideoAds").textContent="Free Video · Available Ads Earning";
+  msg.textContent="Content published successfully.";setTimeout(closeUpload,1600);
  }catch(err){msg.textContent=err.message||"Could not publish. Please try again.";}
 });
 let activeFeedFilter="All";
@@ -1327,7 +1317,7 @@ function renderHomeFeed(){
  });
  window.dispatchEvent(new CustomEvent("reb:feed-rendered"));
 }
-function restoreLocalUploads(){try{const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");saved.forEach(x=>{if(x&&x.title&&x.type)items.unshift(x);});restoreVideoUrls(saved);}catch(e){console.warn("Could not restore local uploads",e);}}
+function restoreLocalUploads(){try{const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");saved.forEach(x=>{if(x&&x.title&&x.type&&x.postId)items.unshift(x);});restoreVideoUrls(saved);}catch(e){console.warn("Could not restore local uploads",e);}}
 restoreLocalUploads();renderHomeFeed();
 const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.getElementById("radialToggle");
  function updateRadialToggleIcon(){const active=radialNav.querySelector(".radial-item.active");const icon=active?.querySelector(".icon")?.textContent?.trim()||"✦";const target=radialToggle.querySelector("span");if(target)target.textContent=icon;}
@@ -1532,40 +1522,119 @@ const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnq
 let socialUser=null,remotePosts=[],loadingPosts=false;const feedRoot=document.getElementById("homeFeed");
 const count=async(table,id)=>{const {count,error}=await supabase.from(table).select("id",{count:"exact",head:true}).eq("post_id",id);if(error)throw error;return count||0;};
 async function publishItems(items){
- const m=document.getElementById("uploadMessage");
- if(!socialUser){if(m)m.textContent="Sign in with Google to publish online.";return;}
- let failed=false;const hasVideo=items.some(item=>!!item.videoFile);
- for(const item of items){
-  let postId=null,uploadedBucket=null,uploadedPath=null;
-  try{
-   const payload={user_id:socialUser.id,content_type:item.type,title:item.title,description:item.desc||"",creator_name:item.creator||socialUser.user_metadata?.name||"Creator",category:item.category||"",price:String(item.price||""),thumbnail_data_url:item.thumbnail||"",seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,seller_price_amount:Number(item.seller_price_amount||0),inventory_mode:item.type==="Digital Product"?(item.inventoryMode||"unlimited"):"unlimited",inventory_quantity:item.type==="Digital Product"&&item.inventoryMode!=="unlimited"?Number(item.inventoryQuantity||1):null};
+ const createdPosts=[],uploadedObjects=[];
+ const {data:{session},error:sessionError}=await supabase.auth.getSession();
+ if(sessionError)throw sessionError;
+ socialUser=session?.user||null;
+ if(!socialUser)throw new Error("Please sign in before publishing.");
+ const extFor=file=>{
+  const name=String(file?.name||"").split(".").pop().toLowerCase();
+  const map={"jpeg":"jpg","jpg":"jpg","png":"png","webp":"webp","pdf":"pdf","mp4":"mp4","webm":"webm","mov":"mov","m4v":"m4v","ogv":"ogv"};
+  return map[name]||({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","application/pdf":"pdf","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","video/x-m4v":"m4v","video/ogg":"ogv"})[file?.type]||"bin";
+ };
+ const uploadAsset=async(postId,contentId,file,role,isPaid=false,thumbnail=false)=>{
+  if(!file)return null;
+  const bucket=isPaid?"paid-content":thumbnail?"public-thumbnails":"creator-media";
+  const ext=extFor(file),id=crypto.randomUUID();
+  const path=isPaid?socialUser.id+"/"+contentId+"/"+role+"-"+id+"."+ext:
+    thumbnail?socialUser.id+"/thumbnails/"+postId+"-"+id+"."+ext:
+    socialUser.id+"/"+role+"s/"+postId+"-"+id+"."+ext;
+  const {error:uploadError}=await supabase.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+  if(uploadError)throw uploadError;
+  uploadedObjects.push({bucket,path});
+  const {data:record,error:recordError}=await supabase.from("content_files").insert({
+   content_id:contentId,owner_id:socialUser.id,bucket_id:bucket,storage_path:path,
+   original_filename:file.name||role+"."+ext,mime_type:file.type||null,
+   file_size_bytes:file.size||0,file_role:role,is_downloadable:!thumbnail&&role!=="free_preview"
+  }).select("id").single();
+  if(recordError)throw recordError;
+  const publicUrl=isPaid?"":supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  return {id:record.id,bucket,path,url:publicUrl};
+ };
+ try{
+  for(const item of items){
+   const isPaidBook=item.type==="Book"&&String(item.price||"").toLowerCase().startsWith("paid");
+   const isPaidProduct=item.type==="Digital Product";
+   const payload={
+    user_id:socialUser.id,content_type:item.type,title:item.title,description:item.desc||"",
+    creator_name:socialUser.user_metadata?.full_name||socialUser.user_metadata?.name||"Creator",
+    category:item.category||"",price:String(item.price||"Free"),thumbnail_data_url:"",
+    seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,
+    seller_price_amount:Number(item.seller_price_amount||0),
+    inventory_mode:item.type==="Digital Product"?(item.inventoryMode||"unlimited"):"unlimited",
+    inventory_quantity:item.type==="Digital Product"&&item.inventoryMode!=="unlimited"?Number(item.inventoryQuantity||1):null,
+    bundle_id:item.bundleId||null,bundle_role:item.bundleRole||null
+   };
    const {data:post,error:postError}=await supabase.from("content_posts").insert(payload).select().single();
    if(postError)throw postError;
-   postId=post.id;item.postId=postId;
-   if(item.videoFile){
-    const ext=({"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","video/x-m4v":"m4v","video/ogg":"ogv"})[item.videoFile.type]||"mp4";
-    // Only a separately uploaded Paid Course is private. A Book-linked course video and Digital Product explanation video stay free/public.
-    const paidStandaloneCourse=item.type==="Course"&&String(item.price||"").startsWith("Paid")&&!item.bookBundle;
-    uploadedBucket=paidStandaloneCourse?"paid-content":"creator-media";
-    uploadedPath=paidStandaloneCourse?socialUser.id+"/"+postId+"/video."+ext:socialUser.id+"/videos/"+crypto.randomUUID()+"."+ext;
-    if(m)m.textContent="Uploading video to Storage…";
-    const {error:uploadError}=await supabase.storage.from(uploadedBucket).upload(uploadedPath,item.videoFile,{upsert:false,contentType:item.videoFile.type});
-    if(uploadError)throw uploadError;
-    const update={video_path:uploadedPath,video_mime_type:item.videoFile.type,video_size_bytes:item.videoFile.size};
-    if(!paidStandaloneCourse){const {data:pub}=supabase.storage.from(uploadedBucket).getPublicUrl(uploadedPath);update.video_url=pub.publicUrl;}
-    const {error:updateError}=await supabase.from("content_posts").update(update).eq("id",postId).eq("user_id",socialUser.id);
-    if(updateError)throw updateError;
-    const idx=items.indexOf(item);if(idx>-1)items.splice(idx,1);
+   createdPosts.push(post.id);item.postId=post.id;
+   const {data:content,error:contentError}=await supabase.from("contents").select("id").eq("legacy_post_id",post.id).single();
+   if(contentError||!content?.id)throw contentError||new Error("Commerce content record was not created.");
+   const contentId=content.id;
+   const files={};
+   if(item.thumbnail){
+    const thumbResponse=await fetch(item.thumbnail);
+    if(!thumbResponse.ok)throw new Error("Could not prepare the thumbnail image.");
+    const thumbBlob=await thumbResponse.blob();
+    const thumbFile=new File([thumbBlob],"thumbnail."+extFor({type:thumbBlob.type}),{type:thumbBlob.type||"image/jpeg"});
+    files.thumbnail=await uploadAsset(post.id,contentId,thumbFile,"thumbnail",false,true);
+    const {error:updateThumbError}=await supabase.from("content_posts").update({thumbnail_data_url:files.thumbnail.url}).eq("id",post.id).eq("user_id",socialUser.id);
+    if(updateThumbError)throw updateThumbError;
+    const {error:updateContentThumbError}=await supabase.from("contents").update({thumbnail_path:files.thumbnail.path}).eq("id",contentId).eq("owner_id",socialUser.id);
+    if(updateContentThumbError)throw updateContentThumbError;
    }
-  }catch(error){
-   failed=true;console.error("Content publish failed",error);
-   if(uploadedBucket&&uploadedPath)await supabase.storage.from(uploadedBucket).remove([uploadedPath]);
-   if(postId)await supabase.from("content_posts").delete().eq("id",postId).eq("user_id",socialUser.id);
-   if(m)m.textContent="Could not publish: "+(error.message||"Please try again.");
+   if(item.videoFile){
+    const paidVideo=item.type==="Course"&&String(item.price||"").toLowerCase().startsWith("paid");
+    const video=await uploadAsset(post.id,contentId,item.videoFile,"video",paidVideo,false);
+    files.video=video;
+    const update={video_path:video.path,video_mime_type:item.videoFile.type,video_size_bytes:item.videoFile.size};
+    if(!paidVideo)update.video_url=video.url;
+    const {error:updateVideoError}=await supabase.from("content_posts").update(update).eq("id",post.id).eq("user_id",socialUser.id);
+    if(updateVideoError)throw updateVideoError;
+   }
+   if(item.pdfFile){
+    files.bookPdf=await uploadAsset(post.id,contentId,item.pdfFile,"book_pdf",isPaidBook,false);
+    const {error:bookError}=await supabase.from("books").insert({
+     content_id:contentId,owner_id:socialUser.id,pdf_file_id:files.bookPdf.id,
+     language_code:item.language||null
+    });
+    if(bookError)throw bookError;
+    if(item.author){
+     const {error:authorError}=await supabase.from("contents").update({author_name:item.author}).eq("id",contentId).eq("owner_id",socialUser.id);
+     if(authorError)throw authorError;
+    }
+   }
+   if(item.materialFile){
+    files.courseMaterial=await uploadAsset(post.id,contentId,item.materialFile,"course_material",false,false);
+   }
+   if(item.type==="Course"){
+    const {error:courseError}=await supabase.from("courses").insert({content_id:contentId,owner_id:socialUser.id,total_lessons:item.videoFile?1:0});
+    if(courseError)throw courseError;
+   }
+   if(item.previewFile){
+    files.preview=await uploadAsset(post.id,contentId,item.previewFile,"free_preview",false,false);
+   }
+   if(item.productFile){
+    files.product=await uploadAsset(post.id,contentId,item.productFile,"digital_product_file",isPaidProduct,false);
+   }
+   if(item.type==="Digital Product"){
+    const deliveryMode=item.productFile&&item.videoFile?"both":item.productFile?"download":"online";
+    const {error:productError}=await supabase.from("digital_products").insert({content_id:contentId,owner_id:socialUser.id,delivery_mode:deliveryMode,access_url:null});
+    if(productError)throw productError;
+   }
   }
+ }catch(error){
+  console.error("Content publish failed",error);
+  for(const bucket of ["creator-media","public-thumbnails","paid-content"]){
+   const paths=uploadedObjects.filter(x=>x.bucket===bucket).map(x=>x.path);
+   if(paths.length){const {error:removeError}=await supabase.storage.from(bucket).remove(paths);if(removeError)console.warn("Upload rollback cleanup failed:",removeError.message);}
+  }
+  for(const id of createdPosts){const {error:deleteError}=await supabase.from("content_posts").delete().eq("id",id).eq("user_id",socialUser.id);if(deleteError)console.warn("Post rollback cleanup failed:",deleteError.message);}
+  return {ok:false,error:error.message||"Could not publish your content."};
  }
- renderHomeFeed();await loadRemotePosts();
- if(m&&!failed){m.textContent="Content published successfully.";if(hasVideo)setTimeout(()=>document.getElementById("uploadOverlay").classList.remove("open"),1500);}
+ renderHomeFeed();
+ await loadRemotePosts();
+ return {ok:true};
 }
 async function renderPost(post){
  const {data:owner}=await supabase.from("public_profiles").select("display_name").eq("id",post.user_id).maybeSingle();
@@ -1588,6 +1657,27 @@ async function renderPost(post){
   const {data:signed}=await supabase.storage.from("paid-content").createSignedUrl(post.video_path,1800);
   playableVideoUrl=signed?.signedUrl||"";
  }
+ const {data:contentRecord}=await supabase.from("contents").select("id").eq("legacy_post_id",post.id).maybeSingle();
+ const detailAssets={};
+ if(contentRecord?.id){
+  const {data:fileRows,error:fileError}=await supabase.from("content_files").select("bucket_id,storage_path,original_filename,mime_type,file_role").eq("content_id",contentRecord.id);
+  if(fileError)console.warn("Could not load content file metadata:",fileError.message);
+  for(const file of fileRows||[]){
+   let url="";
+   if(file.bucket_id==="paid-content"){
+    if(!socialUser)continue;
+    const {data:signed,error:signedError}=await supabase.storage.from("paid-content").createSignedUrl(file.storage_path,900);
+    if(signedError||!signed?.signedUrl)continue;
+    url=signed.signedUrl;
+   }else{
+    url=supabase.storage.from(file.bucket_id).getPublicUrl(file.storage_path).data.publicUrl;
+   }
+   if(file.file_role==="book_pdf")Object.assign(detailAssets,{pdfUrl:url,pdfName:file.original_filename});
+   if(file.file_role==="digital_product_file")Object.assign(detailAssets,{fileUrl:url,fileName:file.original_filename});
+   if(file.file_role==="free_preview")Object.assign(detailAssets,{previewUrl:url,previewName:file.original_filename});
+   if(file.file_role==="course_material")Object.assign(detailAssets,{materialUrl:url,materialName:file.original_filename});
+  }
+ }
  const isVideoPost=post.content_type==="Video"||post.content_type==="Short";
  const card=document.createElement("article");card.className="feed-card";card.dataset.remotePostId=post.id;
  const thumb=document.createElement("div");thumb.className="thumb";thumb.style.cssText="--c1:#174d68;--c2:#273a78";
@@ -1600,7 +1690,7 @@ async function renderPost(post){
  const meta=document.createElement("div");meta.className="meta";
  const stockRemaining=post.content_type==="Digital Product"&&post.inventory_mode!=="unlimited"?Math.max(0,Number(post.inventory_quantity||0)-Number(post.inventory_sold||0)-Number(post.inventory_reserved||0)):null;
  const stockText=stockRemaining===null?"":stockRemaining===0?" · Sold Out":" · "+stockRemaining+" left";
- meta.textContent=(owner?.display_name||post.creator_name||"Creator")+" · "+(post.price||"")+stockText;
+ meta.textContent=(owner?.display_name||post.creator_name||"Creator")+" · "+(post.bundle_id?(post.bundle_role==="book"?"Book + Course":"Included Free Course")+" · ":"")+(post.price||"")+stockText;
  info.append(title,desc,meta);card.append(thumb,info);
  const line=document.createElement("div");line.className="social-owner";
  const ownerAvatar=document.createElement("img");ownerAvatar.src=ownerProfile?.avatar_url||"";ownerAvatar.alt="";ownerAvatar.style.cssText="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px;cursor:pointer";ownerAvatar.addEventListener("click",e=>{e.stopPropagation();location.href="user.html?id="+encodeURIComponent(post.user_id);});
@@ -1668,6 +1758,13 @@ async function renderPost(post){
   bar.append(b);
  }
  card.append(bar);
+ const bundleNote=post.bundle_id?(post.bundle_role==="book"?"Book + Course bundle":"Included Course · Free"):"";
+ const detailItem={type:post.content_type,title:post.title,desc:post.description,creator:owner?.display_name||post.creator_name||"Creator",price:post.price||"Free",postId:post.id,category:post.category||"",seller_country_code:post.seller_country_code||null,seller_currency:post.seller_currency||null,seller_price_amount:Number(post.seller_price_amount||0),videoUrl:playableVideoUrl||"",...detailAssets};
+ if(bundleNote)detailItem.bundleLabel=bundleNote;
+ card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+(post.title||"content"));
+ card.addEventListener("click",()=>showDetails(detailItem));
+ card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showDetails(detailItem);}});
+
  const box=document.createElement("div");box.className="social-comments";
  const {data:rows,error:commentsError}=await supabase.from("content_comments").select("body").eq("post_id",post.id).order("created_at",{ascending:false}).limit(3);
  if(commentsError)console.warn("Could not load comments:",commentsError.message);
@@ -1736,8 +1833,45 @@ let shortsScrollTimer;shortsScroll.addEventListener("scroll",()=>{shortsViewer.c
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&shortsViewer.classList.contains("open"))closeShortsViewer();});
 window.addEventListener("reb:open-shorts",openShortsViewer);
 
-async function loadRemotePosts(){if(loadingPosts)return;loadingPosts=true;try{let connectedIds=[];if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)console.warn("Could not load connection priorities:",connectionError.message);else connectedIds=(connections||[]).map(x=>x.creator_id);}let query=supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(100);if(activeFeedFilter==="Video")query=query.eq("content_type","Video");else if(activeFeedFilter==="Shorts")query=query.eq("content_type","Short");else if(["Book","Course","Digital Product"].includes(activeFeedFilter))query=query.eq("content_type",activeFeedFilter);const {data,error}=await query;if(error)throw error;const sharedPostId=new URLSearchParams(location.search).get("post");let postRows=data||[];if(sharedPostId&&!postRows.some(post=>post.id===sharedPostId)){const {data:sharedPost,error:sharedError}=await supabase.from("content_posts").select("*").eq("id",sharedPostId).maybeSingle();if(sharedError)console.warn("Could not load shared post:",sharedError.message);else if(sharedPost)postRows=[...postRows,sharedPost];}const connectedSet=new Set(connectedIds);remotePosts=postRows.filter(post=>{if(post.id===sharedPostId)return true;if(activeFeedFilter==="Video"&&activeVideoCategory!=="All Videos"&&(post.category||"Other")!==activeVideoCategory)return false;if(activeFeedFilter==="Shorts"&&activeShortCategory!=="All Shorts"&&(post.category||"Other")!==activeShortCategory)return false;const term=activeFeedFilter==="Video"?videoSearchTerm:activeFeedFilter==="Shorts"?shortSearchTerm:"";return !term||[post.title,post.category,post.description,post.creator_name].some(value=>String(value||"").toLocaleLowerCase().includes(term));}).sort((a,b)=>{const aPriority=connectedSet.has(a.user_id)?1:0,bPriority=connectedSet.has(b.user_id)?1:0;if(aPriority!==bPriority)return bPriority-aPriority;return new Date(b.created_at||0)-new Date(a.created_at||0);});const cards=await Promise.all(remotePosts.map(renderPost));feedRoot.querySelectorAll("[data-remote-post-id]").forEach(x=>x.remove());feedRoot.prepend(...cards);if(sharedPostId){const sharedCard=[...feedRoot.querySelectorAll("[data-remote-post-id]")].find(card=>card.dataset.remotePostId===sharedPostId);if(sharedCard){sharedCard.scrollIntoView({behavior:"smooth",block:"center"});sharedCard.style.outline="2px solid #65e2d0";sharedCard.style.outlineOffset="4px";}}}catch(e){console.warn("Social feed unavailable:",e.message);}finally{loadingPosts=false;}}
-window.addEventListener("reb:uploads-ready",e=>publishItems(e.detail.items||[]));window.addEventListener("reb:feed-rendered",()=>{if(remotePosts.length)loadRemotePosts();});
+async function loadRemotePosts(){
+ if(loadingPosts)return;loadingPosts=true;
+ try{
+  let connectedIds=[];
+  if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)console.warn("Could not load connection priorities:",connectionError.message);else connectedIds=(connections||[]).map(x=>x.creator_id);}
+  let query=supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(100);
+  if(activeFeedFilter==="Video")query=query.eq("content_type","Video");
+  else if(activeFeedFilter==="Shorts")query=query.eq("content_type","Short");
+  else if(["Book","Course","Digital Product"].includes(activeFeedFilter))query=query.eq("content_type",activeFeedFilter);
+  const {data,error}=await query;if(error)throw error;
+  const sharedPostId=new URLSearchParams(location.search).get("post");
+  let postRows=data||[];
+  if(sharedPostId&&!postRows.some(post=>post.id===sharedPostId)){const {data:sharedPost,error:sharedError}=await supabase.from("content_posts").select("*").eq("id",sharedPostId).maybeSingle();if(sharedError)console.warn("Could not load shared post:",sharedError.message);else if(sharedPost)postRows=[...postRows,sharedPost];}
+  const connectedSet=new Set(connectedIds);
+  const filterMap={
+   Book:{category:activeBookCategory,all:"All Books",term:bookSearchTerm},
+   Course:{category:activeCourseCategory,all:"All Courses",term:courseSearchTerm},
+   "Digital Product":{category:activeDigitalCategory,all:"All Digital Products",term:digitalSearchTerm},
+   Video:{category:activeVideoCategory,all:"All Videos",term:videoSearchTerm},
+   Shorts:{category:activeShortCategory,all:"All Shorts",term:shortSearchTerm}
+  };
+  const filter=filterMap[activeFeedFilter];
+  remotePosts=postRows.filter(post=>{
+   if(post.id===sharedPostId)return true;
+   if(filter&&filter.category!==filter.all&&(post.category||"Other")!==filter.category)return false;
+   if(filter?.term&&! [post.title,post.category,post.description,post.creator_name].some(value=>String(value||"").toLocaleLowerCase().includes(filter.term)))return false;
+   return true;
+  }).sort((a,b)=>{
+   const aPriority=connectedSet.has(a.user_id)?1:0,bPriority=connectedSet.has(b.user_id)?1:0;
+   return bPriority-aPriority||new Date(b.created_at||0)-new Date(a.created_at||0);
+  });
+  const cards=await Promise.all(remotePosts.map(renderPost));
+  feedRoot.querySelectorAll("[data-remote-post-id]").forEach(x=>x.remove());
+  feedRoot.prepend(...cards);
+  if(sharedPostId){const sharedCard=[...feedRoot.querySelectorAll("[data-remote-post-id]")].find(card=>card.dataset.remotePostId===sharedPostId);if(sharedCard){sharedCard.scrollIntoView({behavior:"smooth",block:"center"});sharedCard.style.outline="2px solid #65e2d0";sharedCard.style.outlineOffset="4px";}}
+ }catch(e){console.warn("Social feed unavailable:",e.message);}
+ finally{loadingPosts=false;}
+}
+window.rebPublishItems=publishItems;window.addEventListener("reb:feed-rendered",()=>{if(remotePosts.length)loadRemotePosts();});
 const {data:{session}}=await supabase.auth.getSession();socialUser=session?.user||null;
 let openingUpload=false;
 window.addEventListener("reb:open-upload",async()=>{
