@@ -1163,7 +1163,7 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
  const initialNavState={rebNav:"Home"};
  if(!history.state||!history.state.rebNav)history.replaceState(initialNavState,"",location.href);
  document.querySelectorAll(".radial-item").forEach(button=>button.addEventListener("click",async()=>{
-  const label=button.dataset.label;setRadialOpen(false);
+  const label=button.dataset.label;document.querySelectorAll(".radial-item").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});setRadialOpen(false);
   /* Close an opened book/video/product detail layer before changing the main view. */
   if(document.getElementById("detailOverlay")?.classList.contains("open"))closeDetails();
   if(label==="Profile"){
