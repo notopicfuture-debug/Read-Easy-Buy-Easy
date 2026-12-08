@@ -833,10 +833,42 @@ html body nav#mainRadialNav .radial-item:nth-child(8){
 @media(min-width:620px){.feature-discovery-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.feature-tile{min-height:112px;padding:14px!important}.feature-tile strong{font-size:14px}}
 @media(max-width:360px){.feature-discovery-grid{gap:7px}.feature-tile{min-height:96px;padding:10px 8px!important}.feature-tile-icon{width:31px;height:31px;flex-basis:31px;font-size:18px}.feature-tile strong{font-size:12px}}
 
+
+/* Hybrid theme foundation: shared glass surfaces with accessible light/dark palettes */
+:root{color-scheme:dark;--app-bg:#080d1c;--app-panel:#14243a;--app-text:#f4f7ff;--app-muted:#b8c7df;--app-border:#b8d9ff35;--app-input:#ffffff0d;--app-overlay:#030716b8}
+:root[data-theme="light"]{color-scheme:light;--app-bg:#eef3fb;--app-panel:#ffffffd9;--app-text:#17233b;--app-muted:#53647d;--app-border:#8299b833;--app-input:#ffffffd9;--app-overlay:#dce5f2c9}
+html[data-theme="light"]{background:#edf2fa!important}
+html[data-theme="light"] body{background:radial-gradient(ellipse at 12% 8%,#d4e5ff 0,transparent 38%),radial-gradient(ellipse at 88% 18%,#f0dcff 0,transparent 34%),radial-gradient(ellipse at 50% 100%,#d3f4ef 0,transparent 42%),linear-gradient(145deg,#f8faff,#edf2fa 55%,#f5f7fc)!important;color:var(--app-text)!important}
+html[data-theme="light"] .logo{background:linear-gradient(110deg,#ffffffed,#e7f2ffed 55%,#f1e9ffed)!important;border-color:#9ab4d766!important;box-shadow:0 12px 30px #7189ad25,inset 0 1px #fff!important}
+html[data-theme="light"] .logo-accent{color:#5968b8!important}
+html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3,html[data-theme="light"] h4{background:linear-gradient(100deg,#263b68,#347f83 48%,#7856a8)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+html[data-theme="light"] p,html[data-theme="light"] .muted,html[data-theme="light"] .meta,html[data-theme="light"] .feed-heading p,html[data-theme="light"] .card-desc,html[data-theme="light"] .reader-hint,html[data-theme="light"] .social-owner,html[data-theme="light"] .book-results,html[data-theme="light"] .auth-help,html[data-theme="light"] .auth-status{color:var(--app-muted)!important}
+html[data-theme="light"] .feed-card,html[data-theme="light"] .book-tools,html[data-theme="light"] .reader-panel,html[data-theme="light"] .empty-note,html[data-theme="light"] .social-comments{background:linear-gradient(145deg,#ffffffed,#f4f7ffed)!important;border:1px solid #9bb0cc55!important;box-shadow:0 12px 28px #7388a51b!important}
+html[data-theme="light"] .feed-card{border-radius:18px!important}
+html[data-theme="light"] .card-info{color:#1c2a43!important}
+html[data-theme="light"] .reader-copy{background:#edf2fa!important;color:#263650!important}
+html[data-theme="light"] .reader-copy .sentence.active{background:#d4efc9!important;color:#19331b!important;box-shadow:0 0 0 2px #d4efc9!important}
+html[data-theme="light"] button,html[data-theme="light"] .tab,html[data-theme="light"] .category-tabs button,html[data-theme="light"] .book-category,html[data-theme="light"] .chapter-choice,html[data-theme="light"] .upload-option,html[data-theme="light"] .reader-btn,html[data-theme="light"] .social-bar button,html[data-theme="light"] nav button{background:linear-gradient(135deg,#ffffffed,#eaf1fbe8)!important;border:1px solid #91a8c955!important;color:#263650!important;box-shadow:inset 0 1px #fff,0 7px 18px #7186a522!important}
+html[data-theme="light"] button.active,html[data-theme="light"] .tab.active,html[data-theme="light"] .category-tabs button.active,html[data-theme="light"] .book-category.active,html[data-theme="light"] .chapter-choice.active,html[data-theme="light"] .social-bar button.active,html[data-theme="light"] nav button.active{background:linear-gradient(110deg,#c7f4ef,#d9d4ff,#f4d8ec)!important;color:#20314c!important;border-color:#7b9cae!important;box-shadow:0 0 18px #75b9bf45!important}
+html[data-theme="light"] input,html[data-theme="light"] textarea,html[data-theme="light"] select,html[data-theme="light"] .book-search input,html[data-theme="light"] .upload-field input,html[data-theme="light"] .upload-field textarea,html[data-theme="light"] .upload-field select,html[data-theme="light"] .auth-dialog input{background:#ffffffed!important;border:1px solid #9aacc655!important;color:#20314c!important;box-shadow:inset 0 1px 2px #fff,0 5px 16px #7186a51b!important}
+html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::placeholder{color:#73839b!important}
+html[data-theme="light"] nav{background:#f8faffd9!important;border:1px solid #9aacc655!important;border-bottom:0!important;box-shadow:0 -10px 30px #657c9b24!important}
+html[data-theme="light"] .detail-overlay,html[data-theme="light"] .upload-overlay,html[data-theme="light"] .auth-overlay{background:var(--app-overlay)!important}
+html[data-theme="light"] .detail,html[data-theme="light"] .auth-dialog{background:linear-gradient(145deg,#fffffffa,#edf2fbef)!important;border:1px solid #91a8c966!important;box-shadow:0 24px 70px #52678335!important}
+html[data-theme="light"] .detail p{color:#52647d!important}
+html[data-theme="light"] .social-bar{border-color:#9aacc644!important}
+html[data-theme="light"] .social-comment{color:#33455f!important;border-color:#a4b4c733!important}
+html[data-theme="light"] .reader-panel{background:#f4f7fc!important}
+html[data-theme="light"] .reader-top strong{color:#263650!important}
+html[data-theme="light"] .kind,html[data-theme="light"] .ads-note{background:linear-gradient(110deg,#b8eee8,#d8d0fa)!important;color:#263650!important;box-shadow:0 5px 18px #7198a533!important}
+.theme-toggle{position:absolute!important;left:12px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:40px;padding:0!important;display:grid;place-items:center;font-size:18px!important;z-index:2}
+.logo{padding-left:58px!important;padding-right:100px!important}
+@media(max-width:420px){.logo{padding-left:48px!important;padding-right:88px!important}.theme-toggle{left:7px;width:36px;height:36px;min-height:36px}}
+
 </style>
 </head>
 <body class="home-screen">
-<header><div class="logo" aria-label="Read Easy Buy Easy"><span class="logo-icon" aria-hidden="true">📚</span><span class="brand-full-name">Read Easy. <span class="logo-accent">Buy Easy.</span></span><button id="authOpenButton" class="auth-open" type="button">Sign in</button></div></header>
+<header><div class="logo" aria-label="Read Easy Buy Easy"><button id="themeToggleButton" class="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">☀️</button><span class="logo-icon" aria-hidden="true">📚</span><span class="brand-full-name">Read Easy. <span class="logo-accent">Buy Easy.</span></span><button id="authOpenButton" class="auth-open" type="button">Sign in</button></div></header>
 
 <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <section class="auth-dialog">
@@ -2218,6 +2250,28 @@ buyButton.addEventListener("click",async()=>{
  }catch(e){checkoutStatus.textContent=e.message||"Could not start checkout.";}
  finally{buyButton.disabled=false;}
 });
+</script>
+
+<script>
+(()=>{
+ const root=document.documentElement;
+ const toggle=document.getElementById("themeToggleButton");
+ if(!toggle)return;
+ let selected="light";
+ try{const saved=localStorage.getItem("reb-theme");if(saved==="light"||saved==="dark")selected=saved;}catch(error){console.warn("Theme preference storage unavailable:",error);}
+ const applyTheme=theme=>{
+  selected=theme==="dark"?"dark":"light";
+  root.dataset.theme=selected;
+  toggle.textContent=selected==="dark"?"🌙":"☀️";
+  const next=selected==="dark"?"light":"dark";
+  toggle.setAttribute("aria-label","Switch to "+next+" theme");
+  toggle.setAttribute("title","Switch to "+next+" theme");
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute("content",selected==="dark"?"#0b1220":"#eef3fb");
+ };
+ applyTheme(selected);
+ toggle.addEventListener("click",()=>{const next=selected==="dark"?"light":"dark";applyTheme(next);try{localStorage.setItem("reb-theme",next);}catch(error){console.warn("Could not save theme preference:",error);}});
+})();
 </script>
 
 </body>
