@@ -1199,7 +1199,7 @@ history.replaceState({rebNav:label},"","#view="+encodeURIComponent(label.toLower
 
  /* Horizontal swipe changes the eight main navigation destinations.
     Category rails keep native horizontal scrolling; vertical page scrolling remains unchanged. */
- let rebSwipeStart=null,rebSwipeConsumed=false,rebSuppressNextClick=false;
+ let rebSwipeStart=null,rebSwipeConsumed=false;
  const rebSwipeIgnoreSelector='.book-categories,.book-category,.chapter-list,input,textarea,select,option,button:not(.radial-item),a,[contenteditable="true"],#shortsViewer,.upload-overlay,.upload-category-bar,.detail-overlay';
  document.addEventListener("touchstart",event=>{
   if(event.touches.length!==1){rebSwipeStart=null;rebSwipeConsumed=false;return;}
@@ -1221,13 +1221,8 @@ history.replaceState({rebNav:label},"","#view="+encodeURIComponent(label.toLower
   if(!navButtons.length||document.body.classList.contains("upload-modal-open")||document.body.classList.contains("upload-category-open")||document.body.classList.contains("detail-open"))return;
   const foundIndex=navButtons.findIndex(button=>button.classList.contains("active")),currentIndex=foundIndex<0?0:foundIndex;
   const nextIndex=Math.max(0,Math.min(navButtons.length-1,currentIndex+(dx>0?1:-1)));
-  if(nextIndex!==currentIndex){navButtons[nextIndex].click();rebSuppressNextClick=true;}
+  if(nextIndex!==currentIndex)navButtons[nextIndex].click();
  },{passive:true,capture:true});
- document.addEventListener("click",event=>{
-  if(!rebSuppressNextClick)return;
-  rebSuppressNextClick=false;event.preventDefault();event.stopImmediatePropagation();
- },true);
-
  let scrollIdleTimer=null;
  window.addEventListener("scroll",()=>{
   document.body.classList.add("is-scrolling");setRadialOpen(false);
