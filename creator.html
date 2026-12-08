@@ -157,15 +157,15 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 
 <section class="panel hidden" id="wallet" data-panel="wallet" role="tabpanel">
 <h2>Earnings & Wallet</h2><p class="muted">Track eligible ad revenue and sales of books, courses, and digital products separately.</p>
-<p class="muted">All wallet balances and sales accounting are held in USD. Choose your payout country to see an estimated local-currency conversion.</p>
+<p class="muted">Product-sales accounting is currently held in BDT. Choose a country to view an indicative conversion; withdrawals are currently supported only to verified Bangladesh BDT accounts.</p>
 <div class="field" style="max-width:420px;margin-top:14px"><label for="payoutCountry">Payout country</label><select id="payoutCountry" aria-label="Choose payout country"><option value="">Select your country</option><option value="BD">Bangladesh · BDT</option><option value="IN">India · INR</option><option value="US">United States · USD</option><option value="GB">United Kingdom · GBP</option><option value="PK">Pakistan · PKR</option><option value="LK">Sri Lanka · LKR</option><option value="NP">Nepal · NPR</option><option value="AE">United Arab Emirates · AED</option><option value="SA">Saudi Arabia · SAR</option><option value="MY">Malaysia · MYR</option><option value="SG">Singapore · SGD</option><option value="CA">Canada · CAD</option><option value="AU">Australia · AUD</option><option value="NZ">New Zealand · NZD</option><option value="DE">Germany · EUR</option><option value="FR">France · EUR</option><option value="ES">Spain · EUR</option><option value="IT">Italy · EUR</option><option value="NL">Netherlands · EUR</option><option value="JP">Japan · JPY</option><option value="BR">Brazil · BRL</option><option value="NG">Nigeria · NGN</option><option value="ZA">South Africa · ZAR</option><option value="KE">Kenya · KES</option><option value="GH">Ghana · GHS</option></select></div>
 <p id="currencyRateStatus" class="muted" aria-live="polite">Select a country to view the indicative exchange rate.</p>
 <div class="wallet" style="margin-top:13px">
-<div class="wallet-main"><small>Available balance</small><strong id="walletAvailable">$0.00 USD</strong><small>Original wallet and accounting currency: USD.</small></div>
+<div class="wallet-main"><small>Available balance</small><strong id="walletAvailable">৳0.00 BDT</strong><small>Product-sales wallet currency: BDT.</small></div>
 <div class="wallet-side"><div><strong id="walletPending">—</strong><small>Pending</small></div><div><strong id="walletWithdrawn">—</strong><small>Total withdrawn</small></div></div>
 </div>
 <div class="wallet-income-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px">
- <article class="panel" style="margin:0"><h3>Product Sales Income</h3><strong id="productSalesBalance">—</strong><p class="muted">Original balance: USD. Minimum withdrawal: $10 USD. One withdrawal request per day.</p><label for="productPayoutAmount">Withdrawal amount (USD)</label><input id="productPayoutAmount" type="number" min="10" step="0.01" placeholder="Minimum $10" style="width:100%;margin:7px 0;padding:11px;border-radius:9px"><p id="localPayoutEstimate" class="muted" aria-live="polite">Choose your country and enter an amount to see an estimated local payout.</p><label for="productPayoutMethod">Verified payout account in selected country</label><select id="productPayoutMethod" style="width:100%;margin:7px 0;padding:11px;border-radius:9px"><option value="">Select your country first</option></select><button id="requestProductPayout" type="button" disabled>Request withdrawal</button><p id="productPayoutStatus" class="muted" aria-live="polite">A verified bank or supported local-wallet account for your selected country is required.</p></article>
+ <article class="panel" style="margin:0"><h3>Product Sales Income</h3><strong id="productSalesBalance">—</strong><p class="muted">Original balance: BDT. Minimum withdrawal: 5,000 BDT. One withdrawal request per day.</p><label for="productPayoutAmount">Withdrawal amount (BDT)</label><input id="productPayoutAmount" type="number" min="5000" step="1" placeholder="Minimum 5,000 BDT" style="width:100%;margin:7px 0;padding:11px;border-radius:9px"><p id="localPayoutEstimate" class="muted" aria-live="polite">Choose your country and enter an amount to see an estimated local payout.</p><label for="productPayoutMethod">Verified payout account in selected country</label><select id="productPayoutMethod" style="width:100%;margin:7px 0;padding:11px;border-radius:9px"><option value="">Select your country first</option></select><button id="requestProductPayout" type="button" disabled>Request withdrawal</button><p id="productPayoutStatus" class="muted" aria-live="polite">A verified bank or supported local-wallet account for your selected country is required.</p></article>
  <article class="panel" style="margin:0"><h3>Ads Income</h3><strong id="adsIncomeBalance">—</strong><p class="muted">Ad revenue is tracked separately and cannot be withdrawn directly by the Creator.</p><p><strong>Monthly payout date: 10th</strong></p><p class="muted">After account and earnings checks, the platform owner schedules the bank transfer to your verified bank account.</p></article>
 </div>
 <div class="panel" style="margin-top:16px"><h3>Ads Monetization Application</h3><p class="muted">Requirements: at least 1,000 Connectors, completed copyright checks with no detected infringement, Two-Step Verification (AAL2), and a verified bank account. Application approval by the platform Admin is required; reaching the requirements does not automatically enable monetization.</p><p id="monetizationStatus" class="muted" aria-live="polite">Checking eligibility…</p><button id="applyMonetization" type="button" disabled>Apply for Monetization</button></div>
@@ -199,14 +199,19 @@ el("creatorLogout")?.addEventListener("click",async()=>{
   location.replace("index.html");
  }catch(error){alert("Sign-out failed: "+error.message);button.disabled=false;button.textContent="↪ Log Out";}
 });
-// All creator wallet accounting is denominated in USD. Local currency is an estimated payout display only.
-const walletAmountsUSD={totalEarnings:null,available:0,pending:null,withdrawn:null,productSales:0,adsIncome:0};
+// Product-sales withdrawals currently use the Bangladesh BDT wallet. Ad revenue remains separately reported in USD.
+const walletAmountsBDT={available:0,pending:null,withdrawn:null,productSales:0};
+const walletAmountsUSD={totalEarnings:null,adsIncome:0};
 const payoutCurrencyByCountry={BD:"BDT",IN:"INR",US:"USD",GB:"GBP",PK:"PKR",LK:"LKR",NP:"NPR",AE:"AED",SA:"SAR",MY:"MYR",SG:"SGD",CA:"CAD",AU:"AUD",NZ:"NZD",DE:"EUR",FR:"EUR",ES:"EUR",IT:"EUR",NL:"EUR",JP:"JPY",BR:"BRL",NG:"NGN",ZA:"ZAR",KE:"KES",GH:"GHS"};
-let payoutExchangeRates={USD:1};
+let payoutExchangeRates={BDT:1};
 let selectedPayoutCountry="";
 function formatUSD(amount){
  if(amount===null||amount===undefined)return "—";
  return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(Number(amount)||0);
+}
+function formatBDT(amount){
+ if(amount===null||amount===undefined)return "—";
+ return new Intl.NumberFormat("en-BD",{style:"currency",currency:"BDT",maximumFractionDigits:2}).format(Number(amount)||0);
 }
 function formatLocalPayout(amount,currency){
  if(!Number.isFinite(amount)||!currency)return "—";
@@ -215,21 +220,21 @@ function formatLocalPayout(amount,currency){
 }
 function renderWalletCurrency(){
  const total=el("totalEarnings");if(total)total.textContent=formatUSD(walletAmountsUSD.totalEarnings);
- const available=el("walletAvailable");if(available)available.textContent=formatUSD(walletAmountsUSD.available);
- const pending=el("walletPending");if(pending)pending.textContent=formatUSD(walletAmountsUSD.pending);
- const withdrawn=el("walletWithdrawn");if(withdrawn)withdrawn.textContent=formatUSD(walletAmountsUSD.withdrawn);
- const sales=el("productSalesBalance");if(sales)sales.textContent=formatUSD(walletAmountsUSD.productSales);
+ const available=el("walletAvailable");if(available)available.textContent=formatBDT(walletAmountsBDT.available);
+ const pending=el("walletPending");if(pending)pending.textContent=formatBDT(walletAmountsBDT.pending);
+ const withdrawn=el("walletWithdrawn");if(withdrawn)withdrawn.textContent=formatBDT(walletAmountsBDT.withdrawn);
+ const sales=el("productSalesBalance");if(sales)sales.textContent=formatBDT(walletAmountsBDT.productSales);
  const ads=el("adsIncomeBalance");if(ads)ads.textContent=formatUSD(walletAmountsUSD.adsIncome);
  renderLocalPayoutEstimate();
 }
 async function loadWalletExchangeRates(){
  try{
-  const response=await fetch("https://open.er-api.com/v6/latest/USD",{cache:"no-store"});
+  const response=await fetch("https://open.er-api.com/v6/latest/BDT",{cache:"no-store"});
   if(!response.ok)throw new Error("Exchange-rate service unavailable");
   const data=await response.json();
   if(data.result!=="success"||!data.rates)throw new Error("Invalid exchange-rate response");
-  payoutExchangeRates={...data.rates,USD:1};
- }catch(error){console.warn("Could not load USD payout exchange rates",error);payoutExchangeRates={USD:1};}
+  payoutExchangeRates={...data.rates,BDT:1};
+ }catch(error){console.warn("Could not load BDT payout exchange rates",error);payoutExchangeRates={BDT:1};}
  renderLocalPayoutEstimate();
 }
 function renderLocalPayoutEstimate(){
@@ -238,11 +243,11 @@ function renderLocalPayoutEstimate(){
  const amount=Number(el("productPayoutAmount")?.value);
  const rate=currency?payoutExchangeRates[currency]:null;
  const status=el("currencyRateStatus"),estimate=el("localPayoutEstimate");
- if(status)status.textContent=currency&&Number.isFinite(rate)?"Indicative rate: 1 USD ≈ "+Number(rate).toFixed(4)+" "+currency+". Actual settlement rate and fees are set by the payout provider.":(currency?"Exchange rate is temporarily unavailable.":"Select your payout country to view its local currency.");
+ if(status)status.textContent=currency&&Number.isFinite(rate)?"Indicative rate: 1 BDT ≈ "+Number(rate).toFixed(6)+" "+currency+". Actual settlement rate and fees may differ.":(currency?"Exchange rate is temporarily unavailable.":"Select your payout country to view its local currency.");
  if(estimate){
   if(!currency)estimate.textContent="Choose your country and enter an amount to see an estimated local payout.";
   else if(!Number.isFinite(rate))estimate.textContent="Local conversion estimate is temporarily unavailable.";
-  else if(!Number.isFinite(amount)||amount<=0)estimate.textContent="Estimated local payout will appear after you enter a USD amount.";
+  else if(!Number.isFinite(amount)||amount<=0)estimate.textContent="Estimated local payout will appear after you enter an amount in BDT.";
   else estimate.textContent="Estimated local payout: "+formatLocalPayout(amount*rate,currency)+" (before provider fees).";
  }
 }
@@ -256,9 +261,10 @@ function renderPayoutMethods(){
  }else{
   const o=document.createElement("option");o.value="";o.textContent=country?"No verified payout account for this country":"Select your country first";methodSelect.append(o);
  }
- if(requestButton)requestButton.disabled=!matches.length;
+ const supported=country==="BD"&&matches.some(m=>String(m.currency||"").toUpperCase()==="BDT");
+ if(requestButton)requestButton.disabled=!supported;
  const status=el("productPayoutStatus");
- if(status)status.textContent=matches.length?"Verified payout account available for the selected country.":"Add and verify a bank or supported local-wallet account for the selected country before requesting withdrawal.";
+ if(status)status.textContent=country&&country!=="BD"?"International withdrawals are not enabled yet. Currently, only Bangladesh BDT withdrawals are supported.":supported?"Verified Bangladesh BDT payout account available. Minimum withdrawal: 5,000 BDT; one request per day.":"Add and verify a Bangladesh BDT bank or supported local-wallet account before requesting withdrawal.";
 }
 function card(title,meta){const d=document.createElement("div");d.className="live-card";const h=document.createElement("strong");h.textContent=title;const p=document.createElement("div");p.className="live-meta";p.textContent=meta;d.append(h,p);return d;}
 let verifiedPayoutProfiles=[];
@@ -268,7 +274,7 @@ async function loadWalletPolicies(user){
   supabase.from("creator_payout_profiles").select("id,country_code,payout_method,bank_or_wallet_name,currency,verification_status").eq("user_id",user.id).eq("verification_status","verified"),
   supabase.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",user.id),
   supabase.from("monetization_applications").select("status,admin_note,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1),
-  supabase.from("product_sales_wallets").select("available_balance,pending_balance,withdrawn_total,currency").eq("user_id",user.id).eq("currency","USD"),
+  supabase.from("product_sales_wallets").select("available_balance,pending_balance,withdrawn_total,currency").eq("user_id",user.id).eq("currency","BDT"),
   supabase.from("ad_earnings").select("creator_amount,currency").eq("creator_id",user.id)
  ]);
  const {data:methods,error:methodError}=methodsResult;
@@ -280,13 +286,13 @@ async function loadWalletPolicies(user){
  const countrySelect=el("payoutCountry");
  verifiedPayoutProfiles.forEach(profile=>{const code=String(profile.country_code||"").toUpperCase();if(code&&countrySelect&&!Array.from(countrySelect.options).some(option=>option.value===code)){const option=document.createElement("option");option.value=code;option.textContent=code+" · "+(profile.currency||"Local currency");countrySelect.append(option);}});
  renderPayoutMethods();
- if(requestButton)requestButton.disabled=!verifiedPayoutProfiles.some(m=>String(m.country_code||"").toUpperCase()===(el("payoutCountry")?.value||""))||!!methodError;
- if(walletError)console.warn("Could not load USD product-sales wallet:",walletError.message);
+ if(requestButton)requestButton.disabled=!verifiedPayoutProfiles.some(m=>String(m.country_code||"").toUpperCase()==="BD"&&String(m.currency||"").toUpperCase()==="BDT")||!!methodError;
+ if(walletError)console.warn("Could not load BDT product-sales wallet:",walletError.message);
  if(walletRows&&walletRows.length){
-  walletAmountsUSD.productSales=walletRows.reduce((n,x)=>n+Number(x.available_balance||0),0);
-  walletAmountsUSD.available=walletAmountsUSD.productSales;
-  walletAmountsUSD.pending=walletRows.reduce((n,x)=>n+Number(x.pending_balance||0),0);
-  walletAmountsUSD.withdrawn=walletRows.reduce((n,x)=>n+Number(x.withdrawn_total||0),0);
+  walletAmountsBDT.productSales=walletRows.reduce((n,x)=>n+Number(x.available_balance||0),0);
+  walletAmountsBDT.available=walletAmountsBDT.productSales;
+  walletAmountsBDT.pending=walletRows.reduce((n,x)=>n+Number(x.pending_balance||0),0);
+  walletAmountsBDT.withdrawn=walletRows.reduce((n,x)=>n+Number(x.withdrawn_total||0),0);
  }
  if(adRows)walletAmountsUSD.adsIncome=adRows.filter(x=>String(x.currency||"USD").toUpperCase()==="USD").reduce((n,x)=>n+Number(x.creator_amount||0),0);
  renderWalletCurrency();
@@ -300,11 +306,12 @@ el("productPayoutAmount")?.addEventListener("input",renderLocalPayoutEstimate);
 el("requestProductPayout")?.addEventListener("click",async()=>{
  const amount=Number(el("productPayoutAmount").value),profileId=el("productPayoutMethod").value,status=el("productPayoutStatus"),button=el("requestProductPayout");
  const country=el("payoutCountry")?.value||"";
- const profile=verifiedPayoutProfiles.find(m=>m.id===profileId&&String(m.country_code||"").toUpperCase()===country);
- if(!Number.isFinite(amount)||amount<10||!profile){status.textContent="Enter at least $10 USD, choose your country, and select its verified payout account.";return;}
- button.disabled=true;status.textContent="Submitting USD withdrawal request…";
+ const profile=verifiedPayoutProfiles.find(m=>m.id===profileId&&String(m.country_code||"").toUpperCase()===country&&String(m.currency||"").toUpperCase()==="BDT");
+ if(country!=="BD"||!profile){status.textContent="Only a verified Bangladesh BDT payout account is currently supported.";return;}
+ if(!Number.isFinite(amount)||amount<5000){status.textContent="Enter at least 5,000 BDT and select your verified Bangladesh payout account.";return;}
+ button.disabled=true;status.textContent="Submitting BDT withdrawal request…";
  const {data,error}=await supabase.rpc("submit_product_payout_request",{p_amount:amount,p_payout_profile_id:profileId});
- status.textContent=error?"Request failed: "+error.message:"USD withdrawal request submitted. Local payout currency: "+(profile.currency||payoutCurrencyByCountry[country])+". Reference: "+data+". Final conversion is confirmed by the payout provider/Admin.";
+ status.textContent=error?"Request failed: "+error.message:"BDT withdrawal request submitted. Reference: "+data+".";
  if(!error)await loadWalletPolicies(currentCreatorUser);else button.disabled=false;
 });
 el("applyMonetization")?.addEventListener("click",async()=>{
