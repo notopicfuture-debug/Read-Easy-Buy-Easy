@@ -286,7 +286,7 @@ async function loadWalletPolicies(user){
  const countrySelect=el("payoutCountry");
  verifiedPayoutProfiles.forEach(profile=>{const code=String(profile.country_code||"").toUpperCase();if(code&&countrySelect&&!Array.from(countrySelect.options).some(option=>option.value===code)){const option=document.createElement("option");option.value=code;option.textContent=code+" · "+(profile.currency||"Local currency");countrySelect.append(option);}});
  renderPayoutMethods();
- if(requestButton)requestButton.disabled=!verifiedPayoutProfiles.some(m=>String(m.country_code||"").toUpperCase()==="BD"&&String(m.currency||"").toUpperCase()==="BDT")||!!methodError;
+ if(requestButton)requestButton.disabled=(el("payoutCountry")?.value||"")!=="BD"||!verifiedPayoutProfiles.some(m=>String(m.country_code||"").toUpperCase()==="BD"&&String(m.currency||"").toUpperCase()==="BDT")||!!methodError;
  if(walletError)console.warn("Could not load BDT product-sales wallet:",walletError.message);
  if(walletRows&&walletRows.length){
   walletAmountsBDT.productSales=walletRows.reduce((n,x)=>n+Number(x.available_balance||0),0);
