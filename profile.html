@@ -259,7 +259,15 @@ document.getElementById("logout").addEventListener("click",async()=>{const {erro
 const {data:{session},error}=await supabase.auth.getSession();
 if(error)status.textContent="Could not verify session: "+error.message;
 await showUser(session?.user||null);
-// Keep Profile as the personal account destination. Creator Dashboard opens only when the user taps Create Page.
-supabase.auth.onAuthStateChange((_event,session)=>{void showUser(session?.user||null);});
+function continuePendingUpload(){
+ let pending=false;try{pending=sessionStorage.getItem("reb.pendingUpload")==="1";if(pending)sessionStorage.removeItem("reb.pendingUpload");}catch{}
+ if(pending&&supabase.auth.getSession()){location.assign("creator.html?return=upload");}
+}
+if(session?.user)continuePendingUpload();
+// Keep Profile as the personal account destination except when the user was signing in to create/upload content.
+supabase.auth.onAuthStateChange((event,nextSession)=>{
+ void showUser(nextSession?.user||null);
+ if(event==="SIGNED_IN"&&nextSession?.user)continuePendingUpload();
+});
 </script>
 </body></html>
