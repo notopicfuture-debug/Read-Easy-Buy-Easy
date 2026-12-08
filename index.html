@@ -1222,7 +1222,7 @@ history.replaceState({rebNav:label},"","#view="+encodeURIComponent(label.toLower
   if(savedNav){
    try{sessionStorage.removeItem(rebResumeKey);}catch{}
    if(["Home","Books","Courses","Digital Products","Videos","Shorts"].includes(savedNav)){
-    history.replaceState({rebNav:savedNav},"",location.pathname+location.search+"#view="+encodeURIComponent(savedNav.toLowerCase().replace(/\\s+/g,"-")));
+    history.replaceState({rebNav:savedNav},"",location.pathname+location.search+"#view="+encodeURIComponent(savedNav.toLowerCase().replace(/\s+/g,"-")));
     applyNavView(savedNav);
    }
   }
