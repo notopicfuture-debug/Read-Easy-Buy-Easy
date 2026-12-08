@@ -1522,7 +1522,7 @@ const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnq
 let socialUser=null,remotePosts=[],loadingPosts=false;const feedRoot=document.getElementById("homeFeed");
 const count=async(table,id)=>{const {count,error}=await supabase.from(table).select("id",{count:"exact",head:true}).eq("post_id",id);if(error)throw error;return count||0;};
 async function publishItems(items){
- const createdPosts=[],uploadedObjects=[];
+ const createdPosts=[],createdContentIds=[],uploadedObjects=[];
  const {data:{session},error:sessionError}=await supabase.auth.getSession();
  if(sessionError)throw sessionError;
  socialUser=session?.user||null;
@@ -1563,14 +1563,16 @@ async function publishItems(items){
     seller_price_amount:Number(item.seller_price_amount||0),
     inventory_mode:item.type==="Digital Product"?(item.inventoryMode||"unlimited"):"unlimited",
     inventory_quantity:item.type==="Digital Product"&&item.inventoryMode!=="unlimited"?Number(item.inventoryQuantity||1):null,
-    bundle_id:item.bundleId||null,bundle_role:item.bundleRole||null
+    bundle_id:item.bundleId||null,bundle_role:item.bundleRole||null,is_published:false
    };
    const {data:post,error:postError}=await supabase.from("content_posts").insert(payload).select().single();
    if(postError)throw postError;
    createdPosts.push(post.id);item.postId=post.id;
    const {data:content,error:contentError}=await supabase.from("contents").select("id").eq("legacy_post_id",post.id).single();
    if(contentError||!content?.id)throw contentError||new Error("Commerce content record was not created.");
-   const contentId=content.id;
+   const contentId=content.id;createdContentIds.push(contentId);
+   const {error:draftError}=await supabase.from("contents").update({status:"draft"}).eq("id",contentId).eq("owner_id",socialUser.id);
+   if(draftError)throw draftError;
    const files={};
    if(item.thumbnail){
     const thumbResponse=await fetch(item.thumbnail);
@@ -1623,13 +1625,24 @@ async function publishItems(items){
     if(productError)throw productError;
    }
   }
+  if(createdPosts.length){
+   const {error:publishError}=await supabase.from("content_posts").update({is_published:true}).in("id",createdPosts).eq("user_id",socialUser.id);
+   if(publishError)throw publishError;
+  }
  }catch(error){
   console.error("Content publish failed",error);
   for(const bucket of ["creator-media","public-thumbnails","paid-content"]){
    const paths=uploadedObjects.filter(x=>x.bucket===bucket).map(x=>x.path);
    if(paths.length){const {error:removeError}=await supabase.storage.from(bucket).remove(paths);if(removeError)console.warn("Upload rollback cleanup failed:",removeError.message);}
   }
-  for(const id of createdPosts){const {error:deleteError}=await supabase.from("content_posts").delete().eq("id",id).eq("user_id",socialUser.id);if(deleteError)console.warn("Post rollback cleanup failed:",deleteError.message);}
+  if(createdContentIds.length){
+   const {error:contentDeleteError}=await supabase.from("contents").delete().in("id",createdContentIds).eq("owner_id",socialUser.id);
+   if(contentDeleteError)console.warn("Commerce rollback cleanup failed:",contentDeleteError.message);
+  }
+  if(createdPosts.length){
+   const {error:deleteError}=await supabase.from("content_posts").delete().in("id",createdPosts).eq("user_id",socialUser.id);
+   if(deleteError)console.warn("Post rollback cleanup failed:",deleteError.message);
+  }
   return {ok:false,error:error.message||"Could not publish your content."};
  }
  renderHomeFeed();
@@ -1856,6 +1869,7 @@ async function loadRemotePosts(){
   };
   const filter=filterMap[activeFeedFilter];
   remotePosts=postRows.filter(post=>{
+   if(post.is_published===false)return false;
    if(post.id===sharedPostId)return true;
    if(filter&&filter.category!==filter.all&&(post.category||"Other")!==filter.category)return false;
    if(filter?.term&&! [post.title,post.category,post.description,post.creator_name].some(value=>String(value||"").toLocaleLowerCase().includes(filter.term)))return false;
