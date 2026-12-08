@@ -736,6 +736,50 @@ html body.is-scrolling nav#mainRadialNav .radial-item{opacity:0!important;visibi
  html body nav#mainRadialNav .radial-item:nth-child(7){--x:82px;--y:-66px}
 }
 
+
+/* Stable viewport-anchored circular navigation wheel (final override). */
+html,body{overflow-x:hidden}
+html body nav#mainRadialNav{
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;
+ width:0!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;
+ display:block!important;transform:none!important;overflow:visible!important;z-index:2147483000!important;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none!important;
+}
+html body nav#mainRadialNav .radial-items{position:absolute!important;left:0!important;top:0!important;bottom:0!important;width:0!important;height:0!important;overflow:visible!important;pointer-events:none!important}
+html body nav#mainRadialNav .radial-toggle{
+ position:absolute!important;left:0!important;top:auto!important;bottom:220px!important;
+ width:66px!important;height:66px!important;min-width:66px!important;min-height:66px!important;
+ transform:translate(-50%,50%)!important;z-index:20!important;pointer-events:auto!important;
+}
+html body nav#mainRadialNav.open .radial-toggle{bottom:220px!important;transform:translate(-50%,50%)!important}
+html body nav#mainRadialNav .radial-item{
+ position:absolute!important;left:0!important;top:auto!important;bottom:220px!important;
+ width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+ border-radius:50%!important;transform:translate(-50%,50%) scale(.2)!important;
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+html body nav#mainRadialNav.open .radial-item{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:translate(calc(-50% + var(--x)),calc(50% + var(--y))) scale(1)!important}
+/* Seven destinations spaced around the full 360-degree wheel. */
+html body nav#mainRadialNav .radial-item:nth-child(1){--x:0px;--y:-145px}
+html body nav#mainRadialNav .radial-item:nth-child(2){--x:114px;--y:-88px}
+html body nav#mainRadialNav .radial-item:nth-child(3){--x:139px;--y:32px}
+html body nav#mainRadialNav .radial-item:nth-child(4){--x:62px;--y:131px}
+html body nav#mainRadialNav .radial-item:nth-child(5){--x:-62px;--y:131px}
+html body nav#mainRadialNav .radial-item:nth-child(6){--x:-139px;--y:32px}
+html body nav#mainRadialNav .radial-item:nth-child(7){--x:-114px;--y:-88px}
+html body nav#mainRadialNav .radial-item:nth-child(8){display:none!important}
+html body.is-scrolling nav#mainRadialNav .radial-item{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+html body.is-scrolling nav#mainRadialNav .radial-toggle{bottom:220px!important;transform:translate(-50%,50%)!important}
+@media(max-width:380px){
+ html body nav#mainRadialNav .radial-item{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important}
+ html body nav#mainRadialNav .radial-item:nth-child(2){--x:100px;--y:-78px}
+ html body nav#mainRadialNav .radial-item:nth-child(3){--x:122px;--y:28px}
+ html body nav#mainRadialNav .radial-item:nth-child(4){--x:54px;--y:115px}
+ html body nav#mainRadialNav .radial-item:nth-child(5){--x:-54px;--y:115px}
+ html body nav#mainRadialNav .radial-item:nth-child(6){--x:-122px;--y:28px}
+ html body nav#mainRadialNav .radial-item:nth-child(7){--x:-100px;--y:-78px}
+}
 </style>
 </head>
 <body>
@@ -1249,15 +1293,20 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
   function setRadialOpen(open){updateRadialToggleIcon();radialNav.classList.toggle("open",open);radialToggle.setAttribute("aria-expanded",String(open));radialToggle.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");}
  radialToggle.addEventListener("click",()=>setRadialOpen(!radialNav.classList.contains("open")));
  document.addEventListener("keydown",e=>{if(e.key==="Escape")setRadialOpen(false);});
+ const navScreenStates=Object.create(null);
+ let activeMainScreen="Home";
  function applyNavView(label){
   document.querySelectorAll(".radial-item").forEach(item=>{const selected=item.dataset.label===label;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
   if((uploadOverlay.classList.contains("open")||uploadCategoryBar.classList.contains("open"))&&label!=="Upload")closeUpload();
-  if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
-  if(label==="Books"){activeFeedFilter="Book";activeBookCategory="All Books";bookSearchTerm="";document.getElementById("bookSearchInput").value="";renderHomeFeed();return;}
-  if(label==="Courses"){activeFeedFilter="Course";activeCourseCategory="All Courses";courseSearchTerm="";document.getElementById("courseSearchInput").value="";renderHomeFeed();return;}
-  if(label==="Digital Products"){activeFeedFilter="Digital Product";activeDigitalCategory="All Digital Products";digitalSearchTerm="";document.getElementById("digitalSearchInput").value="";renderHomeFeed();return;}
-  if(label==="Videos"){activeFeedFilter="Video";activeVideoCategory="All Videos";videoSearchTerm="";document.getElementById("videoToolsSearchInput").value="";renderHomeFeed();return;}
-  if(label==="Shorts"){activeFeedFilter="Shorts";activeShortCategory="All Shorts";shortSearchTerm="";document.getElementById("shortToolsSearchInput").value="";renderHomeFeed();window.dispatchEvent(new Event("reb:open-shorts"));return;}
+  activeMainScreen=label;
+  if(label==="Home"){activeFeedFilter="All";renderHomeFeed();}
+  else if(label==="Books"){activeFeedFilter="Book";renderHomeFeed();}
+  else if(label==="Courses"){activeFeedFilter="Course";renderHomeFeed();}
+  else if(label==="Digital Products"){activeFeedFilter="Digital Product";renderHomeFeed();}
+  else if(label==="Videos"){activeFeedFilter="Video";renderHomeFeed();}
+  else if(label==="Shorts"){activeFeedFilter="Shorts";renderHomeFeed();window.dispatchEvent(new Event("reb:open-shorts"));}
+  const saved=navScreenStates[label];
+  requestAnimationFrame(()=>{if(saved&&Number.isFinite(saved.scrollY))window.scrollTo({top:saved.scrollY,behavior:"instant"});});
  }
  const initialNavState={rebNav:"Home"};
  if(!history.state||!history.state.rebNav)history.replaceState(initialNavState,"",location.href);
@@ -1285,6 +1334,10 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
   if(label==="Upload"){
    history.pushState({rebNav:"Upload"},"","#view=upload");
    window.dispatchEvent(new Event("reb:open-upload"));return;
+  }
+  /* Preserve this destination's scroll position and keep its search/category selections. */
+  if(["Home","Books","Courses","Digital Products","Videos","Shorts"].includes(activeMainScreen)){
+   navScreenStates[activeMainScreen]={scrollY:window.scrollY||window.pageYOffset||0};
   }
   /* Replace the selected category state so mobile Back does not replay every menu tap. */
 history.replaceState({rebNav:label},"","#view="+encodeURIComponent(label.toLowerCase().replace(/\s+/g,"-")));
