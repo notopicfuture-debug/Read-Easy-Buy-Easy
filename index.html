@@ -810,6 +810,16 @@ html body.is-scrolling nav#mainRadialNav .radial-toggle{bottom:34px!important}
  html body nav#mainRadialNav .radial-item:nth-child(6){--x:96px;--y:-78px}
  html body nav#mainRadialNav .radial-item:nth-child(7){--x:137px;--y:-35px}
 }
+
+/* Profile is available only inside the opened menu, never as a scrolling category button. */
+html body nav#mainRadialNav .radial-item:nth-child(8){
+ display:flex!important;
+ --x:0px;
+ --y:-174px;
+}
+@media(max-width:380px){
+ html body nav#mainRadialNav .radial-item:nth-child(8){--y:-154px}
+}
 </style>
 </head>
 <body>
