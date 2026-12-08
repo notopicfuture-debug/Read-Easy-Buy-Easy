@@ -163,8 +163,8 @@ nav.radial-nav{position:fixed!important;left:50%!important;right:auto!important;
 .radial-toggle{position:absolute!important;left:0!important;top:0!important;width:66px!important;height:66px!important;min-width:66px!important;min-height:66px!important;padding:7px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;transform:translate(-50%,-50%)!important;border:1px solid #e0ffffb8!important;border-radius:50%!important;background:linear-gradient(145deg,#8afff1 0%,#54b9d6 42%,#7869d8 100%)!important;color:#10182a!important;box-shadow:inset 0 3px 5px #ffffffb8,inset 0 -5px 8px #263b78a8,0 8px 0 #20264b,0 12px 28px #000b,0 0 28px #71f5f0a8!important;font-weight:900!important;pointer-events:auto!important;filter:brightness(.5) saturate(1.1);transition:filter .35s ease,box-shadow .35s ease!important}
 .radial-toggle>span{font-size:27px!important;line-height:1!important}
 .radial-toggle small{font-size:9px!important;letter-spacing:.5px!important;color:#111b2a!important}
-.radial-nav.open .radial-toggle>span{transform:rotate(45deg);transition:transform .2s ease}
-body.is-scrolling nav.radial-nav{opacity:0!important;visibility:hidden!important;pointer-events:none!important}body.is-scrolling .radial-toggle{filter:brightness(0)!important;box-shadow:none!important;text-shadow:none!important;transition:filter .16s ease,box-shadow .16s ease!important}.radial-nav.open .radial-toggle{filter:brightness(1) saturate(1.15)!important;transition:filter .2s ease,box-shadow .2s ease!important}body:not(.is-scrolling) .radial-nav:not(.open) .radial-toggle{filter:brightness(.5) saturate(1.1)!important;transition:filter .35s ease,box-shadow .35s ease!important}
+.radial-nav.open .radial-toggle>span{transform:none!important;transition:transform .2s ease}
+body.is-scrolling nav.radial-nav{opacity:1!important;visibility:visible!important;pointer-events:none!important}body.is-scrolling nav.radial-nav .radial-toggle{pointer-events:auto!important;filter:brightness(1)!important}body.is-scrolling .radial-toggle{filter:brightness(1)!important;box-shadow:none!important;text-shadow:none!important;pointer-events:auto!important;transition:filter .16s ease,box-shadow .16s ease!important}.radial-nav.open .radial-toggle{filter:brightness(1) saturate(1.15)!important;transition:filter .2s ease,box-shadow .2s ease!important}body:not(.is-scrolling) .radial-nav:not(.open) .radial-toggle{filter:brightness(.5) saturate(1.1)!important;transition:filter .35s ease,box-shadow .35s ease!important}
 .book-tools{transition:opacity .22s ease,transform .22s ease}
 body.is-scrolling .book-tools.open{opacity:0;transform:translateY(-9px);pointer-events:none}
 @media(max-width:360px){.radial-item{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important}.radial-item .label{font-size:7px!important}}
@@ -286,7 +286,7 @@ body.is-scrolling .radial-toggle{box-shadow:none!important}
 }
 
 /* Scroll-idle recovery: restore floating menu and sticky category rails after scrolling */
-body.is-scrolling nav.radial-nav{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.is-scrolling nav.radial-nav{opacity:1!important;visibility:visible!important;pointer-events:none!important}body.is-scrolling nav.radial-nav .radial-toggle{pointer-events:auto!important;filter:brightness(1)!important}
 body:not(.is-scrolling) nav.radial-nav{opacity:1!important;visibility:visible!important}
 body:not(.is-scrolling) nav.radial-nav .radial-toggle{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
 .book-tools.open{
@@ -1147,7 +1147,8 @@ function renderHomeFeed(){
 function restoreLocalUploads(){try{const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");saved.forEach(x=>{if(x&&x.title&&x.type)items.unshift(x);});restoreVideoUrls(saved);}catch(e){console.warn("Could not restore local uploads",e);}}
 restoreLocalUploads();renderHomeFeed();
 const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.getElementById("radialToggle");
- function setRadialOpen(open){radialNav.classList.toggle("open",open);radialToggle.setAttribute("aria-expanded",String(open));radialToggle.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");}
+ function updateRadialToggleIcon(){const active=radialNav.querySelector(".radial-item.active");const icon=active?.querySelector(".icon")?.textContent?.trim()||"✦";const target=radialToggle.querySelector("span");if(target)target.textContent=icon;}
+  function setRadialOpen(open){updateRadialToggleIcon();radialNav.classList.toggle("open",open);radialToggle.setAttribute("aria-expanded",String(open));radialToggle.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");}
  radialToggle.addEventListener("click",()=>setRadialOpen(!radialNav.classList.contains("open")));
  document.addEventListener("keydown",e=>{if(e.key==="Escape")setRadialOpen(false);});
  function applyNavView(label){
@@ -1166,6 +1167,9 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
   const label=button.dataset.label;document.querySelectorAll(".radial-item").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});setRadialOpen(false);
   /* Close an opened book/video/product detail layer before changing the main view. */
   if(document.getElementById("detailOverlay")?.classList.contains("open"))closeDetails();
+  if((uploadOverlay.classList.contains("open")||uploadCategoryBar.classList.contains("open"))&&label!=="Upload")closeUpload();
+  if(document.getElementById("shortsViewer")?.classList.contains("open")&&label!=="Shorts")closeShortsViewer();
+  updateRadialToggleIcon();
   if(label==="Profile"){
    /* Existing creator pages open directly from the Profile button. */
    try{
@@ -1200,11 +1204,11 @@ history.replaceState({rebNav:label},"","#view="+encodeURIComponent(label.toLower
  /* Horizontal swipe changes the eight main navigation destinations.
     Category rails keep native horizontal scrolling; vertical page scrolling remains unchanged. */
  let rebSwipeStart=null,rebSwipeConsumed=false;
- const rebSwipeIgnoreSelector='.book-categories,.book-category,.chapter-list,input,textarea,select,option,button:not(.radial-item),a,[contenteditable="true"],#shortsViewer,.upload-overlay,.upload-category-bar,.detail-overlay';
+ const rebSwipeIgnoreSelector='.book-categories,.book-category,.chapter-list,input,textarea,select,option,button:not(.radial-item),a,[contenteditable="true"],.upload-overlay,.upload-category-bar,.detail-overlay';
  document.addEventListener("touchstart",event=>{
   if(event.touches.length!==1){rebSwipeStart=null;rebSwipeConsumed=false;return;}
   const target=event.target;
-  if(target?.closest?.(rebSwipeIgnoreSelector)||document.body.classList.contains("upload-modal-open")||document.body.classList.contains("upload-category-open")||document.body.classList.contains("detail-open")){
+  if(target?.closest?.(rebSwipeIgnoreSelector)||document.body.classList.contains("upload-modal-open")||document.body.classList.contains("detail-open")){
    rebSwipeStart=null;rebSwipeConsumed=false;return;
   }
   const touch=event.touches[0];rebSwipeStart={x:touch.clientX,y:touch.clientY};rebSwipeConsumed=false;
@@ -1218,7 +1222,7 @@ history.replaceState({rebNav:label},"","#view="+encodeURIComponent(label.toLower
   if(!rebSwipeStart||!rebSwipeConsumed||!event.changedTouches?.length){rebSwipeStart=null;rebSwipeConsumed=false;return;}
   const dx=event.changedTouches[0].clientX-rebSwipeStart.x;rebSwipeStart=null;rebSwipeConsumed=false;
   const navButtons=Array.from(document.querySelectorAll("#radialItems .radial-item"));
-  if(!navButtons.length||document.body.classList.contains("upload-modal-open")||document.body.classList.contains("upload-category-open")||document.body.classList.contains("detail-open"))return;
+  if(!navButtons.length||document.body.classList.contains("upload-modal-open")||document.body.classList.contains("detail-open"))return;
   const foundIndex=navButtons.findIndex(button=>button.classList.contains("active")),currentIndex=foundIndex<0?0:foundIndex;
   const nextIndex=Math.max(0,Math.min(navButtons.length-1,currentIndex+(dx>0?1:-1)));
   if(nextIndex!==currentIndex)navButtons[nextIndex].click();
