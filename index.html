@@ -1601,20 +1601,9 @@ async function routeAfterAuthentication(user){
  }catch(error){console.warn("Creator page auto-routing unavailable:",error.message);}
  finally{authRedirectBusy=false;}
 }
-authOpen.addEventListener("click",async()=>{
- try{
-  const {data:{session},error}=await authClient.auth.getSession();
-  if(error)throw error;
-  const user=session?.user||null;
-  setAuthUser(user);
-  if(!user){showAuth(true);return;}
-  const {data:page,error:pageError}=await authClient.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
-  if(pageError)throw pageError;
-  if(page){location.href="creator.html";return;}
-  const {data:profile,error:profileError}=await authClient.from("profiles").select("id").eq("id",user.id).maybeSingle();
-  if(profileError)throw profileError;
-  location.href="profile.html";
- }catch(error){authStatus.textContent="Could not open your account: "+error.message;showAuth(true);}
+// The top account button uses the exact same sign-in/profile page as the Profile tab.
+authOpen.addEventListener("click",()=>{
+ location.assign(new URL("profile.html",location.href).href);
 });
 authEl("authCloseButton").addEventListener("click",()=>showAuth(false));
 authOverlay.addEventListener("click",e=>{if(e.target===authOverlay)showAuth(false);});
