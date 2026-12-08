@@ -110,7 +110,8 @@ img{filter:drop-shadow(0 10px 18px #0004)}
 <h2 class="section-title">Account Settings</h2>
 <form id="profileForm">
 <div class="field"><label for="displayName">Profile Name</label><input id="displayName" maxlength="80" autocomplete="name" required><small class="muted">This name will be visible on your public profile.</small></div>
-<div class="field"><label for="avatarUrl">Profile Picture URL</label><input id="avatarUrl" type="url" inputmode="url" placeholder="https://example.com/photo.jpg"><small class="muted">Storage is not connected yet. For now, you can enter an online image URL. Direct image uploads will be available once Storage is connected.</small></div>
+<div class="field"><label for="avatarFile">Upload Profile Picture</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">Upload a JPG, PNG, or WEBP image (maximum 5 MB). Your picture is saved securely in your creator media storage.</small></div>
+<div class="field"><label for="avatarUrl">Or Profile Picture URL</label><input id="avatarUrl" type="url" inputmode="url" placeholder="https://example.com/photo.jpg"><small class="muted">You may upload a picture above or use a public HTTPS image URL.</small></div>
 <div class="field"><label for="bio">Your Bio</label><textarea id="bio" maxlength="500" placeholder="Write a short introduction about yourself"></textarea><small class="muted"><span id="bioCount">0</span>/500 characters</small></div>
 <div class="field"><label for="accountEmail">Login Email</label><input id="accountEmail" type="email" disabled><small class="muted">Your email comes from your Google account and cannot be changed here.</small></div>
 <div class="form-actions"><button id="saveProfile" type="submit">Save Changes</button></div>
@@ -158,7 +159,7 @@ document.getElementById("profileEmailSignIn").addEventListener("click",async()=>
  const button=document.getElementById("profileEmailSignIn");button.disabled=true;status.textContent="Signing in…";
  try{
   const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
-  await showUser(data.user);status.textContent="Signed in successfully.";await routeCreatorAfterLogin(data.user);
+  await showUser(data.user);status.textContent="Signed in successfully.";
  }catch(error){status.textContent=error.message||"Sign-in failed.";}
  finally{button.disabled=false;}
 });
@@ -168,7 +169,7 @@ document.getElementById("profileEmailSignUp").addEventListener("click",async()=>
  const button=document.getElementById("profileEmailSignUp");button.disabled=true;status.textContent="Creating account…";
  try{
   const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:new URL("profile.html",location.href).href}});if(error)throw error;
-  if(data.session&&data.user){await showUser(data.user);status.textContent="Account created and signed in.";await routeCreatorAfterLogin(data.user);}
+  if(data.session&&data.user){await showUser(data.user);status.textContent="Account created and signed in.";}
   else status.textContent="Account created. Check your email to confirm it, then return and sign in.";
  }catch(error){status.textContent=error.message||"Account creation failed.";}
  finally{button.disabled=false;}
@@ -224,26 +225,41 @@ async function showUser(user){
  else for(const notice of notices){const row=document.createElement("div");row.style.cssText="padding:9px 0;border-bottom:1px solid #405873";row.textContent=notice.message+" · "+new Date(notice.created_at).toLocaleString();noticeRoot.append(row);}
  status.textContent="You are signed in. This is your personal profile.";
 }
+document.getElementById("avatarFile").addEventListener("change",event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){status.textContent="Choose a JPG, PNG, or WEBP image up to 5 MB.";event.target.value="";return;}
+ document.getElementById("avatar").src=URL.createObjectURL(file);
+});
 document.getElementById("profileForm").addEventListener("submit",async e=>{
- e.preventDefault();const {data:{user}}=await supabase.auth.getUser();if(!user)return;
+ e.preventDefault();const {data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user){status.textContent="Please sign in again.";return;}
  const button=document.getElementById("saveProfile");button.disabled=true;status.textContent="Saving…";
- const displayName=document.getElementById("displayName").value.trim();
- const avatarUrl=document.getElementById("avatarUrl").value.trim();
- if(avatarUrl && !/^https:\/\//i.test(avatarUrl)){status.textContent="The profile picture URL must start with https://.";button.disabled=false;return;}
- const {error}=await supabase.from("profiles").upsert({id:user.id,display_name:displayName,email:user.email||"",avatar_url:avatarUrl,bio:document.getElementById("bio").value.trim(),updated_at:new Date().toISOString()},{onConflict:"id"});
- if(error)status.textContent="Could not save: "+error.message;
- else{document.getElementById("profileName").textContent=displayName;document.getElementById("avatar").src=avatarUrl;status.textContent="Your profile has been saved successfully.";}
- button.disabled=false;
+ try{
+  const displayName=document.getElementById("displayName").value.trim();
+  let avatarUrl=document.getElementById("avatarUrl").value.trim();
+  const avatarFile=document.getElementById("avatarFile").files?.[0];
+  if(!displayName)throw new Error("Enter your profile name.");
+  if(avatarUrl&&!/^https:\/\//i.test(avatarUrl))throw new Error("The profile picture URL must start with https://.");
+  if(avatarFile){
+   if(!["image/jpeg","image/png","image/webp"].includes(avatarFile.type)||avatarFile.size>5*1024*1024)throw new Error("Choose a JPG, PNG, or WEBP image up to 5 MB.");
+   const ext=avatarFile.type==="image/png"?"png":avatarFile.type==="image/webp"?"webp":"jpg";
+   const path=user.id+"/profile/avatar-"+crypto.randomUUID()+"."+ext;
+   const {error:uploadError}=await supabase.storage.from("creator-media").upload(path,avatarFile,{upsert:false,contentType:avatarFile.type});
+   if(uploadError)throw uploadError;
+   avatarUrl=supabase.storage.from("creator-media").getPublicUrl(path).data.publicUrl;
+  }
+  const {error}=await supabase.from("profiles").upsert({id:user.id,display_name:displayName,email:user.email||"",avatar_url:avatarUrl,bio:document.getElementById("bio").value.trim(),updated_at:new Date().toISOString()},{onConflict:"id"});
+  if(error)throw error;
+  document.getElementById("profileName").textContent=displayName;document.getElementById("avatar").src=avatarUrl||"";
+  document.getElementById("avatarUrl").value=avatarUrl||"";document.getElementById("avatarFile").value="";
+  status.textContent="Your profile has been saved successfully.";
+ }catch(error){status.textContent="Could not save: "+(error.message||"Please try again.");}
+ finally{button.disabled=false;}
 });
 document.getElementById("logout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();status.textContent=error?"Sign-out failed: "+error.message:"You have signed out.";});
 const {data:{session},error}=await supabase.auth.getSession();
 if(error)status.textContent="Could not verify session: "+error.message;
 await showUser(session?.user||null);
-// On every visit, send an already-signed-in creator to their existing Creator Page.
-if(session?.user)await routeCreatorAfterLogin(session.user);
-supabase.auth.onAuthStateChange((event,session)=>{
- void showUser(session?.user||null);
- if(event==="SIGNED_IN"&&session?.user)void routeCreatorAfterLogin(session.user);
-});
+// Keep Profile as the personal account destination. Creator Dashboard opens only when the user taps Create Page.
+supabase.auth.onAuthStateChange((_event,session)=>{void showUser(session?.user||null);});
 </script>
 </body></html>
