@@ -1349,17 +1349,6 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
   if(document.getElementById("shortsViewer")?.classList.contains("open")&&label!=="Shorts")window.dispatchEvent(new Event("reb:close-shorts"));
   updateRadialToggleIcon();
   if(label==="Profile"){
-   /* Existing creator pages open directly from the Profile button. */
-   try{
-    const profileClient=window.rebSupabase;
-    if(profileClient){
-     const {data:{session}}=await profileClient.auth.getSession();
-     if(session?.user){
-      const {data:creatorPage,error}=await profileClient.from("creator_pages").select("id").eq("user_id",session.user.id).maybeSingle();
-      if(!error&&creatorPage){location.href="creator.html";return;}
-     }
-    }
-   }catch(error){console.warn("Could not check creator page before opening Profile:",error.message);}
    location.href="profile.html";return;
   }
   if(label==="Upload"){
@@ -1519,7 +1508,7 @@ supabase.auth.onAuthStateChange((_event,session)=>{setCurrentUser(session?.user|
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
-let socialUser=null,remotePosts=[],loadingPosts=false;const feedRoot=document.getElementById("homeFeed");
+let socialUser=null,remotePosts=[],loadingPosts=false,feedReloadRequested=false;const feedRoot=document.getElementById("homeFeed");
 const count=async(table,id)=>{const {count,error}=await supabase.from(table).select("id",{count:"exact",head:true}).eq("post_id",id);if(error)throw error;return count||0;};
 async function publishItems(items){
  const createdPosts=[],createdContentIds=[],createdCourseIds=[],uploadedObjects=[];
@@ -1665,7 +1654,6 @@ async function publishItems(items){
   }
   return {ok:false,error:error.message||"Could not publish your content."};
  }
- renderHomeFeed();
  await loadRemotePosts();
  return {ok:true};
 }
@@ -1796,7 +1784,7 @@ async function renderPost(post){
  if(bundleNote)detailItem.bundleLabel=bundleNote;
  card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+(post.title||"content"));
  card.addEventListener("click",()=>showDetails(detailItem));
- card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showDetails(detailItem);}});
+ card.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target===card){event.preventDefault();showDetails(detailItem);}});
 
  const box=document.createElement("div");box.className="social-comments";
  const {data:rows,error:commentsError}=await supabase.from("content_comments").select("body").eq("post_id",post.id).order("created_at",{ascending:false}).limit(3);
@@ -1867,7 +1855,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&shortsViewer.classL
 window.addEventListener("reb:open-shorts",openShortsViewer);
 
 async function loadRemotePosts(){
- if(loadingPosts)return;loadingPosts=true;
+ if(loadingPosts){feedReloadRequested=true;return;}loadingPosts=true;feedReloadRequested=false;
  try{
   let connectedIds=[];
   if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)console.warn("Could not load connection priorities:",connectionError.message);else connectedIds=(connections||[]).map(x=>x.creator_id);}
@@ -1901,11 +1889,13 @@ async function loadRemotePosts(){
   const cards=await Promise.all(remotePosts.map(renderPost));
   feedRoot.querySelectorAll("[data-remote-post-id]").forEach(x=>x.remove());
   feedRoot.prepend(...cards);
+  const emptyNote=document.querySelector("main > .empty-note");
+  if(emptyNote)emptyNote.style.display=feedRoot.querySelectorAll(".feed-card").length?"none":"block";
   if(sharedPostId){const sharedCard=[...feedRoot.querySelectorAll("[data-remote-post-id]")].find(card=>card.dataset.remotePostId===sharedPostId);if(sharedCard){sharedCard.scrollIntoView({behavior:"smooth",block:"center"});sharedCard.style.outline="2px solid #65e2d0";sharedCard.style.outlineOffset="4px";}}
  }catch(e){console.warn("Social feed unavailable:",e.message);}
- finally{loadingPosts=false;}
+ finally{loadingPosts=false;if(feedReloadRequested){feedReloadRequested=false;void loadRemotePosts();}}
 }
-window.rebPublishItems=publishItems;window.addEventListener("reb:feed-rendered",()=>{if(remotePosts.length)loadRemotePosts();});
+window.rebPublishItems=publishItems;window.addEventListener("reb:feed-rendered",()=>{void loadRemotePosts();});
 const {data:{session}}=await supabase.auth.getSession();socialUser=session?.user||null;
 let openingUpload=false;
 window.addEventListener("reb:open-upload",async()=>{
