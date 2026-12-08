@@ -1002,7 +1002,7 @@ mixed.forEach(item=>{
  card.dataset.postId=item.postId||"";const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
 });
 let detailHistoryActive=false;
-function showDetails(item){if(!detailHistoryActive){history.pushState({...history.state,rebDetail:true},"",location.href);detailHistoryActive=true;}document.getElementById("detailThumb").innerHTML=makeThumb(item);["detailVideo","detailPdf","detailFileLink","detailPreviewLink"].forEach(id=>{const old=document.getElementById(id);if(old)old.remove();});if(item.videoUrl){const video=document.createElement("video");video.id="detailVideo";video.className="detail-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";document.getElementById("detailThumb").after(video);}if(item.pdfUrl){const frame=document.createElement("iframe");frame.id="detailPdf";frame.title="Book PDF preview";frame.src=item.pdfUrl;frame.style="width:100%;height:65vh;border:1px solid #405873;border-radius:10px;background:#fff;margin-top:12px";document.getElementById("detailThumb").after(frame);}const preview=item.previewUrl?{url:item.previewUrl,name:item.previewName}:null;if(preview){const link=document.createElement("a");link.id="detailPreviewLink";link.href=preview.url;link.target="_blank";link.rel="noopener";link.textContent="👁 View free preview · "+(preview.name||"Preview");link.style="display:inline-block;margin:12px 8px 12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}const attachment=item.fileUrl?{url:item.fileUrl,name:item.fileName}:item.materialUrl?{url:item.materialUrl,name:item.materialName}:null;if(attachment){const link=document.createElement("a");link.id="detailFileLink";link.href=attachment.url;link.download=attachment.name||"download";link.textContent="⬇ Download "+(attachment.name||"attached file");link.style="display:inline-block;margin:12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}document.getElementById("detailTitle").textContent=item.title;document.getElementById("detailDescription").textContent=item.desc;document.getElementById("detailMeta").textContent=(item.bundleLabel?item.bundleLabel+" · ":"")+item.type+" · "+item.creator+" · "+item.price;document.body.classList.add("detail-open");document.getElementById("detailOverlay").classList.add("open");window.dispatchEvent(new CustomEvent("reb:item-opened",{detail:{type:item.type||"",title:item.title||"",desc:item.desc||"",creator:item.creator||"",price:item.price||"",category:item.category||"",postId:item.postId||null,seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,seller_price_amount:Number(item.seller_price_amount||0)}}));}
+function showDetails(item){if(!detailHistoryActive){history.pushState({...history.state,rebDetail:true},"",location.href);detailHistoryActive=true;}document.getElementById("detailThumb").innerHTML=makeThumb(item);["detailVideo","detailPdf","detailFileLink","detailPreviewLink"].forEach(id=>{const old=document.getElementById(id);if(old)old.remove();});if(item.videoUrl){const video=document.createElement("video");video.id="detailVideo";video.className="detail-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";document.getElementById("detailThumb").after(video);}if(item.pdfUrl){const frame=document.createElement("iframe");frame.id="detailPdf";frame.title="Book PDF preview";frame.src=item.pdfUrl;frame.style="width:100%;height:65vh;border:1px solid #405873;border-radius:10px;background:#fff;margin-top:12px";document.getElementById("detailThumb").after(frame);}const preview=item.previewUrl?{url:item.previewUrl,name:item.previewName}:null;if(preview){const link=document.createElement("a");link.id="detailPreviewLink";link.href=preview.url;link.target="_blank";link.rel="noopener";link.textContent="👁 View free preview · "+(preview.name||"Preview");link.style="display:inline-block;margin:12px 8px 12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}const attachment=item.fileUrl?{url:item.fileUrl,name:item.fileName}:item.materialUrl?{url:item.materialUrl,name:item.materialName}:null;if(attachment){const link=document.createElement("a");link.id="detailFileLink";link.href=attachment.url;link.download=attachment.name||"download";link.textContent="⬇ Download "+(attachment.name||"attached file");link.style="display:inline-block;margin:12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}document.getElementById("detailTitle").textContent=item.title;document.getElementById("detailDescription").textContent=item.desc;document.getElementById("detailMeta").textContent=(item.bundleLabel?item.bundleLabel+" · ":"")+item.type+" · "+item.creator+" · "+item.price;document.body.classList.add("detail-open");document.getElementById("detailOverlay").classList.add("open");window.dispatchEvent(new CustomEvent("reb:item-opened",{detail:{type:item.type||"",title:item.title||"",desc:item.desc||"",creator:item.creator||"",price:item.price||"",category:item.category||"",postId:item.postId||null,seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,seller_price_amount:Number(item.seller_price_amount||0),hasPaidAccess:!!item.hasPaidAccess}}));}
 
 const readerPanel=document.getElementById("readerPanel");
 const readerLaunch=document.getElementById("readerLaunch");
@@ -1679,7 +1679,7 @@ async function renderPost(post){
   playableVideoUrl=signed?.signedUrl||"";
  }
  const {data:contentRecord}=await supabase.from("contents").select("id").eq("legacy_post_id",post.id).maybeSingle();
- const detailAssets={};
+ const detailAssets={};let hasPaidAccess=false;
  if(contentRecord?.id){
   const {data:fileRows,error:fileError}=await supabase.from("content_files").select("bucket_id,storage_path,original_filename,mime_type,file_role").eq("content_id",contentRecord.id);
   if(fileError)console.warn("Could not load content file metadata:",fileError.message);
@@ -1689,7 +1689,7 @@ async function renderPost(post){
     if(!socialUser)continue;
     const {data:signed,error:signedError}=await supabase.storage.from("paid-content").createSignedUrl(file.storage_path,900);
     if(signedError||!signed?.signedUrl)continue;
-    url=signed.signedUrl;
+    url=signed.signedUrl;hasPaidAccess=true;
    }else{
     url=supabase.storage.from(file.bucket_id).getPublicUrl(file.storage_path).data.publicUrl;
    }
@@ -1780,7 +1780,7 @@ async function renderPost(post){
  }
  card.append(bar);
  const bundleNote=post.bundle_id?(post.bundle_role==="book"?"Book + Course bundle":"Included Course · Free"):"";
- const detailItem={type:post.content_type,title:post.title,desc:post.description,creator:owner?.display_name||post.creator_name||"Creator",price:post.price||"Free",postId:post.id,category:post.category||"",seller_country_code:post.seller_country_code||null,seller_currency:post.seller_currency||null,seller_price_amount:Number(post.seller_price_amount||0),videoUrl:playableVideoUrl||"",...detailAssets};
+ const detailItem={type:post.content_type,title:post.title,desc:post.description,creator:owner?.display_name||post.creator_name||"Creator",price:post.price||"Free",postId:post.id,category:post.category||"",seller_country_code:post.seller_country_code||null,seller_currency:post.seller_currency||null,seller_price_amount:Number(post.seller_price_amount||0),videoUrl:playableVideoUrl||"",hasPaidAccess,...detailAssets};
  if(bundleNote)detailItem.bundleLabel=bundleNote;
  card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+(post.title||"content"));
  card.addEventListener("click",()=>showDetails(detailItem));
@@ -2167,8 +2167,8 @@ let checkoutItem=null;
 window.addEventListener("reb:item-opened",event=>{
  checkoutItem=event.detail||{};
  const paid=String(checkoutItem.price||"").toLowerCase().startsWith("paid") || Number(checkoutItem.seller_price_amount||0)>0;
- buyButton.hidden=!paid;
- countrySelect.hidden=!paid;
+ buyButton.hidden=!paid||!!checkoutItem.hasPaidAccess;
+ countrySelect.hidden=!paid||!!checkoutItem.hasPaidAccess;
  checkoutStatus.textContent="";
 });
 buyButton.addEventListener("click",async()=>{
