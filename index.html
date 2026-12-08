@@ -603,6 +603,13 @@ nav.radial-nav .radial-toggle *{
  pointer-events:none!important;
 }
 
+/* Shorts hides the floating menu until a horizontal swipe begins; upload-category swipe temporarily reveals it. */
+body.shorts-open nav.radial-nav{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.shorts-open.is-horizontal-swiping nav.radial-nav,
+body.upload-category-open.is-horizontal-swiping nav.radial-nav{opacity:1!important;visibility:visible!important;pointer-events:none!important}
+body.shorts-open.is-horizontal-swiping nav.radial-nav .radial-toggle,
+body.upload-category-open.is-horizontal-swiping nav.radial-nav .radial-toggle{opacity:1!important;visibility:visible!important;pointer-events:auto!important;filter:brightness(1)!important}
+
 /* Shorts feed has no category/search rail */
 #shortTools.book-tools.open{display:none!important}
 
@@ -1204,11 +1211,12 @@ history.replaceState({rebNav:label},"","#view="+encodeURIComponent(label.toLower
  /* Horizontal swipe changes the eight main navigation destinations.
     Category rails keep native horizontal scrolling; vertical page scrolling remains unchanged. */
  let rebSwipeStart=null,rebSwipeConsumed=false;
- const rebSwipeIgnoreSelector='.book-categories,.book-category,.chapter-list,input,textarea,select,option,button:not(.radial-item),a,[contenteditable="true"],.upload-overlay,.upload-category-bar,.detail-overlay';
+ const rebSwipeIgnoreSelector='.book-categories,.book-category,.chapter-list,input,textarea,select,option,button:not(.radial-item),a,[contenteditable="true"],.upload-overlay,.detail-overlay';
+ let rebSwipeRevealTimer=null;
  document.addEventListener("touchstart",event=>{
   if(event.touches.length!==1){rebSwipeStart=null;rebSwipeConsumed=false;return;}
-  const target=event.target;
-  if(target?.closest?.(rebSwipeIgnoreSelector)||document.body.classList.contains("upload-modal-open")||document.body.classList.contains("detail-open")){
+  const target=event.target,uploadCategories=document.body.classList.contains("upload-category-open");
+  if((!uploadCategories&&target?.closest?.(rebSwipeIgnoreSelector))||document.body.classList.contains("upload-modal-open")||document.body.classList.contains("detail-open")){
    rebSwipeStart=null;rebSwipeConsumed=false;return;
   }
   const touch=event.touches[0];rebSwipeStart={x:touch.clientX,y:touch.clientY};rebSwipeConsumed=false;
@@ -1216,16 +1224,29 @@ history.replaceState({rebNav:label},"","#view="+encodeURIComponent(label.toLower
  document.addEventListener("touchmove",event=>{
   if(!rebSwipeStart||event.touches.length!==1)return;
   const touch=event.touches[0],dx=touch.clientX-rebSwipeStart.x,dy=touch.clientY-rebSwipeStart.y;
-  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.35){rebSwipeConsumed=true;if(event.cancelable)event.preventDefault();}
+  if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy)*1.2){
+   rebSwipeConsumed=true;
+   document.body.classList.add("is-horizontal-swiping");
+   if(rebSwipeRevealTimer!==null){clearTimeout(rebSwipeRevealTimer);rebSwipeRevealTimer=null;}
+   if(event.cancelable)event.preventDefault();
+  }
  },{passive:false,capture:true});
  document.addEventListener("touchend",event=>{
   if(!rebSwipeStart||!rebSwipeConsumed||!event.changedTouches?.length){rebSwipeStart=null;rebSwipeConsumed=false;return;}
   const dx=event.changedTouches[0].clientX-rebSwipeStart.x;rebSwipeStart=null;rebSwipeConsumed=false;
   const navButtons=Array.from(document.querySelectorAll("#radialItems .radial-item"));
-  if(!navButtons.length||document.body.classList.contains("upload-modal-open")||document.body.classList.contains("detail-open"))return;
-  const foundIndex=navButtons.findIndex(button=>button.classList.contains("active")),currentIndex=foundIndex<0?0:foundIndex;
-  const nextIndex=Math.max(0,Math.min(navButtons.length-1,currentIndex+(dx>0?1:-1)));
-  if(nextIndex!==currentIndex)navButtons[nextIndex].click();
+  if(navButtons.length&&!document.body.classList.contains("upload-modal-open")&&!document.body.classList.contains("detail-open")){
+   const foundIndex=navButtons.findIndex(button=>button.classList.contains("active")),currentIndex=foundIndex<0?0:foundIndex;
+   const nextIndex=Math.max(0,Math.min(navButtons.length-1,currentIndex+(dx>0?1:-1)));
+   if(nextIndex!==currentIndex)navButtons[nextIndex].click();
+  }
+  if(rebSwipeRevealTimer!==null)clearTimeout(rebSwipeRevealTimer);
+  rebSwipeRevealTimer=setTimeout(()=>{document.body.classList.remove("is-horizontal-swiping");rebSwipeRevealTimer=null;},650);
+ },{passive:true,capture:true});
+ document.addEventListener("touchcancel",()=>{
+  rebSwipeStart=null;rebSwipeConsumed=false;
+  if(rebSwipeRevealTimer!==null)clearTimeout(rebSwipeRevealTimer);
+  rebSwipeRevealTimer=setTimeout(()=>{document.body.classList.remove("is-horizontal-swiping");rebSwipeRevealTimer=null;},250);
  },{passive:true,capture:true});
  let scrollIdleTimer=null;
  window.addEventListener("scroll",()=>{
