@@ -666,8 +666,7 @@ header{padding:5px 8px 3px!important}
     <button type="button" id="authSignUpButton">Create account</button>
    </div>
   </form>
-  <button class="auth-signout" id="authSignOutButton" type="button" hidden>Sign out</button>
-  <p id="authStatus" class="auth-status" role="status" aria-live="polite"></p>
+    <p id="authStatus" class="auth-status" role="status" aria-live="polite"></p>
  </section>
 </div>
 
@@ -1584,8 +1583,7 @@ function setAuthUser(user){
  else if(user){authOpen.textContent="👤";authOpen.classList.add("has-avatar");}
  else{authOpen.textContent="Sign in";authOpen.classList.remove("has-avatar");}
  authOpen.setAttribute("aria-label",user?"Open account options":"Sign in");
- authEl("authSignOutButton").hidden=!user;
- authEl("authForm").hidden=!!user;
+  authEl("authForm").hidden=!!user;
  authEl("authGoogleButton").hidden=!!user;
  if(!authStatus.textContent||authStatus.textContent.startsWith("Signed in as "))authStatus.textContent=user?"Signed in as "+(user.email||"your account"):"";
 }
@@ -1597,8 +1595,9 @@ async function routeAfterAuthentication(user){
  try{
   const {data:page,error}=await authClient.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
   if(error)throw error;
-  if(page){try{sessionStorage.removeItem("reb.pendingUpload");}catch{}location.replace("creator.html");return;}
-  if(pendingUpload){try{sessionStorage.removeItem("reb.pendingUpload");}catch{}location.replace("creator.html?return=upload");return;}
+  if(page){try{sessionStorage.removeItem("reb.pendingUpload");}catch{}location.href="creator.html";return;}
+  if(pendingUpload){try{sessionStorage.removeItem("reb.pendingUpload");}catch{}location.href="creator.html?return=upload";return;}
+  location.href="profile.html";return;
  }catch(error){console.warn("Creator page auto-routing unavailable:",error.message);}
  finally{authRedirectBusy=false;}
 }
@@ -1606,8 +1605,16 @@ authOpen.addEventListener("click",async()=>{
  try{
   const {data:{session},error}=await authClient.auth.getSession();
   if(error)throw error;
-  setAuthUser(session?.user||null);showAuth(true);
- }catch(error){authStatus.textContent="Could not check your login: "+error.message;showAuth(true);}
+  const user=session?.user||null;
+  setAuthUser(user);
+  if(!user){showAuth(true);return;}
+  const {data:page,error:pageError}=await authClient.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
+  if(pageError)throw pageError;
+  if(page){location.href="creator.html";return;}
+  const {data:profile,error:profileError}=await authClient.from("profiles").select("id").eq("id",user.id).maybeSingle();
+  if(profileError)throw profileError;
+  location.href="profile.html";
+ }catch(error){authStatus.textContent="Could not open your account: "+error.message;showAuth(true);}
 });
 authEl("authCloseButton").addEventListener("click",()=>showAuth(false));
 authOverlay.addEventListener("click",e=>{if(e.target===authOverlay)showAuth(false);});
@@ -1644,15 +1651,6 @@ authEl("authSignUpButton").addEventListener("click",async()=>{
   }
  }catch(error){authStatus.textContent=error.message||"Account creation failed.";}
  finally{authEl("authSignUpButton").disabled=false;authEl("authSignInButton").disabled=false;}
-});
-authEl("authSignOutButton").addEventListener("click",async()=>{
- authEl("authSignOutButton").disabled=true;authStatus.textContent="Signing out…";
- try{
-  const {error}=await authClient.auth.signOut();if(error)throw error;
-  try{sessionStorage.removeItem("reb.pendingUpload");}catch{}
-  setAuthUser(null);authStatus.textContent="Signed out.";showAuth(false);
- }catch(error){authStatus.textContent="Sign-out failed: "+error.message;}
- finally{authEl("authSignOutButton").disabled=false;}
 });
 const {data:{session},error}=await authClient.auth.getSession();
 if(error)authStatus.textContent="Could not verify login: "+error.message;
