@@ -1926,13 +1926,12 @@ async function routeAfterAuthentication(user){
  try{pendingUpload=sessionStorage.getItem("reb.pendingUpload")==="1";}catch{}
  authRedirectBusy=true;
  try{
-  const {data:page,error}=await authClient.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
-  if(error)throw error;
-  if(page){try{sessionStorage.removeItem("reb.pendingUpload");}catch{}location.href="creator.html";return;}
-  if(pendingUpload){try{sessionStorage.removeItem("reb.pendingUpload");}catch{}location.href="creator.html?return=upload";return;}
+  if(pendingUpload){
+   try{sessionStorage.removeItem("reb.pendingUpload");}catch{}
+   location.href="creator.html?return=upload";return;
+  }
   location.href="profile.html";return;
- }catch(error){console.warn("Creator page auto-routing unavailable:",error.message);}
- finally{authRedirectBusy=false;}
+ }finally{authRedirectBusy=false;}
 }
 // The top account button uses the exact same sign-in/profile page as the Profile tab.
 authOpen.addEventListener("click",()=>{
