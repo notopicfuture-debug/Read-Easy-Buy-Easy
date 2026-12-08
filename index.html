@@ -820,6 +820,19 @@ html body nav#mainRadialNav .radial-item:nth-child(8){
 @media(max-width:380px){
  html body nav#mainRadialNav .radial-item:nth-child(8){--y:-154px}
 }
+/* Home feature discovery: expose all eight existing destinations without replacing navigation */
+#featureDiscovery{display:none;margin:16px 0 22px}body.home-screen #featureDiscovery{display:block}
+.feature-discovery-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 2px 12px}
+.feature-discovery-heading h2{margin:0;font-size:clamp(18px,4vw,23px)}.feature-discovery-heading p{margin:4px 0 0;font-size:12px;color:var(--glass-muted)}
+.feature-discovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.feature-tile{min-width:0;min-height:104px;padding:13px 11px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:6px!important;text-align:left!important;border-radius:17px!important;background:linear-gradient(145deg,#ffffff1d,#91b8ff0b)!important;border:1px solid #c8e8ff48!important;box-shadow:inset 0 1px 1px #ffffff38,0 8px 20px #02061135!important}
+.feature-tile-top{display:flex;align-items:center;gap:9px;min-width:0}.feature-tile-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#69e9df35,#b58aff32);font-size:21px}
+.feature-tile strong{font-size:13px;line-height:1.2;color:#f4f8ff}.feature-tile small{font-size:10px;line-height:1.35;color:var(--glass-muted);font-weight:600}
+.feature-tile.create-tile{background:linear-gradient(135deg,#087d70a8,#3155a6a0,#7c3aed70)!important;border-color:#a5fff580!important}.feature-tile.create-tile .feature-tile-icon{background:#ffffff27}
+.feature-discovery-hint{margin:10px 2px 0;font-size:11px;color:var(--glass-muted)}
+@media(min-width:620px){.feature-discovery-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.feature-tile{min-height:112px;padding:14px!important}.feature-tile strong{font-size:14px}}
+@media(max-width:360px){.feature-discovery-grid{gap:7px}.feature-tile{min-height:96px;padding:10px 8px!important}.feature-tile-icon{width:31px;height:31px;flex-basis:31px;font-size:18px}.feature-tile strong{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -855,6 +868,20 @@ html body nav#mainRadialNav .radial-item:nth-child(8){
   <div id="globalSearchResults" class="global-search-results" aria-live="polite"></div>
  </section>
  <div class="feed-heading"><div><h1>Home</h1><p>Books, digital products and courses picked for you.</p></div><span class="sort-label">★ Popular first</span></div>
+ <section id="featureDiscovery" aria-labelledby="featureDiscoveryTitle">
+  <div class="feature-discovery-heading"><div><h2 id="featureDiscoveryTitle">Explore all features</h2><p>Everything you need, in one place.</p></div><span class="sort-label">8 ways to explore</span></div>
+  <div class="feature-discovery-grid">
+   <button class="feature-tile" type="button" data-nav-target="Home"><span class="feature-tile-top"><span class="feature-tile-icon">⌂</span><strong>Home</strong></span><small>Discover new content</small></button>
+   <button class="feature-tile" type="button" data-nav-target="Books"><span class="feature-tile-top"><span class="feature-tile-icon">📚</span><strong>Books</strong></span><small>Read and download books</small></button>
+   <button class="feature-tile" type="button" data-nav-target="Courses"><span class="feature-tile-top"><span class="feature-tile-icon">🎓</span><strong>Courses</strong></span><small>Learn new skills</small></button>
+   <button class="feature-tile" type="button" data-nav-target="Videos"><span class="feature-tile-top"><span class="feature-tile-icon">▶️</span><strong>Videos</strong></span><small>Watch and enjoy</small></button>
+   <button class="feature-tile" type="button" data-nav-target="Digital Products"><span class="feature-tile-top"><span class="feature-tile-icon">💎</span><strong>Digital Products</strong></span><small>Discover digital goods</small></button>
+   <button class="feature-tile" type="button" data-nav-target="Shorts"><span class="feature-tile-top"><span class="feature-tile-icon">▣</span><strong>Shorts</strong></span><small>Quick vertical videos</small></button>
+   <button class="feature-tile create-tile" type="button" data-nav-target="Upload"><span class="feature-tile-top"><span class="feature-tile-icon">＋</span><strong>Create / Upload</strong></span><small>Share a book, video or file</small></button>
+   <button class="feature-tile" type="button" data-nav-target="Profile"><span class="feature-tile-top"><span class="feature-tile-icon">👤</span><strong>Profile</strong></span><small>Your account and library</small></button>
+  </div>
+  <p class="feature-discovery-hint">Choose any shortcut to open that section. You can also use the Menu button anytime.</p>
+ </section>
  <section id="bookTools" class="book-tools" aria-label="Book search and categories">
   <form class="book-search" id="bookSearchForm">
    <input id="bookSearchInput" type="search" placeholder="Search by book name, author or category…" aria-label="Search books by name, author or category">
@@ -1327,6 +1354,7 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
  const navScreenStates=Object.create(null);
  let activeMainScreen="Home";
  function applyNavView(label){
+   document.body.classList.toggle("home-screen",label==="Home");
   document.querySelectorAll(".radial-item").forEach(item=>{const selected=item.dataset.label===label;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
   if((uploadOverlay.classList.contains("open")||uploadCategoryBar.classList.contains("open"))&&label!=="Upload")closeUpload();
   activeMainScreen=label;
@@ -1363,7 +1391,12 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
 history.replaceState({rebNav:label},"","#view="+encodeURIComponent(label.toLowerCase().replace(/\s+/g,"-")));
   applyNavView(label);
  }));
- window.addEventListener("popstate",event=>{
+ document.querySelectorAll("[data-nav-target]").forEach(tile=>tile.addEventListener("click",()=>{
+ const target=tile.dataset.navTarget;
+ const navButton=Array.from(document.querySelectorAll("#radialItems .radial-item")).find(item=>item.dataset.label===target);
+ if(navButton)navButton.click();
+}));
+window.addEventListener("popstate",event=>{
   if(detailHistoryActive||document.getElementById("detailOverlay")?.classList.contains("open"))closeDetails(true);
   const label=event.state?.rebNav||"Home";
   if(label==="Upload"){window.__rebHandlingPopState=true;closeUpload();window.__rebHandlingPopState=false;return;}
