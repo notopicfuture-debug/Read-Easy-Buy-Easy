@@ -1162,11 +1162,24 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
  }
  const initialNavState={rebNav:"Home"};
  if(!history.state||!history.state.rebNav)history.replaceState(initialNavState,"",location.href);
- document.querySelectorAll(".radial-item").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll(".radial-item").forEach(button=>button.addEventListener("click",async()=>{
   const label=button.dataset.label;setRadialOpen(false);
   /* Close an opened book/video/product detail layer before changing the main view. */
   if(document.getElementById("detailOverlay")?.classList.contains("open"))closeDetails();
-  if(label==="Profile"){location.href="profile.html";return;}
+  if(label==="Profile"){
+   /* Existing creator pages open directly from the Profile button. */
+   try{
+    const profileClient=window.rebSupabase;
+    if(profileClient){
+     const {data:{session}}=await profileClient.auth.getSession();
+     if(session?.user){
+      const {data:creatorPage,error}=await profileClient.from("creator_pages").select("id").eq("user_id",session.user.id).maybeSingle();
+      if(!error&&creatorPage){location.href="creator.html";return;}
+     }
+    }
+   }catch(error){console.warn("Could not check creator page before opening Profile:",error.message);}
+   location.href="profile.html";return;
+  }
   if(label==="Upload"){
    history.pushState({rebNav:"Upload"},"","#view=upload");
    window.dispatchEvent(new Event("reb:open-upload"));return;
