@@ -67,3 +67,18 @@ html body.upload-category-open>header#rebSiteHeader{
  #uploadForm .upload-compact-grid{grid-template-columns:1fr!important}
  #uploadForm .upload-compact-copy input{min-height:48px!important}
 }
+
+
+/* Full-screen detail viewers take precedence over the pinned home header. */
+html body.detail-open>header#rebSiteHeader{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.detail-content-choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0 10px}
+.detail-choice-button{display:inline-flex;align-items:center;justify-content:center;min-width:104px;min-height:40px;padding:8px 13px;border:1px solid #52738f;border-radius:999px;background:#172b45;color:#e8f5ff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.detail-choice-button.active{border-color:#64ead5;background:linear-gradient(135deg,#15594f,#17436a);color:#aaffed;box-shadow:0 0 12px #45e2d355}
+.detail-media-stage{display:grid;gap:10px;margin:10px 0 16px}
+.detail-media-note{padding:14px;border:1px solid #405873;border-radius:12px;background:#0d1a2a;color:#b9cde3;font-size:13px;line-height:1.5}
+.detail-product-download{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px;border:1px solid #65e2d0;border-radius:12px;background:#124b48;color:#dffff8;text-decoration:none;font-weight:800;overflow-wrap:anywhere}
+.detail-media-stage iframe{max-width:100%}
+@media(max-width:480px){
+ .detail-choice-button{flex:1 1 0;min-width:0}
+ .detail-media-stage{margin-top:8px}
+}
