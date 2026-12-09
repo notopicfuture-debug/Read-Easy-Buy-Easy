@@ -1,5 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+import { supabase } from "./shared/supabase.js";
 const status=document.getElementById("status"),signedOut=document.getElementById("signedOut"),signedIn=document.getElementById("signedIn");
 const googleLogin=document.getElementById("googleLogin");
 async function routeCreatorAfterLogin(user){
