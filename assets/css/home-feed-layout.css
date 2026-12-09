@@ -1,0 +1,37 @@
+/* Read Easy Buy Easy — YouTube-style responsive feed */
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+#homeFeed.feed{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:22px!important;max-width:1040px;margin:0 auto}
+#homeFeed .feed-card{width:100%;min-width:0;display:flex!important;flex-direction:column!important;overflow:hidden!important;border:0!important;border-bottom:1px solid #b7d8ff35!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0 0 16px!important}
+#homeFeed .feed-card:hover{transform:none!important;box-shadow:none!important}
+#homeFeed .feed-card .thumb{width:100%;height:auto!important;min-height:0;aspect-ratio:16/9!important;border-radius:16px!important;overflow:hidden!important}
+#homeFeed .feed-card .thumb-icon{font-size:clamp(46px,8vw,76px)}
+#homeFeed .feed-card .card-info{padding:11px 3px 2px!important}
+#homeFeed .feed-card .card-title{font-size:16px!important;line-height:1.35!important;margin:0 0 5px!important}
+#homeFeed .feed-card .card-desc{font-size:12px!important;line-height:1.5!important}
+#homeFeed .feed-card .meta{font-size:11px!important}
+#homeFeed .feed-card .feed-video{display:none!important}
+#homeFeed .feed-card .social-bar{margin-top:8px}
+@media(min-width:760px){
+ #homeFeed.feed{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:24px!important;row-gap:26px!important}
+ #homeFeed .feed-card{border:0!important;padding-bottom:8px!important}
+ #homeFeed .feed-card .thumb{border-radius:18px!important}
+}
+/* Navigation layout is defined once in the mobile navigation block above. */
+#rebQuickUpload{position:fixed!important;right:14px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;z-index:99998!important;display:flex!important;align-items:center!important;gap:6px!important;min-height:44px!important;padding:0 15px!important;border:1px solid #e2ffff!important;border-radius:999px!important;background:linear-gradient(135deg,#70f4df,#6aa8ff 62%,#a78bfa)!important;color:#071629!important;font-size:12px!important;font-weight:900!important;box-shadow:inset 0 2px 3px #ffffffc9,0 8px 22px #0008,0 0 18px #6de9ed55!important}
+.detail-overlay.open{display:flex!important;align-items:flex-start!important;justify-content:center!important;padding:12px!important;overflow-y:auto!important}
+.detail{width:min(1040px,100%)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;padding:16px!important}
+.detail-video{width:100%!important;max-height:62vh!important;aspect-ratio:16/9!important;object-fit:contain!important;margin:0 0 14px!important;border-radius:14px!important}
+.detail:has(#detailVideo) #detailThumb .thumb{display:none!important}
+#detailThumb .thumb{width:100%;aspect-ratio:16/9;height:auto!important;border-radius:14px!important}
+#relatedContent{margin-top:24px;padding-top:18px;border-top:1px solid #b8d9ff35}
+#relatedContent h3{font-size:18px;margin:0 0 14px}
+#relatedContent .related-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#relatedContent .related-card{display:grid;grid-template-columns:minmax(112px,38%) minmax(0,1fr);gap:11px;align-items:start;min-width:0;padding:0 0 13px;border:0;border-bottom:1px solid #b8d9ff28;border-radius:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+#relatedContent .related-card .thumb{width:100%;height:auto!important;aspect-ratio:16/9!important;border-radius:10px!important}
+#relatedContent .related-card .thumb-icon{font-size:32px}
+#relatedContent .related-card strong{display:block;font-size:13px;line-height:1.35;margin-bottom:5px}
+#relatedContent .related-card small{display:block;color:#aebed5;font-size:11px;line-height:1.4}
+@media(max-width:420px){.detail-overlay.open{padding:0!important}
+ .detail{width:100%!important;max-height:100dvh!important;min-height:100dvh!important;border-radius:0!important;padding:14px 12px calc(18px + env(safe-area-inset-bottom))!important}
+}
+@media(prefers-reduced-motion:reduce){#homeFeed .feed-card,nav.radial-nav .radial-item{transition:none!important}}
