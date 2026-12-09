@@ -908,8 +908,6 @@ body[data-theme="light"] .upload-dialog{background:linear-gradient(145deg,#fffff
 body[data-theme="light"] .upload-field label,body[data-theme="light"] .upload-dialog p{color:#475569!important}
 body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff!important;border-color:#dbe5f3!important}
 
-/* Home feed starts directly with content; remove the oversized intro and shortcut panels. */
-#homeHero,#homeCategoryRail,#featureDiscovery,#quickCreateButton{display:none!important}
 </style>
 <style id="home-feed-refresh">
 /* Home discovery refresh: reveal the existing category shortcuts without changing app logic. */
@@ -927,6 +925,10 @@ body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff
 #featureDiscovery .feature-discovery-hint{margin:12px 2px 0;color:var(--glass-muted,#b8c7df);font-size:10px;line-height:1.5;}
 @media(min-width:560px){#featureDiscovery .feature-discovery-grid{grid-template-columns:repeat(4,minmax(0,1fr));}#featureDiscovery .feature-tile{min-height:104px;}}
 @media(max-width:360px){#featureDiscovery{padding:12px;}#featureDiscovery .feature-discovery-grid{gap:7px;}#featureDiscovery .feature-tile{min-height:84px;padding:9px!important;}}
+</style>
+<style id="home-feed-clean-layout">
+/* Final override: the home screen opens directly on the content feed. */
+#homeHero,#homeCategoryRail,#featureDiscovery,#quickCreateButton{display:none!important}
 </style>
 </head>
 <body class="home-screen">
