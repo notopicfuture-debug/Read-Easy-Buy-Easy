@@ -940,7 +940,7 @@ body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff
 .upload-actions .publish{flex:1;min-height:46px;font-size:15px}
 .upload-actions #backUploadOptions{min-width:82px}
 .upload-form.open{padding-bottom:12px}
-body.upload-modal-open #mainRadialNav{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+body.upload-modal-open #mainRadialNav,body.upload-category-open #mainRadialNav{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 @media(min-width:650px){.upload-preview-stage{height:170px}.upload-dialog{width:min(820px,100%)}}
 @media(max-width:380px){.upload-compact-grid{grid-template-columns:minmax(104px,38%) minmax(0,1fr);gap:8px}.upload-preview-stage{height:108px}.upload-compact-grid .upload-field label{font-size:11px}.upload-compact-grid .upload-field input{padding:7px;font-size:11px}}
 
@@ -1364,6 +1364,8 @@ function chooseUpload(kind){
 }
 
 function prepareCompactUploadLayout(kind){
+ const currencySection=document.getElementById("sellerCurrencySection");
+ if(currencySection&&!currencySection.dataset.compactWrapped){const currencyDetails=document.createElement("details");currencyDetails.className="upload-extra-details";const currencySummary=document.createElement("summary");currencySummary.textContent="Pricing Currency";const currencyContent=document.createElement("div");currencyContent.className="upload-extra-content";currencySection.parentNode.insertBefore(currencyDetails,currencySection);currencyContent.append(currencySection);currencyDetails.append(currencySummary,currencyContent);currencySection.dataset.compactWrapped="true";}
  const mediaBySection={book:"bookThumb",course:"courseVideo",digital:"digitalThumb",video:"videoFile"};
  const titleBySection={book:"bookTitle",course:"courseTitle",digital:"digitalTitle",video:"videoTitle"};
  const descBySection={book:"bookDesc",course:"courseDesc",digital:"digitalDesc",video:"videoDesc"};
