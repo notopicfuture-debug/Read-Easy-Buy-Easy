@@ -33,3 +33,11 @@ A second migration was applied and committed with the matching version:
 It adds indexes to the eight previously unindexed foreign-key columns and sets the three finance/monetization SECURITY DEFINER RPCs to an empty search_path with fully qualified object references. The functions remain callable only by authenticated users, with their existing Admin, ownership, 2FA, payout threshold, and daily-limit checks preserved.
 
 Post-apply verification confirmed all eight indexes exist and all three functions have `search_path=""`. Supabase still reports the SECURITY DEFINER lint because these RPCs are intentionally callable by authenticated users; this is not a blanket permission grant.
+ 
+## Final foreign-key audit
+
+A further migration was applied and committed with matching version:
+
+- `20261209142442_index_remaining_public_foreign_keys.sql`
+
+A catalog-level post-check now reports **0 unindexed public foreign keys**. This completes the foreign-key index remediation found during this audit.
