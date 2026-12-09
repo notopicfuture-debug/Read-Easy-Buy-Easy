@@ -1,6 +1,5 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { supabase } from "./shared/supabase.js";
 import { Upload as TusUpload } from "https://cdn.jsdelivr.net/npm/tus-js-client@4/+esm";
-const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
 const saveButton=document.getElementById("saveContentButton"),saveStatus=document.getElementById("contentSaveStatus");
 let currentUser=null,currentItem=null,isSaved=false;
 function itemKey(item){return (String(item.type||"content")+"_"+String(item.title||"untitled")).normalize("NFKC").toLowerCase().replace(/[^a-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,140)||"content_item";}
