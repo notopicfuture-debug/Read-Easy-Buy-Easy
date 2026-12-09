@@ -1,0 +1,16 @@
+/* The site header stays visible while scrolling in either direction. */
+/* The floating Upload shortcut belongs to the home screen, not upload/detail viewers. */
+html body.upload-category-open #rebQuickUpload,
+html body.upload-modal-open #rebQuickUpload,
+html body.detail-open #rebQuickUpload,
+html body.shorts-open #rebQuickUpload{
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+ transform:translate3d(0,18px,0) scale(.92)!important;
+}
+#rebQuickUpload{transition:opacity .18s ease,transform .18s ease,visibility .18s ease!important}
+@media(prefers-reduced-motion:reduce){
+ #rebQuickUpload{transition:none!important}
+}
+/* Keep the site header out of the way while the full-screen upload editor is active. */
+html body.upload-modal-open>header#rebSiteHeader,
+html body.upload-category-open>header#rebSiteHeader{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transform:translate3d(0,-115%,0)!important}
