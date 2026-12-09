@@ -15,7 +15,7 @@ test('homepage loads and core controls are available', async ({ page }) => {
 });
 
 test('mobile bottom navigation exposes six destinations', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'The seven-item bottom navigation is a mobile layout.');
+  test.skip(!isMobile, 'The bottom navigation is a mobile layout.');
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const navItems = page.locator('nav#mainRadialNav .radial-item:visible');
