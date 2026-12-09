@@ -1692,7 +1692,7 @@ async function setCurrentUser(user){currentUser=user;saveButton.disabled=false;i
 window.addEventListener("reb:item-opened",async event=>{
  const openedItem=event.detail||{};
  if(openedItem.isDemo){currentItem=openedItem;isSaved=false;saveButton.disabled=true;saveButton.textContent="♡ Save";saveStatus.textContent="Demo preview — saving and watch history are disabled.";return;}
- if(currentUser){try{await activityClient.from("user_content_activity").insert({user_id:currentUser.id,item_key:itemKey(openedItem),content_type:openedItem.type||"Content",content_title:openedItem.title||"Untitled",creator:openedItem.creator||null,country_code:activityCountryCode,event_type:"view"});}catch(trackError){console.warn("Content activity tracking unavailable:",trackError);}}
+ if(currentUser){try{await supabase.from("user_content_activity").insert({user_id:currentUser.id,item_key:itemKey(openedItem),content_type:openedItem.type||"Content",content_title:openedItem.title||"Untitled",creator:openedItem.creator||null,country_code:null,event_type:"view"});}catch(trackError){console.warn("Content activity tracking unavailable:",trackError);}}
  currentItem=event.detail;isSaved=false;saveButton.textContent="♡ Save";saveButton.disabled=!currentUser;
  if(!currentUser){saveStatus.textContent="Sign in to save";return;}
  try{
@@ -1719,8 +1719,7 @@ await setCurrentUser(session?.user||null);
 supabase.auth.onAuthStateChange((_event,session)=>{setCurrentUser(session?.user||null);});
 </script>
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+const supabase=window.rebSupabase;
 let socialUser=null,remotePosts=[],loadingPosts=false,feedReloadRequested=false;const feedRoot=document.getElementById("homeFeed");
 const count=async(table,id)=>{const {count,error}=await supabase.from(table).select("id",{count:"exact",head:true}).eq("post_id",id);if(error)throw error;return count||0;};
 async function publishItems(items){
@@ -2139,8 +2138,7 @@ window.addEventListener("reb:open-upload",async()=>{
 supabase.auth.onAuthStateChange((_e,session)=>{socialUser=session?.user||null;loadRemotePosts();});await loadRemotePosts();
 </script>
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const authClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+const authClient=window.rebSupabase;
 const authEl=id=>document.getElementById(id);
 const authOverlay=authEl("authOverlay"),authStatus=authEl("authStatus"),authOpen=authEl("authOpenButton");
 let authRedirectBusy=false;
@@ -2163,12 +2161,18 @@ async function setAuthUser(user){
  authOpen.setAttribute("aria-label",user?"Open account options":"Sign in");
  authEl("authForm").hidden=!!user;authEl("authGoogleButton").hidden=!!user;
  if(!authStatus.textContent||authStatus.textContent.startsWith("Signed in as "))authStatus.textContent=user?"Signed in as "+(user.email||"your account"):"";
- }catch(error){
-  console.warn("Could not determine Creator Page destination:",error);
-  location.assign("profile.html");
  }
-}
-// The top account button uses the exact same sign-in/profile page as the Profile tab.
+ async function routeAfterAuthentication(user){
+  let pendingUpload=false;
+  try{pendingUpload=sessionStorage.getItem("reb.pendingUpload")==="1";if(pendingUpload)sessionStorage.removeItem("reb.pendingUpload");}catch{}
+  if(!pendingUpload||!user)return;
+  const {data:creatorPage,error}=await authClient.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
+  if(error)throw error;
+  if(!creatorPage){location.assign("creator.html?return=upload");return;}
+  showAuth(false);
+  window.dispatchEvent(new CustomEvent("reb:open-upload"));
+ }
+ // The top account button uses the exact same sign-in/profile page as the Profile tab.
 authOpen.addEventListener("click",()=>{
  location.assign(new URL("profile.html",location.href).href);
 });
@@ -2221,8 +2225,7 @@ authClient.auth.onAuthStateChange((event,session)=>{
 
 
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const searchClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+const searchClient=window.rebSupabase;
 const searchForm=document.getElementById("globalSearchForm");
 const searchInput=document.getElementById("globalSearchInput");
 const searchResults=document.getElementById("globalSearchResults");
@@ -2302,8 +2305,7 @@ document.addEventListener("click",event=>{if(!document.getElementById("globalSea
 
 
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const activityClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+const activityClient=window.rebSupabase;
 let activityUser=null,activityTimer=null,activityWritePending=false,activityCountryCode=null;
 async function recordActivity(){
  if(!activityUser||document.visibilityState!=="visible"||activityWritePending)return;
@@ -2371,8 +2373,7 @@ setActivityUser(session?.user||null);
 activityClient.auth.onAuthStateChange((_event,nextSession)=>setActivityUser(nextSession?.user||null));
 </script>
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const paymentClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+const paymentClient=window.rebSupabase;
 const buyButton=document.getElementById("buyNowButton"),countrySelect=document.getElementById("buyerCountrySelect"),checkoutStatus=document.getElementById("checkoutStatus");
 let checkoutItem=null;
 window.addEventListener("reb:item-opened",event=>{
@@ -2436,13 +2437,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
  #homeFeed .feed-card{border:0!important;padding-bottom:8px!important}
  #homeFeed .feed-card .thumb{border-radius:18px!important}
 }
-nav.radial-nav .radial-items{display:flex!important;justify-content:space-around!important;align-items:center!important;gap:2px!important;overflow:hidden!important}
-nav.radial-nav .radial-item[data-label="Upload"],
-nav.radial-nav .radial-item[data-label="Profile"]{display:none!important}
-nav.radial-nav .radial-item[data-label="Book + Course"]{display:flex!important}
-nav.radial-nav .radial-item{flex:1 1 0!important;min-width:0!important;width:auto!important;height:62px!important;min-height:62px!important;padding:4px 1px!important;border-radius:13px!important}
-nav.radial-nav .radial-item .icon{font-size:19px!important}
-nav.radial-nav .radial-item .label{font-size:clamp(7px,2.15vw,10px)!important;white-space:normal!important;line-height:1.1!important;text-align:center!important}
+/* Navigation layout is defined once in the mobile navigation block above. */
 #rebQuickUpload{position:fixed!important;right:14px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;z-index:99998!important;display:flex!important;align-items:center!important;gap:6px!important;min-height:44px!important;padding:0 15px!important;border:1px solid #e2ffff!important;border-radius:999px!important;background:linear-gradient(135deg,#70f4df,#6aa8ff 62%,#a78bfa)!important;color:#071629!important;font-size:12px!important;font-weight:900!important;box-shadow:inset 0 2px 3px #ffffffc9,0 8px 22px #0008,0 0 18px #6de9ed55!important}
 .detail-overlay.open{display:flex!important;align-items:flex-start!important;justify-content:center!important;padding:12px!important;overflow-y:auto!important}
 .detail{width:min(1040px,100%)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;padding:16px!important}
