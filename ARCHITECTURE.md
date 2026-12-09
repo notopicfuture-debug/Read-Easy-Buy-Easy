@@ -15,7 +15,10 @@
 
 ### Home — `index.html`
 - Styles: `assets/css/home-*.css`
-- `assets/js/home-core.js`: existing home orchestrator. It still owns tightly coupled feed rendering, reader, upload/category forms, and navigation behavior; do not casually split or delete declarations until dependencies and inline-handler contracts are mapped.
+- `assets/js/home-content-reader.js`: demo content seed, shared content-card/detail rendering, and book reader/speech controls.
+- `assets/js/upload-system.js`: upload category selection, per-type forms, file validation, pricing/ads rules, local file persistence, and publishing form orchestration.
+- `assets/js/home-browse-navigation.js`: Book/Course/Product/Video/Shorts category and search controls, local feed rendering, main navigation, scroll/swipe and history behavior.
+- These three files are classic scripts loaded in this exact order. They intentionally share the existing global lexical scope; preserve order and do not add duplicate top-level `const`/`let` names. The upload module calls feed functions at interaction time, after the browse module has initialized.
 - `assets/js/feed-social.js`: remote feed, social actions, Connect/Connectors, and Shorts-related feed behavior.
 - `assets/js/supabase-client.js`: saved-content and upload integration; imports the shared Supabase client and TUS uploader.
 - `assets/js/auth.js`: sign-in/session UI.
