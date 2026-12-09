@@ -23,3 +23,13 @@ Do not run all legacy SQL files against the live project as a batch. Do not rese
 ## Remaining dashboard action
 
 Supabase's Auth advisor reported leaked-password protection is disabled. This is an Auth dashboard configuration, not a database migration; enable it in the project's Auth password/security settings after reviewing the desired password policy.
+
+## Additional hardening migration
+
+A second migration was applied and committed with the matching version:
+
+- `20261209142328_harden_finance_rpc_search_path_and_fk_indexes.sql`
+
+It adds indexes to the eight previously unindexed foreign-key columns and sets the three finance/monetization SECURITY DEFINER RPCs to an empty search_path with fully qualified object references. The functions remain callable only by authenticated users, with their existing Admin, ownership, 2FA, payout threshold, and daily-limit checks preserved.
+
+Post-apply verification confirmed all eight indexes exist and all three functions have `search_path=""`. Supabase still reports the SECURITY DEFINER lint because these RPCs are intentionally callable by authenticated users; this is not a blanket permission grant.
