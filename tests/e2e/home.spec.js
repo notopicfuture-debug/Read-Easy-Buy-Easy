@@ -76,3 +76,35 @@ test('all six upload categories reveal the correct form fields', async ({ page }
     await expect(page.locator('#uploadCategoryBar')).toBeVisible();
   }
 });
+
+test('upload forms require only their own core content and paid pricing currency', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await openUploadCategoriesForUiTest(page);
+
+  const cases = [
+    { kind: 'short', section: '#videoFields', requiredCore: ['#videoTitle', '#videoFile'], optional: ['#videoDesc', '#videoCategory', '#videoThumb'], currencyHidden: true },
+    { kind: 'video', section: '#videoFields', requiredCore: ['#videoTitle', '#videoFile'], optional: ['#videoDesc', '#videoCategory', '#videoThumb'], currencyHidden: true },
+    { kind: 'book', section: '#bookFields', requiredCore: ['#bookTitle', '#bookPdf'], optional: ['#bookDesc', '#bookLanguage', '#bookCategory', '#bookThumb'], currencyHidden: true },
+    { kind: 'course', section: '#courseFields', requiredCore: ['#courseTitle', '#courseVideo'], optional: ['#courseDesc', '#courseCategory', '#courseThumb'], currencyHidden: true },
+    { kind: 'digital', section: '#digitalFields', requiredCore: ['#digitalTitle', '#digitalFile', '#digitalAmount'], optional: ['#digitalDesc', '#digitalCategory', '#digitalThumb', '#digitalPreview', '#digitalVideo'], currencyHidden: false }
+  ];
+
+  for (const item of cases) {
+    await page.locator('#uploadOptions [data-kind="' + item.kind + '"]').click();
+    await expect(page.locator(item.section)).toBeVisible();
+    for (const selector of item.requiredCore) {
+      await expect(page.locator(selector)).toBeEnabled();
+    }
+    for (const selector of item.optional) {
+      await expect(page.locator(selector)).not.toHaveAttribute('required', '');
+      await expect(page.locator(selector)).not.toHaveJSProperty('required', true);
+    }
+    await expect(page.locator('#sellerCurrencySection')).toHaveJSProperty('hidden', item.currencyHidden);
+    await page.locator('#backUploadOptions').click();
+  }
+
+  await page.locator('#uploadOptions [data-kind="book"]').click();
+  await page.locator('#bookPrice').selectOption('Paid');
+  await expect(page.locator('#sellerCurrencySection')).toHaveJSProperty('hidden', false);
+  await expect(page.locator('#sellerCurrency')).toHaveJSProperty('required', true);
+});
