@@ -29,7 +29,6 @@ function chooseUpload(kind){
  document.getElementById("coursePrice").value="Free";updateAds("coursePrice","courseAds","courseAmount");document.getElementById("courseVideoAds").textContent="Free Video · Available Ads Earning";
  document.getElementById("digitalFields").hidden=kind!=="digital";
  document.getElementById("videoFields").hidden=kind!=="video"&&kind!=="short";
- if(kind==="video"||kind==="short")document.getElementById("uploadIntro").textContent=kind==="video"?"Upload a standard video to your Video feed.":"Upload a short video to your Shorts feed.";
  document.getElementById("uploadIntro").textContent=kind==="both"?"Complete the book and course details below.":kind==="video"?"Upload a standard video to your Video feed.":kind==="short"?"Upload a short video to your Shorts feed.":"Add the details for your content.";
  prepareCompactUploadLayout(kind);
  document.getElementById("uploadMessage").textContent="";
