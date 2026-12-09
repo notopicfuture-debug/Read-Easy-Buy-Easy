@@ -1,0 +1,2 @@
+/* Final override: the home screen opens directly on the content feed. */
+#homeHero,#homeCategoryRail,#featureDiscovery,#quickCreateButton{display:none!important}

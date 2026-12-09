@@ -3,35 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1220"><title>User Profile · Read Easy. Buy Easy.</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}.wrap{width:min(760px,94%);margin:22px auto 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.top a{color:#9af5e9;text-decoration:none;font-weight:700}.panel{margin-top:18px;padding:22px;border:1px solid #2c4663;border-radius:18px;background:#132238;text-align:center}.avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;background:#263b55;border:3px solid #65e2d0}.name{font-size:23px;margin:10px 0 4px}.bio{color:#b6c5d9;white-space:pre-wrap}.uid{font-size:11px;color:#8fa4be;overflow-wrap:anywhere}.stats{display:flex;justify-content:center;gap:26px;margin:17px 0}.stats strong{display:block;font-size:19px}.stats span{font-size:12px;color:#9fb1c8}.button{border:1px solid #65e2d0;border-radius:22px;background:#087d70;color:white;padding:10px 22px;font-weight:800;font-size:14px}.button:disabled{opacity:.55}.section-title{margin:26px 0 12px}.posts{display:grid;gap:12px}.post{display:flex;gap:12px;align-items:center;padding:13px;border:1px solid #293d58;border-radius:14px;background:#121f32;color:inherit;text-decoration:none}.post{display:block!important;min-width:0!important}.post .kind{font-size:11px;color:#65e2d0;font-weight:800}.post video{display:block;width:100%;max-height:280px;object-fit:contain;background:#050a12;border-radius:12px;margin:0 0 10px}.post .post-head{display:flex;gap:12px;align-items:flex-start}.post .post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.post .post-actions a,.post .post-actions button{border:1px solid #65e2d0;border-radius:10px;padding:8px 12px;background:#0b766c;color:#fff;text-decoration:none;font:600 12px system-ui}.post .post-actions button{background:#512b3a;border-color:#d88a9c}.post .author{color:#9deee3;font-size:12px;margin-top:5px}.post h3{margin:3px 0;font-size:15px}.post p{margin:0;color:#aebdd1;font-size:12px}.status{color:#aebdd1;text-align:center;padding:24px}
+<link rel="stylesheet" href="assets/css/user-base.css">
 
-/* Public creator profile refresh */
-body{min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#24456e 0,transparent 35%),radial-gradient(ellipse at 95% 12%,#482b69 0,transparent 32%),linear-gradient(145deg,#081222,#111c34)!important}
-.wrap{width:min(900px,94%)!important;margin:16px auto 80px!important}
-.panel{background:linear-gradient(145deg,#ffffff18,#ffffff08)!important;border:1px solid #b9dcff45!important;border-radius:23px!important;box-shadow:inset 0 1px #ffffff38,0 16px 35px #0004!important;padding:clamp(18px,4vw,28px)!important}
-.posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.posts>*{min-width:0;border-radius:17px!important}
-.button{border-radius:13px!important}
-#rebThemeToggle{padding:8px 12px!important;border:1px solid #b9dcff55!important;border-radius:12px!important;background:#ffffff16!important;color:#fff!important;font-size:17px!important}
-body[data-theme="light"]{color-scheme:light;background:linear-gradient(145deg,#f4f7fc,#eaf0fb)!important;color:#172033!important}
-body[data-theme="light"] .panel{background:#fff!important;border-color:#dbe4f0!important;color:#172033!important;box-shadow:0 8px 24px #1e3a5f12!important}
-body[data-theme="light"] h1,body[data-theme="light"] h2,body[data-theme="light"] .name{color:#172033!important}
-body[data-theme="light"] p,body[data-theme="light"] .bio,body[data-theme="light"] .uid{color:#64748b!important}
-body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff!important}
-@media(max-width:520px){.posts{grid-template-columns:1fr}}
-
-</style>
-
-<style id="reb-full-viewport-layout-v2">
-/* Expand the page canvas to the available screen without changing page features. */
-html,body{width:100%;min-height:100%;min-height:100dvh}
-body{overflow-x:hidden}
-main,.wrap{width:100%!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important}
-main{padding-left:clamp(12px,2vw,38px)!important;padding-right:clamp(12px,2vw,38px)!important}
-@media(max-width:650px){main{padding-left:10px!important;padding-right:10px!important}}
-@media(min-width:2000px){main{padding-left:clamp(36px,3vw,88px)!important;padding-right:clamp(36px,3vw,88px)!important}}
-</style>
+<link rel="stylesheet" href="assets/css/shared/viewport.css" id="reb-full-viewport-layout-v2">
 </head>
 <body><main class="wrap">
  <div class="top"><a href="index.html">← Back to Home</a><span>Read Easy. Buy Easy.</span></div>
@@ -44,117 +18,7 @@ main{padding-left:clamp(12px,2vw,38px)!important;padding-right:clamp(12px,2vw,38
  </section>
  <h2 class="section-title">Public uploads</h2><section id="userPosts" class="posts"><p class="status">Loading uploads…</p></section>
 </main>
-<script type="module">
-import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const db=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
-const el=id=>document.getElementById(id),uid=new URLSearchParams(location.search).get("id");
-let viewer=null,connected=false;
-const backLink=document.querySelector(".top a");
-backLink?.addEventListener("click",event=>{
- try{if(document.referrer&&new URL(document.referrer).origin===location.origin){event.preventDefault();history.back();}}catch{}
-});
-function setText(id,value){el(id).textContent=value||"";}
-async function init(){
- if(!uid){setText("profileStatus","Profile ID is missing.");return;}
- const {data:{session}}=await db.auth.getSession();viewer=session?.user||null;
- const [profileResult,publicResult,postsResult,connectedResult,connectorsResult]=await Promise.all([
-  db.from("profiles").select("id,display_name,avatar_url,bio").eq("id",uid).maybeSingle(),
-  db.from("public_profiles").select("id,display_name").eq("id",uid).maybeSingle(),
-  db.from("content_posts").select("id,user_id,title,content_type,description,created_at,thumbnail_data_url,video_url,video_path,price,is_published").eq("user_id",uid).order("created_at",{ascending:false}).limit(100),
-  db.from("connections").select("creator_id",{count:"exact",head:true}).eq("connector_id",uid),
-  db.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",uid)
- ]);
- const profile=profileResult.data||{},publicProfile=publicResult.data||{};
- setText("userName",profile.display_name||publicProfile.display_name||"User");
- setText("userBio",profile.bio||"");
- setText("userId","User ID: "+uid);
- el("userAvatar").src=profile.avatar_url||"";
- setText("connectedCount",String(connectedResult.count??0));setText("connectorsCount",String(connectorsResult.count??0));
- if(viewer&&viewer.id!==uid){
-  const {data}=await db.from("connections").select("creator_id").eq("connector_id",viewer.id).eq("creator_id",uid).maybeSingle();connected=!!data;
-  el("connectButton").hidden=false;el("connectButton").textContent=connected?"✓ Connected":"+ Connect";
- }
- el("connectButton").addEventListener("click",async()=>{
-  if(!viewer){location.href="index.html";return;}
-  el("connectButton").disabled=true;
-  try{const req=connected?db.from("connections").delete().eq("connector_id",viewer.id).eq("creator_id",uid):db.from("connections").insert({connector_id:viewer.id,creator_id:uid});const {error}=await req;if(error)throw error;connected=!connected;el("connectButton").textContent=connected?"✓ Connected":"+ Connect";const {count}=await db.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",uid);setText("connectorsCount",String(count??0));}
-  catch(e){setText("profileStatus","Could not update connection: "+e.message);}
-  finally{el("connectButton").disabled=false;}
- });
- const root=el("userPosts");root.replaceChildren();
- if(postsResult.error){setText("profileStatus","Could not load uploads: "+postsResult.error.message);return;}
- const visiblePosts=(postsResult.data||[]).filter(post=>post.is_published!==false||viewer?.id===uid);
- if(!visiblePosts.length){root.innerHTML='<p class="status">No public uploads yet.</p>';return;}
- const postIds=visiblePosts.map(post=>post.id);
- const {data:contentRows,error:contentRowsError}=await db.from("contents").select("legacy_post_id,author_name").in("legacy_post_id",postIds);
- if(contentRowsError)console.warn("Could not load book author names:",contentRowsError.message);
- const authorMap=new Map((contentRows||[]).map(row=>[row.legacy_post_id,row.author_name]));
- async function deleteProfileUpload(post){
-  if(!viewer||viewer.id!==uid||post.user_id!==viewer.id)throw new Error("Only the uploader can delete this content.");
-  const {data:content,error:contentError}=await db.from("contents").select("id").eq("legacy_post_id",post.id).maybeSingle();
-  if(contentError)throw contentError;
-  if(content?.id){
-   const {count:purchaseCount,error:purchaseError}=await db.from("purchases").select("id",{count:"exact",head:true}).eq("content_id",content.id);
-   if(purchaseError)throw purchaseError;
-   if(Number(purchaseCount||0)>0){
-    const {error}=await db.from("content_posts").update({is_published:false}).eq("id",post.id).eq("user_id",viewer.id);
-    if(error)throw error;return {hidden:true};
-   }
-  }
-  const {data:fileRows,error:fileError}=content?.id?await db.from("content_files").select("bucket_id,storage_path").eq("content_id",content.id):{data:[],error:null};
-  if(fileError)throw fileError;
-  if(content?.id){const {error}=await db.from("contents").delete().eq("id",content.id).eq("owner_id",viewer.id);if(error)throw error;}
-  const {data:deleted,error:postDeleteError}=await db.from("content_posts").delete().eq("id",post.id).eq("user_id",viewer.id).select("id").maybeSingle();
-  if(postDeleteError)throw postDeleteError;if(!deleted)throw new Error("Delete was not permitted. Sign in again and retry.");
-  const buckets=new Map();
-  for(const file of fileRows||[]){if(!file.bucket_id||!file.storage_path)continue;if(!buckets.has(file.bucket_id))buckets.set(file.bucket_id,[]);buckets.get(file.bucket_id).push(file.storage_path);}
-  if(post.video_path&&!((fileRows||[]).some(file=>file.storage_path===post.video_path))){const bucket=String(post.price||"").toLowerCase().startsWith("paid")?"paid-content":"creator-media";if(!buckets.has(bucket))buckets.set(bucket,[]);buckets.get(bucket).push(post.video_path);}
-  for(const [bucket,paths] of buckets){const {error}=await db.storage.from(bucket).remove([...new Set(paths)]);if(error)console.warn("Storage cleanup after deletion:",error.message);}
-  return {hidden:false};
- }
- for(const post of visiblePosts){
-  const card=document.createElement("article");card.className="post";
-  const paid=String(post.price||"").toLowerCase().startsWith("paid");
-  let playableUrl=post.video_url||"";
-  if(!playableUrl&&post.video_path&&!paid)playableUrl=db.storage.from("creator-media").getPublicUrl(post.video_path).data.publicUrl;
-  if(!playableUrl&&post.video_path&&paid&&viewer?.id===uid){const {data:signed}=await db.storage.from("paid-content").createSignedUrl(post.video_path,1800);playableUrl=signed?.signedUrl||"";}
-  if(playableUrl){
-   const video=document.createElement("video");video.src=playableUrl;video.controls=true;video.playsInline=true;video.preload="metadata";video.addEventListener("click",event=>event.stopPropagation());card.append(video);
-  }else if(post.thumbnail_data_url){
-   const image=document.createElement("img");image.src=post.thumbnail_data_url;image.alt="";image.style.cssText="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-bottom:10px";card.append(image);
-  }
-  const head=document.createElement("div");head.className="post-head";
-  const info=document.createElement("div"),kind=document.createElement("div"),title=document.createElement("h3"),desc=document.createElement("p");
-  kind.className="kind";kind.textContent=post.content_type||"CONTENT";title.textContent=post.title||"Untitled";desc.textContent=post.description||"";
-  info.append(kind,title,desc);
-  const author=authorMap.get(post.id);if(author){const a=document.createElement("div");a.className="author";a.textContent="Author: "+author;info.append(a);}
-  head.append(info);card.append(head);
-  const actions=document.createElement("div");actions.className="post-actions";
-  const open=document.createElement("a");open.href="index.html?post="+encodeURIComponent(post.id);open.textContent="Open in feed";actions.append(open);
-  if(viewer?.id===uid){
-   const del=document.createElement("button");del.type="button";del.textContent="Delete upload";
-   del.addEventListener("click",async()=>{
-    if(!confirm("Delete this upload? If it has purchases, it will be hidden instead so buyers keep their access."))return;
-    del.disabled=true;
-    try{const result=await deleteProfileUpload(post);card.remove();if(result.hidden)alert("This upload has previous purchases, so it was hidden from public view instead of permanently deleted.");else alert("Upload deleted.");}
-    catch(error){alert("Could not delete this upload: "+error.message);del.disabled=false;}
-   });
-   actions.append(del);
-  }
-  card.append(actions);root.append(card);
- }
-}
-init().catch(e=>setText("profileStatus","Could not load profile: "+e.message));
-</script>
-<script>
-(function(){
- const body=document.body,host=document.querySelector(".top")||document.querySelector("header")||document.querySelector("main");
- if(!host)return;
- const button=document.createElement("button");button.type="button";button.id="rebThemeToggle";button.setAttribute("aria-label","Switch color theme");
- const apply=value=>{body.dataset.theme=value;button.textContent=value==="light"?"☀️":"🌙";button.setAttribute("aria-label",value==="light"?"Switch to dark theme":"Switch to light theme");try{localStorage.setItem("reb-theme",value);}catch{}};
- let initial="dark";try{initial=localStorage.getItem("reb-theme")==="light"?"light":"dark";}catch{}
- apply(initial);host.append(button);button.addEventListener("click",()=>apply(body.dataset.theme==="light"?"dark":"light"));
-})();
-</script>
+<script type="module" src="assets/js/user-profile.js"></script>
+<script src="assets/js/shared/theme-toggle.js"></script>
 
 </body></html>

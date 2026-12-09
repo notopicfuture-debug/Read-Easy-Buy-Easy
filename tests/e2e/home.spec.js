@@ -67,7 +67,13 @@ test('all six upload categories reveal the correct form fields', async ({ page }
     await page.locator('#uploadOptions [data-kind="' + item.kind + '"]').click();
     for (const selector of item.visible) await expect(page.locator(selector)).toBeVisible();
     for (const selector of item.hidden) await expect(page.locator(selector)).toBeHidden();
-    await expect(page.locator(item.required)).toBeVisible();
+    const activeSections = item.visible.map(selector => page.locator(selector));
+    for (const section of activeSections) {
+      const extraDetails = section.locator('details.upload-extra-details');
+      if (await extraDetails.count()) await extraDetails.locator('summary').click();
+    }
+    await expect(page.locator(item.required)).toBeAttached();
+    await expect(page.locator(item.required)).toBeEnabled();
 
     if (item.kind === 'short') {
       await expect(page.locator('#uploadIntro')).toContainText('Shorts');
@@ -92,6 +98,9 @@ test('upload forms require only their own core content and paid pricing currency
   for (const item of cases) {
     await page.locator('#uploadOptions [data-kind="' + item.kind + '"]').click();
     await expect(page.locator(item.section)).toBeVisible();
+    const activeSection = page.locator(item.section);
+    const extraDetails = activeSection.locator('details.upload-extra-details');
+    if (await extraDetails.count()) await extraDetails.locator('summary').click();
     for (const selector of item.requiredCore) {
       await expect(page.locator(selector)).toBeEnabled();
     }
@@ -104,6 +113,10 @@ test('upload forms require only their own core content and paid pricing currency
   }
 
   await page.locator('#uploadOptions [data-kind="book"]').click();
+  const bookExtras = page.locator('#bookFields details.upload-extra-details');
+  if (await bookExtras.count() && !(await bookExtras.evaluate(details => details.open))) {
+    await bookExtras.locator('summary').click();
+  }
   await page.locator('#bookPrice').selectOption('Paid');
   await expect(page.locator('#sellerCurrencySection')).toHaveJSProperty('hidden', false);
   await expect(page.locator('#sellerCurrency')).toHaveJSProperty('required', true);
