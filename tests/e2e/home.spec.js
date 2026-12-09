@@ -6,6 +6,7 @@ test('homepage loads and core controls are available', async ({ page }) => {
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page).toHaveTitle(/Read Easy/i);
+  await page.locator('#globalSearchForm button').click();
   await expect(page.locator('#globalSearchInput')).toBeVisible();
   await expect(page.locator('#rebQuickUpload')).toBeVisible();
 
