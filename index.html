@@ -980,6 +980,8 @@ body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300
  #rebSiteHeader .brand-full-name{font-size:13px!important}
 }
 </style>
+
+
 </head>
 <body class="home-screen">
 <header id="rebSiteHeader"><div class="logo" aria-label="Read Easy Buy Easy">
@@ -1199,7 +1201,7 @@ const items=[
 // One unified Home feed: Books, Courses and Digital Products appear together.
 items.sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
 const mixed=items.slice();
-function makeThumb(item){return '<div class="thumb" style="--c1:'+item.colors[0]+';--c2:'+item.colors[1]+'"><span class="kind">'+(item.isDemo?"DEMO · ":"")+item.type.toUpperCase()+'</span><span class="thumb-icon" aria-hidden="true">'+item.icon+'</span></div>'}
+function makeThumb(item){const kind=item.bundleRole==="course"||item.bookBundle?"BOOK + COURSE":item.type.toUpperCase();return '<div class="thumb" style="--c1:'+item.colors[0]+';--c2:'+item.colors[1]+'"><span class="kind">'+(item.isDemo?"DEMO · ":"")+kind+'</span><span class="thumb-icon" aria-hidden="true">'+item.icon+'</span></div>'}
 const feed=document.getElementById("homeFeed");
 mixed.forEach(item=>{
  const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
@@ -1479,6 +1481,14 @@ function renderHomeFeed(){
  feed.innerHTML="";
  // Home shows all content; Book page adds category and title/author search.
  let visibleItems=activeFeedFilter==="All"?items:activeFeedFilter==="Book + Course"?items.filter(item=>item.bundleId):activeFeedFilter==="Course"?items.filter(item=>["Course","Book + Course"].includes(item.type)):items.filter(item=>activeFeedFilter==="Shorts"?["Short","Shorts"].includes(item.type):item.type===activeFeedFilter);
+ // Attach the paired local PDF to its course card so both parts open together.
+ if(activeFeedFilter==="Course"){
+  visibleItems.forEach(course=>{
+   if(!course.bundleId)return;
+   const book=items.find(candidate=>candidate.bundleId===course.bundleId&&candidate.type==="Book");
+   if(book){course.pdfUrl=book.pdfUrl||course.pdfUrl;course.pdfName=book.pdfName||course.pdfName;course.bundleBookTitle=book.title||"Included book";course.bundleLabel="Book + Course · Includes book PDF";}
+  });
+ }
  if(activeFeedFilter==="Book"){
   if(activeBookCategory!=="All Books")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeBookCategory);
   if(bookSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.author,item.category,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(bookSearchTerm)));
@@ -1916,19 +1926,40 @@ async function renderPost(post){
    if(file.file_role==="course_material")Object.assign(detailAssets,{materialUrl:url,materialName:file.original_filename});
   }
  }
+ // For a bundled course, load its paired book PDF so the Course tab exposes both parts.
+ if(post.bundle_id&&post.bundle_role==="course"){
+  const {data:bundleBook,error:bundleBookError}=await supabase.from("content_posts").select("id,title,price").eq("bundle_id",post.bundle_id).eq("bundle_role","book").maybeSingle();
+  if(bundleBookError)console.warn("Could not load bundled book:",bundleBookError.message);
+  if(bundleBook){
+   detailAssets.bundleBookTitle=bundleBook.title||"Included book";
+   const {data:bookContent}=await supabase.from("contents").select("id").eq("legacy_post_id",bundleBook.id).maybeSingle();
+   if(bookContent?.id){
+    const {data:bookFiles}=await supabase.from("content_files").select("bucket_id,storage_path,original_filename,file_role").eq("content_id",bookContent.id).eq("file_role","book_pdf").limit(1);
+    const bookFile=bookFiles?.[0];
+    if(bookFile){
+     if(bookFile.bucket_id==="paid-content"){
+      if(socialUser){const {data:signedBook}=await supabase.storage.from("paid-content").createSignedUrl(bookFile.storage_path,900);if(signedBook?.signedUrl){detailAssets.pdfUrl=signedBook.signedUrl;detailAssets.pdfName=bookFile.original_filename;hasPaidAccess=true;}}
+     }else{
+      detailAssets.pdfUrl=supabase.storage.from(bookFile.bucket_id).getPublicUrl(bookFile.storage_path).data.publicUrl;
+      detailAssets.pdfName=bookFile.original_filename;
+     }
+    }
+   }
+  }
+ }
  const isVideoPost=post.content_type==="Video"||post.content_type==="Short";
  const card=document.createElement("article");card.className="feed-card";card.dataset.remotePostId=post.id;
  const thumb=document.createElement("div");thumb.className="thumb";thumb.style.cssText="--c1:#174d68;--c2:#273a78";
  if(post.thumbnail_data_url)thumb.style.background="center/cover no-repeat url("+JSON.stringify(post.thumbnail_data_url)+")";
  else{const ic=document.createElement("span");ic.className="thumb-icon";ic.textContent=post.content_type==="Book"?"📘":post.content_type==="Course"?"🎓":post.content_type==="Video"?"▶️":post.content_type==="Short"?"📱":"💎";thumb.append(ic);}
- const kind=document.createElement("span");kind.className="kind";kind.textContent=post.content_type.toUpperCase();thumb.append(kind);
+ const kind=document.createElement("span");kind.className="kind";kind.textContent=post.bundle_id&&post.bundle_role==="course"?"BOOK + COURSE":post.content_type.toUpperCase();thumb.append(kind);
  const info=document.createElement("div");info.className="card-info";
  const title=document.createElement("h2");title.className="card-title";title.textContent=post.title;
  const desc=document.createElement("p");desc.className="card-desc";desc.textContent=post.description;
  const meta=document.createElement("div");meta.className="meta";
  const stockRemaining=post.content_type==="Digital Product"&&post.inventory_mode!=="unlimited"?Math.max(0,Number(post.inventory_quantity||0)-Number(post.inventory_sold||0)-Number(post.inventory_reserved||0)):null;
  const stockText=stockRemaining===null?"":stockRemaining===0?" · Sold Out":" · "+stockRemaining+" left";
- meta.textContent=(owner?.display_name||post.creator_name||"Creator")+" · "+(post.bundle_id?(post.bundle_role==="book"?"Book + Course":"Included Free Course")+" · ":"")+(post.price||"")+stockText;
+ meta.textContent=(owner?.display_name||post.creator_name||"Creator")+" · "+(post.bundle_id?(post.bundle_role==="book"?"Book + Course":"Book + Course · Book included")+" · ":"")+(post.price||"")+stockText;
  info.append(title,desc,meta);card.append(thumb,info);
  const line=document.createElement("div");line.className="social-owner";
  const ownerAvatar=document.createElement("img");ownerAvatar.src=ownerProfile?.avatar_url||"";ownerAvatar.alt="";ownerAvatar.style.cssText="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px;cursor:pointer";ownerAvatar.addEventListener("click",e=>{e.stopPropagation();location.href="user.html?id="+encodeURIComponent(post.user_id);});
@@ -1998,7 +2029,7 @@ async function renderPost(post){
  card.append(bar);
  const bundleNote=post.bundle_id?(post.bundle_role==="book"?"Book + Course bundle":"Included Course · Free"):"";
  const detailItem={type:post.content_type,title:post.title,desc:post.description,creator:owner?.display_name||post.creator_name||"Creator",price:post.price||"Free",postId:post.id,category:post.category||"",seller_country_code:post.seller_country_code||null,seller_currency:post.seller_currency||null,seller_price_amount:Number(post.seller_price_amount||0),videoUrl:playableVideoUrl||"",hasPaidAccess,...detailAssets};
- if(bundleNote)detailItem.bundleLabel=bundleNote;
+ if(bundleNote)detailItem.bundleLabel=post.bundle_role==="course"?"Book + Course · Includes book PDF":bundleNote;
  card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+(post.title||"content"));
  card.addEventListener("click",()=>showDetails(detailItem));
  card.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target===card){event.preventDefault();showDetails(detailItem);}});
@@ -2548,5 +2579,27 @@ body[data-theme="light"] nav#mainRadialNav{background:#fffffff0!important;border
 
 
 
+<style id="reb-mobile-stability-fixes">
+/* Stable mobile header: profile, brand and search share one aligned row. */
+body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300!important;width:100%!important}
+#rebSiteHeader .logo{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center!important;justify-items:center!important;gap:7px!important;width:100%!important;height:56px!important;min-height:56px!important;padding:5px 7px!important}
+#rebSiteHeader #rebProfileShortcut,#rebSiteHeader #globalSearchShell,#rebSiteHeader #globalSearchForm,#rebSiteHeader #globalSearchForm button{width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;flex:0 0 44px!important}
+#rebSiteHeader .reb-brand-lockup{width:100%!important;min-width:0!important;gap:3px!important;overflow:hidden!important}
+#rebSiteHeader .reb-brand-mark{width:32px!important;height:32px!important;flex-basis:32px!important}
+#rebSiteHeader .reb-banner-art{display:none!important}
+#rebSiteHeader .brand-full-name{font-size:clamp(12px,3.7vw,20px)!important;letter-spacing:-.5px!important}
+#rebSiteHeader .reb-brand-tagline{font-size:5.5px!important}
+/* Bottom navigation must never translate, scale or animate while the page scrolls. */
+html body nav#mainRadialNav{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;transform:none!important;will-change:auto!important;contain:layout paint!important}
+html body nav#mainRadialNav .radial-items{transform:none!important}
+html body nav#mainRadialNav .radial-item,
+html body nav#mainRadialNav .radial-item:hover,
+html body.is-scrolling nav#mainRadialNav .radial-item{transform:none!important;translate:none!important;animation:none!important;transition:none!important;filter:none!important}
+html body nav#mainRadialNav .radial-item{min-height:62px!important;height:62px!important;flex:1 1 0!important}
+html body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+/* Video players are visible and usable in feed cards; do not hide them on Home. */
+#homeFeed .feed-card .feed-video{display:block!important;width:100%!important;max-height:260px!important;aspect-ratio:16/9!important;object-fit:contain!important;background:#050b14!important;border-radius:12px!important;margin:0 0 10px!important}
+#homeFeed .feed-card .feed-video:focus-visible{outline:2px solid #65e2d0!important;outline-offset:2px!important}
+</style>
 </body>
 </html>
