@@ -52,7 +52,7 @@ function prepareCompactUploadLayout(kind){
   if(!field||!input||field.dataset.pickerBuilt==="true")return;
   const help=field.querySelector("small");
   const button=document.createElement("button");button.type="button";button.className="upload-file-picker-button";
-  button.setAttribute("aria-label",label);button.innerHTML='<span class="upload-picker-icon" aria-hidden="true">'+(kindLabel==="image"?"🖼️":kindLabel==="pdf"?"📄":kindLabel==="video"?"▶️":"📁")+'</span><span class="upload-picker-copy"><strong>'+label+'</strong><small>Tap here to choose a file</small></span>';
+  button.setAttribute("aria-label",label);button.dataset.defaultLabel=label;button.dataset.defaultIcon=kindLabel==="image"?"🖼️":kindLabel==="pdf"?"📄":kindLabel==="video"?"▶️":"📁";button.innerHTML='<span class="upload-picker-icon" aria-hidden="true">'+(kindLabel==="image"?"🖼️":kindLabel==="pdf"?"📄":kindLabel==="video"?"▶️":"📁")+'</span><span class="upload-picker-copy"><strong>'+label+'</strong><small>Tap here to choose a file</small></span>';
   input.classList.add("upload-file-input-hidden");input.tabIndex=-1;input.setAttribute("aria-hidden","true");
   button.addEventListener("click",()=>input.click());
   input.addEventListener("change",()=>{
@@ -60,7 +60,7 @@ function prepareCompactUploadLayout(kind){
    button.classList.add("has-file");
    let preview=button.querySelector("img");
    if(kindLabel==="image"){
-    if(preview)preview.remove();preview=document.createElement("img");preview.alt="Selected thumbnail";preview.src=URL.createObjectURL(file);button.prepend(preview);
+    if(preview){if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);preview.remove();}preview=document.createElement("img");preview.alt="Selected thumbnail";preview.dataset.objectUrl=URL.createObjectURL(file);preview.src=preview.dataset.objectUrl;button.prepend(preview);
    }
    const copy=button.querySelector(".upload-picker-copy");
    copy.innerHTML="<strong>"+(kindLabel==="image"?"Thumbnail selected":"File selected")+"</strong><small></small>";
@@ -147,6 +147,10 @@ uploadForm.addEventListener("reset",()=>{
  setTimeout(()=>{
   document.getElementById("digitalInventoryQuantityField").hidden=true;
   document.getElementById("digitalInventoryQuantity").required=false;
+  document.querySelectorAll(".upload-file-picker-button").forEach(button=>{
+   const preview=button.querySelector("img");if(preview?.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+   button.classList.remove("has-file");button.innerHTML='<span class="upload-picker-icon" aria-hidden="true">'+(button.dataset.defaultIcon||"📁")+'</span><span class="upload-picker-copy"><strong>'+button.dataset.defaultLabel+'</strong><small>Tap here to choose a file</small></span>';
+  });
  },0);
 });
  
