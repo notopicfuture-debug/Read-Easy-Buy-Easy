@@ -41,3 +41,22 @@ A further migration was applied and committed with matching version:
 - `20261209142442_index_remaining_public_foreign_keys.sql`
 
 A catalog-level post-check now reports **0 unindexed public foreign keys**. This completes the foreign-key index remediation found during this audit.
+
+## Final audit snapshot — 2026-12-09
+
+The linked Supabase project now has **36 migration history entries**. Three newly applied migrations from this audit are present in GitHub with matching versioned SQL files:
+
+- `20261209141724_safe_rls_and_duplicate_index_cleanup.sql`
+- `20261209142328_harden_finance_rpc_search_path_and_fk_indexes.sql`
+- `20261209142442_index_remaining_public_foreign_keys.sql`
+
+Post-change checks:
+- Unindexed public foreign keys: **0**
+- Health advisor findings: **0**
+- RLS-enabled/no-policy tables: 6, all checked to have no direct anon/authenticated table privileges; these are service-only tables and were intentionally left without user policies.
+- SECURITY DEFINER RPC warnings: 3 remain because these authenticated RPC endpoints are required by the admin/monetization/payout flows. PUBLIC and anon execution are revoked; fixed empty search_path and explicit schema qualification are applied.
+- Leaked-password protection: still disabled; this is an Auth dashboard setting and must be enabled in Authentication password/security settings.
+- Multiple permissive RLS policies: 53 performance warnings remain. They include intentional owner + admin override and public-read + admin-write combinations. They were not bulk-removed because doing so without per-table behavior tests could remove required admin access or change creator/user permissions.
+- Unused-index warnings: 105. These are advisory only; indexes were not dropped based solely on no usage because the application is still early and the database has little workload history.
+
+The seven older migration files still require a controlled baseline/reconciliation against the live history. They were not replayed, renamed, or deleted. In particular, two legacy files share the same `202612060002` prefix. Do not batch-run those files or reset migration history.
