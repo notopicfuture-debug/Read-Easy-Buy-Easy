@@ -1181,7 +1181,6 @@ body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300
     <div class="upload-field"><label for="courseDesc">Course description</label><textarea id="courseDesc" name="courseDesc" maxlength="1000" placeholder="Describe your course"></textarea></div>
     <div class="upload-field"><label for="courseThumb">Course thumbnail</label><input id="courseThumb" name="courseThumb" type="file" accept="image/*"></div>
     <div class="upload-field"><label for="courseVideo">Course lesson video</label><input id="courseVideo" name="courseVideo" type="file" accept="video/*"><small style="color:#9fb1c8">Upload a lesson or course introduction video (maximum 5 GB).</small><div class="ads-note" id="courseVideoAds">Choose course pricing to see its monetization status.</div></div>
-    <div class="upload-field"><label for="courseMaterial">Course PDF material (optional)</label><input id="courseMaterial" name="courseMaterial" type="file" accept="application/pdf,.pdf"><small style="color:#9fb1c8">Attach a PDF handout or course notes (maximum 5 GB).</small></div>
     <div class="upload-field"><label for="courseCategory">Course category</label><select id="courseCategory" name="courseCategory"><option value="">Select course category</option><option>Academic & Education</option><option>Business & Entrepreneurship</option><option>Marketing</option><option>Finance & Accounting</option><option>Technology</option><option>Programming & Software</option><option>Artificial Intelligence</option><option>Data Science</option><option>Design & Creativity</option><option>Photography & Video</option><option>Personal Development</option><option>Health & Fitness</option><option>Language Learning</option><option>Science</option><option>Mathematics</option><option>Arts & Music</option><option>Career & Professional Skills</option><option>Teaching & Training</option><option>Other</option></select></div>
     <div class="upload-field" id="standaloneCoursePriceField"><label for="coursePrice">Course price</label><select id="coursePrice" name="coursePrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><input id="courseAmount" type="number" min="0.01" step="0.01" placeholder="Enter course price" hidden><div class="ads-note" id="courseAds">Available Ads Earning</div></div>
     <div class="ads-note" id="bookCourseFreeNote" hidden>Course video linked to this book: Free for everyone · Available Ads Earning</div>
@@ -1503,7 +1502,7 @@ uploadForm.addEventListener("submit",async e=>{
    const thumbFile=document.getElementById("courseThumb").files[0];if(!thumbFile)throw new Error("Please upload a course thumbnail.");const thumb=await fileAsDataUrl(thumbFile);
    const category=document.getElementById("courseCategory").value;if(!category)throw new Error("Please select a course category.");
    const coursePrice="Free",courseAmount="";
-   const course=attachSellerPrice(newUploadItem("Course",title,desc,"Free",thumb,"","",category),"",false);course.bookBundle=uploadKind==="both";course.bundleId=bundleId;course.bundleRole=uploadKind==="both"?"course":null;const lesson=document.getElementById("courseVideo").files[0],material=document.getElementById("courseMaterial").files[0];if(!lesson||!lesson.type.startsWith("video/"))throw new Error("Please upload at least one valid course video.");if(lesson.size>MAX_CONTENT_FILE_BYTES)throw new Error("Course video must be 5 GB or smaller.");course.videoId="course-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);course.videoUrl=URL.createObjectURL(lesson);course.videoFile=lesson;if(material){if(material.type!=="application/pdf"&&!material.name.toLowerCase().endsWith(".pdf"))throw new Error("Course material must be a PDF file.");if(material.size>MAX_CONTENT_FILE_BYTES)throw new Error("Course PDF must be 5 GB or smaller.");course.materialId="course-material-"+Date.now()+"-"+Math.random().toString(36).slice(2);course.materialName=material.name;course.materialFile=material;course.materialUrl=URL.createObjectURL(material);}additions.push(course);
+   const course=attachSellerPrice(newUploadItem("Course",title,desc,"Free",thumb,"","",category),"",false);course.bookBundle=uploadKind==="both";course.bundleId=bundleId;course.bundleRole=uploadKind==="both"?"course":null;const lesson=document.getElementById("courseVideo").files[0];if(!lesson||!lesson.type.startsWith("video/"))throw new Error("Please upload at least one valid course video.");if(lesson.size>MAX_CONTENT_FILE_BYTES)throw new Error("Course video must be 5 GB or smaller.");course.videoId="course-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);course.videoUrl=URL.createObjectURL(lesson);course.videoFile=lesson;additions.push(course);
   }
   if(uploadKind==="video"||uploadKind==="short"){
    const title=document.getElementById("videoTitle").value.trim(),desc=document.getElementById("videoDesc").value.trim(),category=document.getElementById("videoCategory").value,videoFile=document.getElementById("videoFile").files[0];
@@ -1995,9 +1994,6 @@ async function publishItems(items){
      const {error:authorError}=await supabase.from("contents").update({author_name:item.author}).eq("id",contentId).eq("owner_id",socialUser.id);
      if(authorError)throw authorError;
     }
-   }
-   if(item.materialFile){
-    files.courseMaterial=await uploadAsset(post.id,contentId,item.materialFile,"course_material",false,false,isPrivate);
    }
    if(item.type==="Course"){
     const {data:courseRow,error:courseError}=await supabase.from("courses").insert({content_id:contentId,owner_id:socialUser.id,total_lessons:1}).select("id").single();
@@ -2975,6 +2971,9 @@ html body.shorts-open #rebQuickUpload{
 @media(prefers-reduced-motion:reduce){
  html body>header#rebSiteHeader,#rebQuickUpload{transition:none!important}
 }
+/* Keep the site header out of the way while the full-screen upload editor is active. */
+html body.upload-modal-open>header#rebSiteHeader,
+html body.upload-category-open>header#rebSiteHeader{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transform:translate3d(0,-115%,0)!important}
 </style>
 <script id="reb-scroll-direction-header-controller-v1">
 (()=>{
@@ -2993,8 +2992,8 @@ html body.shorts-open #rebQuickUpload{
   if(blocked()){show();return;}
   const y=Math.max(0,window.scrollY||window.pageYOffset||0);
   const delta=y-lastY;
-  if(y<48||delta>3)show();
-  else if(delta< -3&&y>80)body.classList.add("reb-header-hidden");
+  if(delta>0.5)show();
+  else if(delta< -0.5&&y>24)body.classList.add("reb-header-hidden");
   lastY=y;
  };
  window.addEventListener("scroll",()=>{
