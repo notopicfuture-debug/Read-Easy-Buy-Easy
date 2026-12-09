@@ -2088,7 +2088,7 @@ async function renderPost(post){
     if(!socialUser||socialUser.id!==post.user_id)continue;
     const {data:signed,error:signedError}=await supabase.storage.from("private-content").createSignedUrl(file.storage_path,900);
     if(signedError||!signed?.signedUrl)continue;
-    url=signed.signedUrl;
+    url=signed.signedUrl;hasPaidAccess=true;
    }else if(file.bucket_id==="paid-content"){
     if(!socialUser)continue;
     const {data:signed,error:signedError}=await supabase.storage.from("paid-content").createSignedUrl(file.storage_path,900);
@@ -2115,7 +2115,7 @@ async function renderPost(post){
     const bookFile=bookFiles?.[0];
     if(bookFile){
      if(bookFile.bucket_id==="private-content"){
-      if(socialUser?.id===bundleBook.user_id){const {data:signedBook}=await supabase.storage.from("private-content").createSignedUrl(bookFile.storage_path,900);if(signedBook?.signedUrl){detailAssets.pdfUrl=signedBook.signedUrl;detailAssets.pdfName=bookFile.original_filename;}}
+      if(socialUser?.id===bundleBook.user_id){const {data:signedBook}=await supabase.storage.from("private-content").createSignedUrl(bookFile.storage_path,900);if(signedBook?.signedUrl){detailAssets.pdfUrl=signedBook.signedUrl;detailAssets.pdfName=bookFile.original_filename;hasPaidAccess=true;}}
      }else if(bookFile.bucket_id==="paid-content"){
       if(socialUser){const {data:signedBook}=await supabase.storage.from("paid-content").createSignedUrl(bookFile.storage_path,900);if(signedBook?.signedUrl){detailAssets.pdfUrl=signedBook.signedUrl;detailAssets.pdfName=bookFile.original_filename;hasPaidAccess=true;}}
      }else{
