@@ -19,7 +19,13 @@
 - `assets/js/upload-system.js`: upload category selection, per-type forms, file validation, pricing/ads rules, local file persistence, and publishing form orchestration.
 - `assets/js/home-browse-navigation.js`: Book/Course/Product/Video/Shorts category and search controls, local feed rendering, main navigation, scroll/swipe and history behavior.
 - These three files are classic scripts loaded in this exact order. They intentionally share the existing global lexical scope; preserve order and do not add duplicate top-level `const`/`let` names. The upload module calls feed functions at interaction time, after the browse module has initialized.
-- `assets/js/feed-social.js`: remote feed, social actions, Connect/Connectors, and Shorts-related feed behavior.
+- `assets/js/feed-social.js`: Home social-feed entry point; wires auth, publishing, feed loading, and Shorts modules.
+- `assets/js/shared/feed-state.js`: single live social-user state shared by Home feed modules.
+- `assets/js/feed/publishing.js`: content publishing, storage uploads, rollback, and owner deletion.
+- `assets/js/feed/post-renderer.js`: remote content card rendering and Like/Comment/Share/Connect actions.
+- `assets/js/feed/shorts.js`: Shorts viewer, video observation, and Shorts social actions.
+- `assets/js/feed/remote-feed.js`: remote feed loading, filtering, prioritization, and refresh orchestration.
+- Classic Home scripts expose narrow bridges (`rebGetHomeFeedState`, `rebShowDetails`, `rebOpenUpload`) rather than relying on inaccessible lexical globals.
 - `assets/js/supabase-client.js`: saved-content and upload integration; imports the shared Supabase client and TUS uploader.
 - `assets/js/auth.js`: sign-in/session UI.
 - `assets/js/global-search.js`: global search.
@@ -66,5 +72,6 @@
 - Completed: extracted inline CSS/JS from all seven HTML pages into separate asset files.
 - Completed: consolidated duplicate viewport CSS and duplicate theme-toggle scripts.
 - Completed: consolidated Supabase client initialization into one shared module.
-- Not yet completed: split the large legacy Home orchestrator and remote-feed module into smaller feature modules. This needs a dependency map for shared state, global handlers, and DOM contracts before moving code.
+- Completed: split the Home remote social-feed module into publishing, post rendering/social actions, Shorts, and remote-feed loading modules with shared auth state and explicit classic-script bridges.
+- Remaining: review feature-level state ownership and run the full mobile/desktop browser suite after the module split.
 - No database migrations or data were changed by this frontend refactor.
