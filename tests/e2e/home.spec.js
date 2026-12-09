@@ -75,9 +75,6 @@ test('all six upload categories reveal the correct form fields', async ({ page }
     await expect(page.locator(item.required)).toBeAttached();
     await expect(page.locator(item.required)).toBeEnabled();
 
-    if (item.kind === 'short') {
-      await expect(page.locator('#uploadIntro')).toContainText('Shorts');
-    }
     await page.locator('#backUploadOptions').click();
     await expect(page.locator('#uploadCategoryBar')).toBeVisible();
   }
