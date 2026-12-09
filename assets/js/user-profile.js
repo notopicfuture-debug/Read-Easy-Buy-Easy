@@ -1,5 +1,4 @@
-import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const db=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+import { supabase as db } from "./shared/supabase.js";
 const el=id=>document.getElementById(id),uid=new URLSearchParams(location.search).get("id");
 let viewer=null,connected=false;
 const backLink=document.querySelector(".top a");
