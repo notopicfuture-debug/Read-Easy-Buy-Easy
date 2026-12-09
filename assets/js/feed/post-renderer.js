@@ -58,7 +58,7 @@ async function renderPost(post){
  // For a bundled course, load its paired book and reuse its single thumbnail.
  let bundleBookPost=null;
  if(post.bundle_id&&post.bundle_role==="course"){
-  const {data:bundleBook,error:bundleBookError}=await supabase.from("content_posts").select("id,title,price,visibility,user_id,thumbnail_data_url").eq("bundle_id",post.bundle_id).eq("bundle_role","book").maybeSingle();
+  const {data:bundleBook,error:bundleBookError}=await supabase.from("content_posts").select("id,title,price,visibility,user_id,thumbnail_data_url,seller_country_code,seller_currency,seller_price_amount").eq("bundle_id",post.bundle_id).eq("bundle_role","book").maybeSingle();
   if(bundleBookError)console.warn("Could not load bundled book:",bundleBookError.message);
   if(bundleBook){
    bundleBookPost=bundleBook;
@@ -175,6 +175,7 @@ async function renderPost(post){
  const bundleNote=post.bundle_id?(post.bundle_role==="book"?"Book + Course bundle":"Included Course · Free"):"";
  const detailItem={type:post.content_type,title:bundleBookPost?bundleBookPost.title+" + "+post.title:post.title,desc:post.description,creator:owner?.display_name||post.creator_name||"Creator",price:post.price||"Free",postId:post.id,category:post.category||"",seller_country_code:post.seller_country_code||null,seller_currency:post.seller_currency||null,seller_price_amount:Number(post.seller_price_amount||0),videoUrl:playableVideoUrl||"",hasPaidAccess,...detailAssets};
  if(bundleNote)detailItem.bundleLabel=post.bundle_role==="course"?"Book + Course · Includes book PDF":bundleNote;
+ if(bundleBookPost){detailItem.bundleBookPostId=bundleBookPost.id;detailItem.bundleBookPrice=bundleBookPost.price||"Free";detailItem.bundleBookSellerCountryCode=bundleBookPost.seller_country_code||null;detailItem.bundleBookSellerCurrency=bundleBookPost.seller_currency||null;detailItem.bundleBookSellerPriceAmount=Number(bundleBookPost.seller_price_amount||0);}
  card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+(post.title||"content"));
  card.addEventListener("click",()=>window.rebShowDetails?.(detailItem));
  card.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target===card){event.preventDefault();window.rebShowDetails?.(detailItem);}});
