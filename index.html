@@ -1020,6 +1020,33 @@ body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300
 </style>
 
 
+
+<style id="reb-full-viewport-layout-v2">
+/* Scoped viewport update: preserve existing components and behavior. */
+html,body{width:100%;min-height:100%;min-height:100dvh}
+body{overflow-x:hidden}
+body>header#rebSiteHeader{width:100%!important}
+#rebSiteHeader .logo{width:100%!important;max-width:none!important}
+body>main,main{width:100%!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(10px,2vw,36px)!important;padding-right:clamp(10px,2vw,36px)!important}
+#homeFeed.feed{width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.detail-overlay.open{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;padding:0!important;display:block!important;overflow:hidden!important;align-items:stretch!important;justify-content:stretch!important}
+.detail-overlay.open>.detail{position:relative!important;width:100%!important;max-width:none!important;height:100%!important;min-height:100%!important;max-height:none!important;margin:0!important;border-radius:0!important;border-left:0!important;border-right:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:clamp(12px,2vw,28px)!important;padding-bottom:calc(clamp(16px,2vw,30px) + env(safe-area-inset-bottom))!important}
+.detail-overlay.open .detail-video{max-height:72dvh!important}
+#detailThumb .thumb{width:100%!important;max-width:none!important}
+@media(min-width:1600px){#homeFeed.feed{grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:clamp(16px,1.2vw,28px)}}
+html body nav#mainRadialNav{height:68px!important;min-height:68px!important;padding:3px 7px calc(3px + env(safe-area-inset-bottom))!important}
+html body nav#mainRadialNav .radial-item{height:54px!important;min-height:54px!important;padding:3px 1px!important;gap:3px!important}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+#rebQuickUpload{bottom:calc(74px + env(safe-area-inset-bottom))!important}
+@media(max-width:650px){
+ body>main,main{padding-left:10px!important;padding-right:10px!important}
+ .detail-overlay.open>.detail{padding:12px 10px calc(16px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:2000px){
+ body>main,main{padding-left:clamp(36px,3vw,88px)!important;padding-right:clamp(36px,3vw,88px)!important}
+ .detail-overlay.open>.detail{padding-left:clamp(28px,3vw,72px)!important;padding-right:clamp(28px,3vw,72px)!important}
+}
+</style>
 </head>
 <body class="home-screen">
 <header id="rebSiteHeader"><div class="logo" aria-label="Read Easy Buy Easy">
@@ -2975,37 +3002,44 @@ html body.shorts-open #rebQuickUpload{
 html body.upload-modal-open>header#rebSiteHeader,
 html body.upload-category-open>header#rebSiteHeader{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transform:translate3d(0,-115%,0)!important}
 </style>
-<script id="reb-scroll-direction-header-controller-v1">
-(()=>{
- if(window.__rebScrollDirectionHeaderV1)return;
- window.__rebScrollDirectionHeaderV1=true;
+<script id="reb-scroll-direction-header-controller-v2">
+(()=> {
+ if(window.__rebScrollDirectionHeaderV2)return;
+ window.__rebScrollDirectionHeaderV2=true;
  const body=document.body;
  let lastY=Math.max(0,window.scrollY||window.pageYOffset||0);
+ let touchStartY=null;
  const blocked=()=>body.classList.contains("upload-category-open")||
   body.classList.contains("upload-modal-open")||
   body.classList.contains("detail-open")||
   body.classList.contains("shorts-open");
  const show=()=>body.classList.remove("reb-header-hidden");
  const hide=()=>body.classList.add("reb-header-hidden");
- /* On a phone, swiping UP increases scrollY: hide the header.
-    Swiping DOWN decreases scrollY: reveal it immediately. */
- window.addEventListener("scroll",()=>{
-  const y=Math.max(0,window.scrollY||window.pageYOffset||0);
-  if(blocked()){
-   show();
-   lastY=y;
-   return;
-  }
-  const delta=y-lastY;
-  if(y<=24)show();
-  else if(delta>0.5)hide();
-  else if(delta< -0.5)show();
-  lastY=y;
- },{passive:true});
  const resetAndShow=()=>{
   lastY=Math.max(0,window.scrollY||window.pageYOffset||0);
   show();
  };
+ window.addEventListener("scroll",()=>{
+  const y=Math.max(0,window.scrollY||window.pageYOffset||0);
+  if(blocked()){show();lastY=y;return;}
+  const delta=y-lastY;
+  if(y<=24)show();
+  else if(delta>=2)hide();
+  else if(delta<=-2)show();
+  lastY=y;
+ },{passive:true});
+ /* Reveal from the first small downward finger movement, even near the page bottom. */
+ window.addEventListener("touchstart",event=>{
+  if(event.touches.length===1&&!blocked())touchStartY=event.touches[0].clientY;
+  else touchStartY=null;
+ },{passive:true});
+ window.addEventListener("touchmove",event=>{
+  if(touchStartY===null||blocked()||event.touches.length!==1)return;
+  const delta=event.touches[0].clientY-touchStartY;
+  if(delta>=4){show();touchStartY=event.touches[0].clientY;}
+  else if(delta<=-8){hide();touchStartY=event.touches[0].clientY;}
+ },{passive:true});
+ window.addEventListener("touchend",()=>{touchStartY=null;},{passive:true});
  window.addEventListener("pageshow",resetAndShow);
  window.addEventListener("popstate",resetAndShow);
  window.addEventListener("reb:open-upload",show);
