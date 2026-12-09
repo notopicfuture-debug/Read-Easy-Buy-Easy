@@ -885,7 +885,11 @@ nav.radial-nav .radial-item .label{font-size:9px!important;white-space:nowrap!im
 nav.radial-nav .radial-item.active{background:linear-gradient(140deg,#55e3d133,#a78bfa2a)!important;border-color:#8dece45c!important;color:#8df3e7!important;box-shadow:inset 0 1px #ffffff45,0 0 18px #55e3d122!important}
 nav.radial-nav .radial-toggle{display:none!important}
 nav.radial-nav.open .radial-item{transform:none!important}
-#radialItems .radial-item[data-label="Book + Course"]{display:none!important}
+#radialItems .radial-item[data-label="Book + Course"]{display:flex!important}
+nav.radial-nav .radial-item[data-label="Upload"],nav.radial-nav .radial-item[data-label="Profile"]{display:none!important}
+nav.radial-nav .radial-item{flex:1 1 0!important;min-width:0!important;width:auto!important;height:62px!important;min-height:62px!important;padding:4px 1px!important;border-radius:13px!important}
+nav.radial-nav .radial-item .icon{font-size:19px!important}
+nav.radial-nav .radial-item .label{font-size:clamp(7px,2.15vw,10px)!important;white-space:normal!important;line-height:1.1!important;text-align:center!important}
 .detail-overlay{padding:10px!important}
 .detail{width:min(760px,100%)!important;max-height:92dvh!important;padding:16px!important}
 .upload-overlay{padding:10px!important}
@@ -1410,7 +1414,6 @@ uploadForm.addEventListener("submit",async e=>{
    product.inventoryQuantity=inventoryQuantity;
    const previewFile=document.getElementById("digitalPreview").files[0];if(previewFile){if(previewFile.size>20*1024*1024)throw new Error("Free preview must be 20 MB or smaller.");if(!previewFile.type.startsWith("image/")&&previewFile.type!=="application/pdf"&&!previewFile.name.toLowerCase().endsWith(".pdf"))throw new Error("Free preview must be an image or PDF.");product.previewId="digital-preview-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.previewName=previewFile.name;product.previewFile=previewFile;await saveUploadBlob(product.previewId,previewFile);product.previewUrl=URL.createObjectURL(previewFile);}
    const productFile=document.getElementById("digitalFile").files[0];if(!productFile)throw new Error("Please upload the complete digital product file.");if(productFile.size>50*1024*1024)throw new Error("Digital product file must be 50 MB or smaller.");product.fileId="digital-file-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.fileName=productFile.name;product.productFile=productFile;await saveUploadBlob(product.fileId,productFile);product.fileUrl=URL.createObjectURL(productFile);
-   if(!productFile)throw new Error("Please upload the digital product file. The promo video is optional.");
    const videoFile=document.getElementById("digitalVideo").files[0];
    if(videoFile){if(!videoFile.type.startsWith("video/"))throw new Error("Please select a valid video file.");if(videoFile.size>100*1024*1024)throw new Error("Product video must be 100 MB or smaller.");product.videoId="product-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);await saveVideoBlob(product.videoId,videoFile);product.videoUrl=URL.createObjectURL(videoFile);product.videoFile=videoFile;}
    additions.push(product);
@@ -2124,7 +2127,7 @@ window.addEventListener("reb:open-upload",async()=>{
   socialUser=latestSession?.user||null;
   if(!socialUser){
    try{sessionStorage.setItem("reb.pendingUpload","1");}catch{}
-   document.getElementById("authOpenButton")?.click();return;
+   window.dispatchEvent(new Event("reb:auth-open"));return;
   }
   const {data:creatorPage,error:creatorPageError}=await supabase.from("creator_pages").select("id").eq("user_id",socialUser.id).maybeSingle();
   if(creatorPageError)throw creatorPageError;
@@ -2134,7 +2137,7 @@ window.addEventListener("reb:open-upload",async()=>{
   console.error("Could not open creator upload:",error);
   const status=document.getElementById("authStatus");
   if(status)status.textContent="Upload could not open: "+(error.message||"Please try again.");
-  document.getElementById("authOpenButton")?.click();
+  window.dispatchEvent(new Event("reb:auth-open"));
  }finally{openingUpload=false;}
 });
 supabase.auth.onAuthStateChange((_e,session)=>{socialUser=session?.user||null;loadRemotePosts();});await loadRemotePosts();
@@ -2148,6 +2151,7 @@ function showAuth(open=true){
  authOverlay.classList.toggle("open",open);
  if(open&&!authEl("authForm").hidden)authEl("authEmail").focus();
 }
+window.addEventListener("reb:auth-open",()=>showAuth(true));
 let avatarRequestToken=0;
 async function setAuthUser(user){
  const token=++avatarRequestToken;
