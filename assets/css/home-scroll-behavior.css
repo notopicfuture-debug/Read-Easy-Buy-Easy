@@ -82,3 +82,5 @@ html body.detail-open>header#rebSiteHeader{visibility:hidden!important;opacity:0
  .detail-choice-button{flex:1 1 0;min-width:0}
  .detail-media-stage{margin-top:8px}
 }
+
+.upload-field[hidden]{display:none!important}
