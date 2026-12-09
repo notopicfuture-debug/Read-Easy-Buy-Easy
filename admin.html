@@ -323,8 +323,69 @@ async function loadReports(){status("reportsStatus","Loading reports…");try{co
 async function changeReport(item,next){const {error}=await supabase.from("reports").update({status:next,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",item.id);if(error){status("reportsStatus","Could not update report: "+error.message);return}status("reportsStatus","Report updated: "+next);await loadReports()}
 async function loadFinance(){status("financeStatus","Loading finance data…");try{const [purchases,payouts,wallets,ads,refunds]=await Promise.all([supabase.from("purchases").select("id,buyer_id,seller_id,amount_gross,currency,status,created_at").order("created_at",{ascending:false}).limit(50),supabase.from("payouts").select("id,user_id,amount,currency,status,requested_at").order("requested_at",{ascending:false}).limit(50),supabase.from("wallet_accounts").select("user_id,currency,available_balance,pending_balance,updated_at").order("updated_at",{ascending:false}).limit(50),supabase.from("ad_earnings").select("creator_amount,currency").limit(1000),supabase.from("refunds").select("id,status,amount,currency").limit(100)]);for(const r of [purchases,payouts,wallets,ads,refunds])if(r.error)throw r.error;const metrics=[["Purchase records",purchases.data?.length||0],["Payout requests",payouts.data?.length||0],["Wallet accounts",wallets.data?.length||0],["Ad earning rows",ads.data?.length||0]];const host=$("financeMetrics");host.replaceChildren();for(const [l,v] of metrics){const c=document.createElement("div");c.className="stat";c.append(safe("small",l),safe("strong",String(v)));host.append(c)}makeTable("purchasesTable",purchases.data,adminTables.purchases);makeTable("payoutsTable",payouts.data,adminTables.payouts);makeTable("walletTable",wallets.data,adminTables.wallets);status("financeStatus","Loaded latest 50 purchase/payout/wallet records and up to 1,000 ad earning rows. Refund records: "+(refunds.data?.length||0));}catch(e){status("financeStatus","Could not load finance data: "+e.message)}}
 let loadedSettings=[];
-async function loadSettings(){status("settingsStatus","Loading settings…");try{const {data,error}=await supabase.from("app_settings").select("key,value,description").order("key");if(error)throw error;loadedSettings=data||[];const host=$("settingsFields");host.replaceChildren();for(const item of loadedSettings){const label=document.createElement("label");const settingLabels={ad_min_connectors:"Minimum Connectors for Ads",ad_share_creator:"Creator Ad Revenue Share (%)",ad_share_platform:"Platform Ad Revenue Share (%)",commission_book_course:"Book/Course Commission (%)",commission_digital_product:"Digital Product Commission (%)",minimum_withdrawal_amount:"Minimum Withdrawal"};label.textContent=(settingLabels[item.key]||item.key)+(item.description?" · "+item.description:"");const input=document.createElement("input");input.dataset.settingKey=item.key;input.value=typeof item.value==="string"?item.value:JSON.stringify(item.value);label.append(input);host.append(label)}status("settingsStatus",loadedSettings.length+" settings loaded.")}catch(e){status("settingsStatus","Could not load settings: "+e.message)}}
-async function saveSettings(){status("settingsStatus","Saving…");try{const inputs=[...$("settingsFields").querySelectorAll("input")];const values={};for(const input of inputs){let value;try{value=JSON.parse(input.value)}catch{value=input.value}values[input.dataset.settingKey]=value}const connectors=Number(values.ad_min_connectors),creator=Number(values.ad_share_creator),platform=Number(values.ad_share_platform);if(!Number.isInteger(connectors)||connectors<0)throw new Error("Minimum Connectors must be a whole number of 0 or more.");if(!Number.isFinite(creator)||!Number.isFinite(platform)||creator<0||platform<0||creator>100||platform>100||creator+platform!==100)throw new Error("Creator and Platform revenue shares must total exactly 100%.");for(const input of inputs){const {error}=await supabase.from("app_settings").update({value:values[input.dataset.settingKey],updated_at:new Date().toISOString()}).eq("key",input.dataset.settingKey);if(error)throw error}status("settingsStatus","Settings saved.");await loadSettings()}catch(e){status("settingsStatus","Could not save settings: "+e.message)}}
+async function loadSettings(){
+ status("settingsStatus","Loading settings…");
+ try{
+  const {data,error}=await supabase.from("app_settings").select("key,value,description").order("key");if(error)throw error;
+  loadedSettings=data||[];const host=$("settingsFields");host.replaceChildren();
+  const settingLabels={
+   ad_min_connectors:"Minimum Connectors for Ads",
+   ad_share_creator:"Creator share — general video ads (%)",
+   ad_share_platform:"Platform share — general video ads (%)",
+   ad_share_shorts_creator:"Creator share — Shorts ads (%)",
+   ad_share_shorts_platform:"Platform share — Shorts ads (%)",
+   commission_book_course:"Platform commission — Book / Course sales (%)",
+   commission_digital_product:"Platform commission — Digital Product sales (%)",
+   minimum_withdrawal_amount:"Minimum Withdrawal",
+   gateway_fee_deduction_source:"Payment gateway fee policy"
+  };
+  for(const item of loadedSettings){
+   const label=document.createElement("label");
+   label.textContent=(settingLabels[item.key]||item.key)+(item.description?" · "+item.description:"");
+   const input=document.createElement("input");input.dataset.settingKey=item.key;
+   input.value=item.value===null?"":typeof item.value==="string"?item.value:JSON.stringify(item.value);
+   if(item.key.startsWith("ad_share_")||item.key.startsWith("commission_")){input.type="number";input.min="0";input.max="100";input.step="0.01";input.placeholder=item.key.includes("shorts")?"Not configured": "0–100";}
+   if(item.key==="gateway_fee_deduction_source"){input.readOnly=true;input.value="Platform share only (seller share protected)";}
+   label.append(input);host.append(label);
+  }
+  status("settingsStatus",loadedSettings.length+" settings loaded. Shorts monetization remains disabled until both Shorts shares are configured and total 100%.");
+ }catch(e){status("settingsStatus","Could not load settings: "+e.message)}
+}
+async function saveSettings(){
+ status("settingsStatus","Saving…");
+ try{
+  const inputs=[...$("settingsFields").querySelectorAll("input")],values={};
+  for(const input of inputs){
+   const key=input.dataset.settingKey;
+   if(key==="gateway_fee_deduction_source")continue;
+   if(input.value.trim()===""){values[key]=key.startsWith("ad_share_shorts_")?null:null;continue;}
+   let value;try{value=JSON.parse(input.value)}catch{value=input.value}
+   values[key]=value;
+  }
+  const connectors=Number(values.ad_min_connectors);
+  if(!Number.isInteger(connectors)||connectors<0)throw new Error("Minimum Connectors must be a whole number of 0 or more.");
+  const pct=(key)=>Number(values[key]);
+  const validPct=(n)=>Number.isFinite(n)&&n>=0&&n<=100;
+  const creator=pct("ad_share_creator"),platform=pct("ad_share_platform");
+  if(!validPct(creator)||!validPct(platform)||Math.abs(creator+platform-100)>0.000001)throw new Error("General video ad shares must total exactly 100%.");
+  const shortsCreator=values.ad_share_shorts_creator,shortsPlatform=values.ad_share_shorts_platform;
+  const shortsUnset=shortsCreator===null&&shortsPlatform===null;
+  if(!shortsUnset){
+   if(!validPct(Number(shortsCreator))||!validPct(Number(shortsPlatform))||Math.abs(Number(shortsCreator)+Number(shortsPlatform)-100)>0.000001)
+    throw new Error("Shorts shares must both be blank (not configured) or total exactly 100%.");
+  }
+  for(const key of ["commission_book_course","commission_digital_product"]){
+   if(!validPct(Number(values[key])))throw new Error(key+" must be between 0 and 100.");
+  }
+  for(const input of inputs){
+   const key=input.dataset.settingKey;if(key==="gateway_fee_deduction_source")continue;
+   const {error}=await supabase.from("app_settings").update({value:values[key],updated_at:new Date().toISOString()}).eq("key",key);
+   if(error)throw error;
+  }
+  status("settingsStatus",shortsUnset?"Settings saved. Shorts ad monetization is still disabled until a split is set.":"Settings saved. New transactions will use the saved rates.");
+  await loadSettings();
+ }catch(e){status("settingsStatus","Could not save settings: "+e.message)}
+}
 async function loadCategories(){status("categoriesStatus","Loading categories…");try{const {data,error}=await supabase.from("categories").select("id,name,slug,content_group,is_active,sort_order").order("sort_order");if(error)throw error;makeTable("categoriesTable",data,adminTables.categories,(item,box)=>{const b=safe("button",item.is_active?"Deactivate":"Activate");b.className="secondary";b.addEventListener("click",async()=>{const {error}=await supabase.from("categories").update({is_active:!item.is_active}).eq("id",item.id);if(error){status("categoriesStatus",error.message);return}await loadCategories()});box.append(b)});status("categoriesStatus",(data?.length||0)+" categories.")}catch(e){status("categoriesStatus","Could not load categories: "+e.message)}}
 async function loadAdminRequests(){
  status("adminRequestsStatus","Loading admin requests…");
