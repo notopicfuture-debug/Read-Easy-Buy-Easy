@@ -2523,7 +2523,7 @@ html body nav#mainRadialNav .radial-item .icon{font-size:19px!important;line-hei
 html body nav#mainRadialNav .radial-item .label{font-size:clamp(7px,2.15vw,10px)!important;white-space:normal!important;line-height:1.1!important;text-align:center!important;color:inherit!important}
 html body nav#mainRadialNav .radial-item.active{background:linear-gradient(140deg,#55e3d133,#a78bfa2a)!important;border-color:#8dece45c!important;color:#8df3e7!important;box-shadow:inset 0 1px #ffffff45,0 0 18px #55e3d122!important}
 html body nav#mainRadialNav .radial-toggle{display:none!important}
-html body.is-scrolling nav#mainRadialNav .radial-item{display:flex!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+html body.is-scrolling nav#mainRadialNav .radial-item{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
 html body.upload-category-open nav#mainRadialNav{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 html body.shorts-open nav#mainRadialNav{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 
@@ -2580,26 +2580,96 @@ body[data-theme="light"] nav#mainRadialNav{background:#fffffff0!important;border
 
 
 <style id="reb-mobile-stability-fixes">
-/* Stable mobile header: profile, brand and search share one aligned row. */
-body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300!important;width:100%!important}
-#rebSiteHeader .logo{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center!important;justify-items:center!important;gap:7px!important;width:100%!important;height:56px!important;min-height:56px!important;padding:5px 7px!important}
-#rebSiteHeader #rebProfileShortcut,#rebSiteHeader #globalSearchShell,#rebSiteHeader #globalSearchForm,#rebSiteHeader #globalSearchForm button{width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;flex:0 0 44px!important}
-#rebSiteHeader .reb-brand-lockup{width:100%!important;min-width:0!important;gap:3px!important;overflow:hidden!important}
-#rebSiteHeader .reb-brand-mark{width:32px!important;height:32px!important;flex-basis:32px!important}
-#rebSiteHeader .reb-banner-art{display:none!important}
-#rebSiteHeader .brand-full-name{font-size:clamp(12px,3.7vw,20px)!important;letter-spacing:-.5px!important}
-#rebSiteHeader .reb-brand-tagline{font-size:5.5px!important}
-/* Bottom navigation must never translate, scale or animate while the page scrolls. */
-html body nav#mainRadialNav{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;transform:none!important;will-change:auto!important;contain:layout paint!important}
-html body nav#mainRadialNav .radial-items{transform:none!important}
+/* One authoritative header geometry: equal 44px profile and search controls. */
+html body>header#rebSiteHeader{position:sticky!important;top:0!important;left:0!important;right:0!important;z-index:1300!important;width:100%!important;height:auto!important;margin:0!important;padding:5px 8px!important}
+html body>header#rebSiteHeader>.logo{
+ display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;
+ align-items:center!important;justify-items:center!important;column-gap:7px!important;
+ width:100%!important;height:56px!important;min-height:56px!important;
+ margin:0 auto!important;padding:4px 6px!important;box-sizing:border-box!important;
+}
+html body>header#rebSiteHeader #rebProfileShortcut,
+html body>header#rebSiteHeader #globalSearchShell{
+ box-sizing:border-box!important;display:grid!important;place-items:center!important;
+ position:relative!important;inset:auto!important;align-self:center!important;
+ width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;
+ min-height:44px!important;max-height:44px!important;flex:none!important;
+ margin:0!important;padding:0!important;transform:none!important;
+}
+html body>header#rebSiteHeader #rebProfileShortcut{overflow:hidden!important}
+html body>header#rebSiteHeader #globalSearchShell{overflow:visible!important}
+html body>header#rebSiteHeader #globalSearchForm{
+ display:grid!important;grid-template-columns:44px!important;place-items:center!important;
+ width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;
+ margin:0!important;padding:0!important;gap:0!important;
+}
+html body>header#rebSiteHeader #globalSearchForm button{
+ box-sizing:border-box!important;display:grid!important;place-items:center!important;
+ width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;
+ min-height:44px!important;max-height:44px!important;margin:0!important;padding:0!important;
+}
+html body>header#rebSiteHeader #globalSearchForm input{display:none!important}
+html body>header#rebSiteHeader .reb-brand-lockup{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ justify-self:stretch!important;width:100%!important;min-width:0!important;overflow:hidden!important;
+}
+html body>header#rebSiteHeader .reb-banner-art{display:none!important}
+
+/* Exactly six permanent bottom destinations. No scroll-state menu expansion. */
+html body nav#mainRadialNav{
+ position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;
+ z-index:2147483000!important;display:block!important;width:100%!important;height:76px!important;
+ min-height:76px!important;margin:0!important;padding:5px 7px calc(5px + env(safe-area-inset-bottom))!important;
+ transform:none!important;translate:none!important;animation:none!important;will-change:auto!important;
+ overflow:hidden!important;contain:layout paint!important;opacity:1!important;visibility:visible!important;
+ pointer-events:auto!important;background:#0c1729ef!important;border:1px solid #9fcfff35!important;
+ border-bottom:0!important;border-radius:22px 22px 0 0!important;box-shadow:0 -12px 32px #0007!important;
+ backdrop-filter:blur(24px) saturate(170%)!important;-webkit-backdrop-filter:blur(24px) saturate(170%)!important;
+}
+html body nav#mainRadialNav .radial-items{
+ position:relative!important;inset:auto!important;left:auto!important;top:auto!important;bottom:auto!important;
+ display:flex!important;align-items:center!important;justify-content:space-around!important;gap:2px!important;
+ width:100%!important;height:100%!important;overflow:hidden!important;transform:none!important;
+ pointer-events:auto!important;
+}
 html body nav#mainRadialNav .radial-item,
-html body nav#mainRadialNav .radial-item:hover,
-html body.is-scrolling nav#mainRadialNav .radial-item{transform:none!important;translate:none!important;animation:none!important;transition:none!important;filter:none!important}
-html body nav#mainRadialNav .radial-item{min-height:62px!important;height:62px!important;flex:1 1 0!important}
+html body nav#mainRadialNav.open .radial-item,
+html body.is-scrolling nav#mainRadialNav .radial-item,
+html body:not(.is-scrolling) nav#mainRadialNav .radial-item{
+ position:relative!important;inset:auto!important;left:auto!important;top:auto!important;bottom:auto!important;
+ display:flex!important;flex:1 1 0!important;min-width:0!important;width:auto!important;
+ height:62px!important;min-height:62px!important;max-height:62px!important;
+ margin:0!important;padding:4px 1px!important;gap:4px!important;
+ align-items:center!important;justify-content:center!important;flex-direction:column!important;
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+ transform:none!important;translate:none!important;animation:none!important;transition:none!important;filter:none!important;
+ border:1px solid transparent!important;border-radius:13px!important;background:transparent!important;
+ box-shadow:none!important;color:#aebed5!important;
+}
+html body nav#mainRadialNav .radial-item[data-label="Upload"],
+html body nav#mainRadialNav .radial-item[data-label="Profile"],
+html body nav#mainRadialNav .radial-item[data-label="Book + Course"]{
+ display:none!important;flex:none!important;width:0!important;min-width:0!important;
+ height:0!important;min-height:0!important;max-height:0!important;padding:0!important;margin:0!important;
+}
+html body nav#mainRadialNav .radial-item .icon{font-size:19px!important;line-height:1!important}
+html body nav#mainRadialNav .radial-item .label{
+ font-size:clamp(7px,2.15vw,10px)!important;white-space:normal!important;
+ line-height:1.1!important;text-align:center!important;color:inherit!important;
+}
+html body nav#mainRadialNav .radial-item.active{
+ background:linear-gradient(140deg,#55e3d133,#a78bfa2a)!important;
+ border-color:#8dece45c!important;color:#8df3e7!important;
+}
+html body nav#mainRadialNav .radial-toggle{display:none!important}
+html body.is-scrolling nav#mainRadialNav,
+html body:not(.is-scrolling) nav#mainRadialNav{opacity:1!important;visibility:visible!important}
+html body.upload-category-open nav#mainRadialNav,
+html body.shorts-open nav#mainRadialNav{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 html body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
-/* Video players are visible and usable in feed cards; do not hide them on Home. */
-#homeFeed .feed-card .feed-video{display:block!important;width:100%!important;max-height:260px!important;aspect-ratio:16/9!important;object-fit:contain!important;background:#050b14!important;border-radius:12px!important;margin:0 0 10px!important}
-#homeFeed .feed-card .feed-video:focus-visible{outline:2px solid #65e2d0!important;outline-offset:2px!important}
+@media(max-width:350px){
+ html body>header#rebSiteHeader>.logo{grid-template-columns:44px minmax(0,1fr) 44px!important}
+}
 </style>
 </body>
 </html>
