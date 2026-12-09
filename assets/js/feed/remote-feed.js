@@ -41,7 +41,12 @@ async function loadRemotePosts(){
    if(filter&&filter.category!==filter.all&&(post.category||"Other")!==filter.category)return false;
    if(filter?.term&&! [post.title,post.category,post.description,post.creator_name].some(value=>String(value||"").toLocaleLowerCase().includes(filter.term)))return false;
    return true;
-  }).sort((a,b)=>{
+  });
+  if(activeFeedFilter==="All"||activeFeedFilter==="Book + Course"){
+   const pairedCourseBundles=new Set(postRows.filter(post=>post.bundle_id&&post.bundle_role==="course").map(post=>post.bundle_id));
+   remotePosts=remotePosts.filter(post=>!(post.bundle_id&&post.bundle_role==="book"&&pairedCourseBundles.has(post.bundle_id)));
+  }
+  remotePosts.sort((a,b)=>{
    const aPriority=connectedSet.has(a.user_id)?1:0,bPriority=connectedSet.has(b.user_id)?1:0;
    return bPriority-aPriority||new Date(b.created_at||0)-new Date(a.created_at||0);
   });
