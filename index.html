@@ -1201,7 +1201,7 @@ const items=[
 // One unified Home feed: Books, Courses and Digital Products appear together.
 items.sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
 const mixed=items.slice();
-function makeThumb(item){return '<div class="thumb" style="--c1:'+item.colors[0]+';--c2:'+item.colors[1]+'"><span class="kind">'+(item.isDemo?"DEMO · ":"")+item.type.toUpperCase()+'</span><span class="thumb-icon" aria-hidden="true">'+item.icon+'</span></div>'}
+function makeThumb(item){const kind=item.bundleRole==="course"||item.bookBundle?"BOOK + COURSE":item.type.toUpperCase();return '<div class="thumb" style="--c1:'+item.colors[0]+';--c2:'+item.colors[1]+'"><span class="kind">'+(item.isDemo?"DEMO · ":"")+kind+'</span><span class="thumb-icon" aria-hidden="true">'+item.icon+'</span></div>'}
 const feed=document.getElementById("homeFeed");
 mixed.forEach(item=>{
  const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
@@ -1481,6 +1481,14 @@ function renderHomeFeed(){
  feed.innerHTML="";
  // Home shows all content; Book page adds category and title/author search.
  let visibleItems=activeFeedFilter==="All"?items:activeFeedFilter==="Book + Course"?items.filter(item=>item.bundleId):activeFeedFilter==="Course"?items.filter(item=>["Course","Book + Course"].includes(item.type)):items.filter(item=>activeFeedFilter==="Shorts"?["Short","Shorts"].includes(item.type):item.type===activeFeedFilter);
+ // Attach the paired local PDF to its course card so both parts open together.
+ if(activeFeedFilter==="Course"){
+  visibleItems.forEach(course=>{
+   if(!course.bundleId)return;
+   const book=items.find(candidate=>candidate.bundleId===course.bundleId&&candidate.type==="Book");
+   if(book){course.pdfUrl=book.pdfUrl||course.pdfUrl;course.pdfName=book.pdfName||course.pdfName;course.bundleBookTitle=book.title||"Included book";course.bundleLabel="Book + Course · Includes book PDF";}
+  });
+ }
  if(activeFeedFilter==="Book"){
   if(activeBookCategory!=="All Books")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeBookCategory);
   if(bookSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.author,item.category,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(bookSearchTerm)));
