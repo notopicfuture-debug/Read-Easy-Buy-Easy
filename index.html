@@ -1447,7 +1447,7 @@ function renderHomeFeed(){
  const heading=document.querySelector(".feed-heading h1");
  const subtitle=document.querySelector(".feed-heading p");
  heading.textContent=activeFeedFilter==="All"?"Home":activeFeedFilter==="Digital Product"?"Digital Products":activeFeedFilter==="Shorts"?"Shorts":activeFeedFilter==="Video"?"Videos":activeFeedFilter==="Book + Course"?"Book + Course":activeFeedFilter+"s";
- subtitle.textContent=activeFeedFilter==="All"?"Books, digital products and courses picked for you.":activeFeedFilter==="Book + Course"?"Browse book bundles with an included free course.":"Browse "+(activeFeedFilter==="Digital Product"?"digital products":activeFeedFilter==="Shorts"?"short videos":activeFeedFilter==="Video"?"videos":activeFeedFilter.toLowerCase()+"s")+";
+ subtitle.textContent=activeFeedFilter==="All"?"Books, digital products and courses picked for you.":activeFeedFilter==="Book + Course"?"Browse book bundles with an included free course.":"Browse "+(activeFeedFilter==="Digital Product"?"digital products":activeFeedFilter==="Shorts"?"short videos":activeFeedFilter==="Video"?"videos":activeFeedFilter.toLowerCase()+"s");
  const empty=document.querySelector("main > .empty-note");
  empty.style.display=mixed.length?"none":"block";
  empty.textContent=activeFeedFilter==="Book + Course"?"No Book + Course bundles are available yet.":"No "+(activeFeedFilter==="All"?"content":activeFeedFilter.toLowerCase()+"s")+" are available yet.";
