@@ -34,11 +34,10 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Run mobile and desktop browser tests
+      - name: Run mobile and desktop browser tests against the checked-out site
         run: npm run test:e2e
         env:
           CI: true
-          BASE_URL: https://notopicfuture-debug.github.io/Read-Easy-Buy-Easy/
 
       - name: Upload Playwright report and failure evidence
         if: always()
