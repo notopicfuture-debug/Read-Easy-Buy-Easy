@@ -1,0 +1,55 @@
+import { supabase } from "../shared/supabase.js";
+import { socialUser } from "../shared/feed-state.js";
+import { renderPost } from "./post-renderer.js";
+
+async function loadRemotePosts(){
+ const feedState=window.rebGetHomeFeedState?.()||{};
+ const activeFeedFilter=feedState.activeFeedFilter||"All";
+ const activeBookCategory=feedState.activeBookCategory||"All Books",bookSearchTerm=feedState.bookSearchTerm||"";
+ const activeCourseCategory=feedState.activeCourseCategory||"All Courses",courseSearchTerm=feedState.courseSearchTerm||"";
+ const activeDigitalCategory=feedState.activeDigitalCategory||"All Digital Products",digitalSearchTerm=feedState.digitalSearchTerm||"";
+ const activeVideoCategory=feedState.activeVideoCategory||"All Videos",videoSearchTerm=feedState.videoSearchTerm||"";
+ const activeShortCategory=feedState.activeShortCategory||"All Shorts",shortSearchTerm=feedState.shortSearchTerm||"";
+ if(loadingPosts){feedReloadRequested=true;return;}loadingPosts=true;feedReloadRequested=false;
+ try{
+  let connectedIds=[];
+  if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)console.warn("Could not load connection priorities:",connectionError.message);else connectedIds=(connections||[]).map(x=>x.creator_id);}
+  let query=supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(100);
+  if(activeFeedFilter==="Video")query=query.eq("content_type","Video");
+  else if(activeFeedFilter==="Shorts")query=query.eq("content_type","Short");
+  else if(activeFeedFilter==="Book + Course")query=query.not("bundle_id","is",null);
+  else if(["Book","Course","Digital Product"].includes(activeFeedFilter))query=query.eq("content_type",activeFeedFilter);
+  const {data,error}=await query;if(error)throw error;
+  const sharedPostId=new URLSearchParams(location.search).get("post");
+  let postRows=data||[];
+  if(sharedPostId&&!postRows.some(post=>post.id===sharedPostId)){const {data:sharedPost,error:sharedError}=await supabase.from("content_posts").select("*").eq("id",sharedPostId).maybeSingle();if(sharedError)console.warn("Could not load shared post:",sharedError.message);else if(sharedPost)postRows=[...postRows,sharedPost];}
+  const connectedSet=new Set(connectedIds);
+  const filterMap={
+   Book:{category:activeBookCategory,all:"All Books",term:bookSearchTerm},
+   Course:{category:activeCourseCategory,all:"All Courses",term:courseSearchTerm},
+   "Digital Product":{category:activeDigitalCategory,all:"All Digital Products",term:digitalSearchTerm},
+   Video:{category:activeVideoCategory,all:"All Videos",term:videoSearchTerm},
+   Shorts:{category:activeShortCategory,all:"All Shorts",term:shortSearchTerm}
+  };
+  const filter=filterMap[activeFeedFilter];
+  remotePosts=postRows.filter(post=>{
+   if(post.is_published===false)return false;
+   if(post.id===sharedPostId)return true;
+   if(filter&&filter.category!==filter.all&&(post.category||"Other")!==filter.category)return false;
+   if(filter?.term&&! [post.title,post.category,post.description,post.creator_name].some(value=>String(value||"").toLocaleLowerCase().includes(filter.term)))return false;
+   return true;
+  }).sort((a,b)=>{
+   const aPriority=connectedSet.has(a.user_id)?1:0,bPriority=connectedSet.has(b.user_id)?1:0;
+   return bPriority-aPriority||new Date(b.created_at||0)-new Date(a.created_at||0);
+  });
+  const cards=await Promise.all(remotePosts.map(renderPost));
+  feedRoot.querySelectorAll("[data-remote-post-id]").forEach(x=>x.remove());
+  feedRoot.prepend(...cards);
+  const emptyNote=document.querySelector("main > .empty-note");
+  if(emptyNote)emptyNote.style.display=feedRoot.querySelectorAll(".feed-card").length?"none":"block";
+  if(sharedPostId){const sharedCard=[...feedRoot.querySelectorAll("[data-remote-post-id]")].find(card=>card.dataset.remotePostId===sharedPostId);if(sharedCard){sharedCard.scrollIntoView({behavior:"smooth",block:"center"});sharedCard.style.outline="2px solid #65e2d0";sharedCard.style.outlineOffset="4px";}}
+ }catch(e){console.warn("Social feed unavailable:",e.message);}
+ finally{loadingPosts=false;if(feedReloadRequested){feedReloadRequested=false;void loadRemotePosts();}}
+}
+
+export { loadRemotePosts };
