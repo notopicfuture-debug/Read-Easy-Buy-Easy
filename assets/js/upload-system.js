@@ -199,7 +199,7 @@ uploadForm.addEventListener("submit",async e=>{
   if(uploadKind==="course"||uploadKind==="both"){
    const title=document.getElementById("courseTitle").value.trim(),desc=document.getElementById("courseDesc").value.trim();
    if(!title)throw new Error("Please enter a course title.");
-   const thumbFile=document.getElementById("courseThumb").files[0];const thumb=thumbFile?await fileAsDataUrl(thumbFile):"";
+   const thumbInputId=uploadKind==="both"?"bookThumb":"courseThumb";const thumbFile=document.getElementById(thumbInputId).files[0];const thumb=thumbFile?await fileAsDataUrl(thumbFile):"";
    const category=document.getElementById("courseCategory").value||"Other";
    const coursePrice="Free",courseAmount="";
    const course=attachSellerPrice(newUploadItem("Course",title,desc,"Free",thumb,"","",category),"",false);course.bookBundle=uploadKind==="both";course.bundleId=bundleId;course.bundleRole=uploadKind==="both"?"course":null;const lesson=document.getElementById("courseVideo").files[0];if(!lesson||!lesson.type.startsWith("video/"))throw new Error("Please upload at least one valid course video.");if(lesson.size>MAX_CONTENT_FILE_BYTES)throw new Error("Course video must be 5 GB or smaller.");course.videoId="course-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);course.videoUrl=URL.createObjectURL(lesson);course.videoFile=lesson;additions.push(course);
