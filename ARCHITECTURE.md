@@ -1,0 +1,67 @@
+# Read Easy Buy Easy — Frontend Architecture
+
+## Runtime constraints
+- Static GitHub Pages deployment.
+- Plain HTML, CSS, and vanilla JavaScript; no React, Vite, npm build, or bundler.
+- Supabase browser access uses the public publishable/anon key only. Never put a service-role key in client files.
+- HTML pages load CSS and JavaScript from `assets/`; keep the pages as thin entry points.
+
+## Shared modules
+- `assets/js/shared/supabase.js`: the single browser Supabase client used by all pages.
+- `assets/js/shared/theme-toggle.js`: shared light/dark theme control used by Profile, Creator, and Public User pages.
+- `assets/css/shared/viewport.css`: shared full-viewport layout rules used by Profile, Creator, Admin, Products, and Public User pages.
+
+## Page entry points and owned assets
+
+### Home — `index.html`
+- Styles: `assets/css/home-*.css`
+- `assets/js/home-core.js`: existing home orchestrator. It still owns tightly coupled feed rendering, reader, upload/category forms, and navigation behavior; do not casually split or delete declarations until dependencies and inline-handler contracts are mapped.
+- `assets/js/feed-social.js`: remote feed, social actions, Connect/Connectors, and Shorts-related feed behavior.
+- `assets/js/supabase-client.js`: saved-content and upload integration; imports the shared Supabase client and TUS uploader.
+- `assets/js/auth.js`: sign-in/session UI.
+- `assets/js/global-search.js`: global search.
+- `assets/js/activity-tracking.js`: viewing/activity tracking.
+- `assets/js/checkout.js`: checkout UI.
+- `assets/js/theme-toggle.js`: Home theme toggle.
+- `assets/js/feed-interactions.js`: Home shortcut/navigation interactions.
+
+### Profile — `profile.html`
+- `assets/css/profile-base.css`
+- `assets/js/profile-page-init.js`
+- `assets/js/profile-data.js` (shared Supabase client)
+
+### Creator Page — `creator.html`
+- `assets/css/creator-base.css`
+- `assets/js/creator-page-init.js`
+- `assets/js/creator-dashboard.js` (shared Supabase client)
+
+### Admin — `admin.html`
+- `assets/css/admin-base.css`
+- `assets/js/admin-main.js` (shared Supabase client)
+
+### Products — `products.html`
+- `assets/css/products-base.css`
+- `assets/js/products-main.js`
+
+### Public User Profile — `user.html`
+- `assets/css/user-base.css`
+- `assets/js/user-profile.js` (shared Supabase client)
+
+### Privacy Policy — `privacy-policy.html`
+- `assets/css/privacy-base.css`
+
+## Change-isolation rules
+1. Put a feature's behavior in its owning JS module and its styles in its owning CSS file.
+2. Keep shared behavior in `assets/js/shared/` or `assets/css/shared/`; do not duplicate shared implementations.
+3. Avoid global selectors in feature styles where a component-scoped selector is possible.
+4. Do not introduce inline `<style>` or `<script>` blocks in HTML pages.
+5. Preserve the existing script type and load order when changing page entry points.
+6. Do not remove a function, selector, file, demo fixture, database object, or feature until repository-wide references and tests show it is unused.
+7. Keep upload categories independent at the UI/form level while using the existing shared publishing and storage contracts.
+
+## Refactor status
+- Completed: extracted inline CSS/JS from all seven HTML pages into separate asset files.
+- Completed: consolidated duplicate viewport CSS and duplicate theme-toggle scripts.
+- Completed: consolidated Supabase client initialization into one shared module.
+- Not yet completed: split the large legacy Home orchestrator and remote-feed module into smaller feature modules. This needs a dependency map for shared state, global handlers, and DOM contracts before moving code.
+- No database migrations or data were changed by this frontend refactor.
