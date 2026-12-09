@@ -142,6 +142,21 @@ showDetails=function(item){
    if(item.previewUrl){const preview=document.createElement("a");preview.href=item.previewUrl;preview.target="_blank";preview.rel="noopener";preview.className="detail-product-download";preview.textContent="👁 View free preview";stage.append(preview);}
   }
   choices.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.choice===id));
+  const selectedBook=id==="book",selectedProduct=id==="product";
+  const eventDetail=isBookCourse&&selectedBook?{
+   type:"Book",title:item.bundleBookTitle||item.title,desc:item.desc||"",creator:item.creator||"",
+   price:item.bundleBookPrice||"Free",postId:item.bundleBookPostId||null,
+   seller_country_code:item.bundleBookSellerCountryCode||null,seller_currency:item.bundleBookSellerCurrency||null,
+   seller_price_amount:Number(item.bundleBookSellerPriceAmount||0),hasPaidAccess:!!item.hasPaidAccess
+  }:isProductVideo&&selectedProduct?{
+   type:"Digital Product",title:item.title,desc:item.desc||"",creator:item.creator||"",price:item.price||"Free",
+   postId:item.postId||null,seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,
+   seller_price_amount:Number(item.seller_price_amount||0),hasPaidAccess:!!item.hasPaidAccess
+  }:{
+   type:isBookCourse?"Course":"Video",title:item.title,desc:item.desc||"",creator:item.creator||"",
+   price:"Free",postId:item.postId||null,hasPaidAccess:false
+  };
+  window.dispatchEvent(new CustomEvent("reb:item-opened",{detail:eventDetail}));
  };
  options.forEach(option=>{
   const button=document.createElement("button");button.type="button";button.className="detail-choice-button";button.dataset.choice=option.id;button.textContent=option.label;
