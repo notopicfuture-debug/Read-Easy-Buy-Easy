@@ -908,6 +908,8 @@ body[data-theme="light"] .upload-dialog{background:linear-gradient(145deg,#fffff
 body[data-theme="light"] .upload-field label,body[data-theme="light"] .upload-dialog p{color:#475569!important}
 body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff!important;border-color:#dbe5f3!important}
 
+/* Home feed starts directly with content; remove the oversized intro and shortcut panels. */
+#homeHero,#homeCategoryRail,#featureDiscovery,#quickCreateButton{display:none!important}
 </style>
 <style id="home-feed-refresh">
 /* Home discovery refresh: reveal the existing category shortcuts without changing app logic. */
@@ -1484,7 +1486,10 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
   else if(label==="Videos"){activeFeedFilter="Video";renderHomeFeed();}
   else if(label==="Shorts"){activeFeedFilter="Shorts";renderHomeFeed();window.dispatchEvent(new Event("reb:open-shorts"));}
   const saved=navScreenStates[label];
-  requestAnimationFrame(()=>{if(saved&&Number.isFinite(saved.scrollY))window.scrollTo(0,saved.scrollY);});
+  /* Restore each section's own scroll position after its filtered feed has rendered. */
+  if(saved&&Number.isFinite(saved.scrollY)){
+   requestAnimationFrame(()=>{window.scrollTo({top:saved.scrollY,left:0,behavior:"instant"});});
+  }
  }
  const initialNavState={rebNav:"Home"};
  if(!history.state||!history.state.rebNav)history.replaceState(initialNavState,"",location.href);
@@ -1503,7 +1508,7 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
    window.dispatchEvent(new Event("reb:open-upload"));return;
   }
   /* Preserve this destination's scroll position and keep its search/category selections. */
-  if(["Home","Books","Courses","Digital Products","Videos","Shorts"].includes(activeMainScreen)){
+  if(["Home","Books","Courses","Book + Course","Digital Products","Videos","Shorts"].includes(activeMainScreen)){
    navScreenStates[activeMainScreen]={scrollY:window.scrollY||window.pageYOffset||0};
   }
   /* Replace the selected category state so mobile Back does not replay every menu tap. */
@@ -1583,16 +1588,14 @@ window.addEventListener("popstate",event=>{
    const navButtons=Array.from(document.querySelectorAll("#radialItems .radial-item"));
    const byLabel=label=>navButtons.find(button=>button.dataset.label===label);
    const activeLabel=radialNav.querySelector(".radial-item.active")?.dataset.label||"Home";
-   const leftSide=["Books","Courses","Digital Products"],rightSide=["Videos","Shorts","Upload"];
+   /* One continuous browse sequence: Home → Books → Courses → Book + Course → Products → Videos → Shorts.
+      A left swipe always advances one section; a right swipe always goes back one section. */
+   const browseOrder=["Home","Books","Courses","Book + Course","Digital Products","Videos","Shorts"];
+   const currentIndex=browseOrder.indexOf(activeLabel);
    let nextLabel=activeLabel;
-   if(activeLabel==="Home"){
-    nextLabel=dx<0?"Books":"Videos";
-   }else if(leftSide.includes(activeLabel)){
-    const index=leftSide.indexOf(activeLabel);
-    nextLabel=dx<0?leftSide[Math.min(index+1,leftSide.length-1)]:(index===0?"Home":leftSide[index-1]);
-   }else if(rightSide.includes(activeLabel)){
-    const index=rightSide.indexOf(activeLabel);
-    nextLabel=dx>0?rightSide[Math.min(index+1,rightSide.length-1)]:(index===0?"Home":rightSide[index-1]);
+   if(currentIndex>=0){
+    const nextIndex=dx<0?Math.min(currentIndex+1,browseOrder.length-1):Math.max(currentIndex-1,0);
+    nextLabel=browseOrder[nextIndex];
    }
    const nextButton=byLabel(nextLabel);
    if(nextButton&&nextLabel!==activeLabel)nextButton.click();
@@ -2355,16 +2358,13 @@ buyButton.addEventListener("click",async()=>{
  const applyTheme=value=>{body.dataset.theme=value;theme.textContent=value==="light"?"☀️":"🌙";theme.setAttribute("aria-label",value==="light"?"Switch to dark theme":"Switch to light theme");try{localStorage.setItem("reb-theme",value);}catch{}};
  let initial="dark";try{initial=localStorage.getItem("reb-theme")==="light"?"light":"dark";}catch{}
  if(brand)brand.insertBefore(theme,auth||null);applyTheme(initial);theme.addEventListener("click",()=>applyTheme(body.dataset.theme==="light"?"dark":"light"));
- const hero=document.getElementById("homeHero"),rail=document.getElementById("homeCategoryRail");
- const create=()=>window.dispatchEvent(new Event("reb:open-upload"));
- document.getElementById("heroCreateButton")?.addEventListener("click",create);
- document.getElementById("heroExploreButton")?.addEventListener("click",()=>rail?.scrollIntoView({behavior:"smooth",block:"center"}));
+ const rail=document.getElementById("homeCategoryRail");
  rail?.querySelectorAll("[data-target]").forEach(button=>button.addEventListener("click",()=>{
   const target=button.dataset.target;
   const nav=document.querySelector('#radialItems .radial-item[data-label="'+target.replace(/"/g,'\\"')+'"]');
   if(nav)nav.click();
  }));
- const quick=document.createElement("button");quick.type="button";quick.id="quickCreateButton";quick.innerHTML='<span class="create-plus" aria-hidden="true">＋</span><span>Create</span>';quick.setAttribute("aria-label","Create or upload content");quick.addEventListener("click",create);body.append(quick);
+ /* Upload remains available from the compact navigation menu; no oversized home Create button. */
 })();
 </script>
 
