@@ -76,3 +76,5 @@
 - Remaining: review feature-level state ownership and keep the full mobile/desktop browser suite green after the module split.
 - Browser-test follow-up: the upload-form test now checks whether Additional Details is already expanded before clicking it again, because the disclosure state persists when switching between upload types.
 - No database migrations or data were changed by this frontend refactor.
+
+- Browser-test validation: mobile and desktop Playwright smoke tests passed on the prior test-fix commit; rerun on the current branch head before merge.
