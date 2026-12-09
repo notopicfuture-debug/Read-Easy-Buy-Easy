@@ -2,6 +2,9 @@ import { supabase } from "../shared/supabase.js";
 import { socialUser } from "../shared/feed-state.js";
 import { renderPost } from "./post-renderer.js";
 
+let remotePosts=[],loadingPosts=false,feedReloadRequested=false;
+const feedRoot=document.getElementById("homeFeed");
+
 async function loadRemotePosts(){
  const feedState=window.rebGetHomeFeedState?.()||{};
  const activeFeedFilter=feedState.activeFeedFilter||"All";
