@@ -1,0 +1,84 @@
+const authClient=window.rebSupabase;
+const authEl=id=>document.getElementById(id);
+const authOverlay=authEl("authOverlay"),authStatus=authEl("authStatus"),authOpen=authEl("authOpenButton");
+let authRedirectBusy=false;
+function showAuth(open=true){
+ authOverlay.classList.toggle("open",open);
+ if(open&&!authEl("authForm").hidden)authEl("authEmail").focus();
+}
+window.addEventListener("reb:auth-open",()=>showAuth(true));
+let avatarRequestToken=0;
+async function setAuthUser(user){
+ const token=++avatarRequestToken;
+ const metadataPhoto=user?(user.user_metadata?.avatar_url||user.user_metadata?.picture||user.identities?.[0]?.identity_data?.avatar_url||""):"";
+ let photo="";
+ if(user){try{const {data,error}=await authClient.from("profiles").select("avatar_url").eq("id",user.id).maybeSingle();if(!error)photo=data?.avatar_url||"";}catch(error){console.warn("Could not load profile avatar:",error.message);}photo=photo||metadataPhoto;}
+ if(token!==avatarRequestToken)return;
+ const profileLink=document.getElementById("rebProfileShortcut");
+ if(profileLink){profileLink.replaceChildren();if(photo){const img=document.createElement("img");img.src=photo;img.alt="Profile";img.referrerPolicy="no-referrer";img.onerror=()=>{profileLink.replaceChildren();const f=document.createElement("span");f.className="profile-fallback";f.textContent="👤";profileLink.append(f);};profileLink.append(img);}else{const f=document.createElement("span");f.className="profile-fallback";f.textContent="👤";profileLink.append(f);}}
+ if(user&&photo){authOpen.replaceChildren();const img=document.createElement("img");img.src=photo;img.alt="Profile";img.referrerPolicy="no-referrer";authOpen.append(img);authOpen.classList.add("has-avatar");}
+ else if(user){authOpen.textContent="👤";authOpen.classList.add("has-avatar");}
+ else{authOpen.textContent="Sign in";authOpen.classList.remove("has-avatar");}
+ authOpen.setAttribute("aria-label",user?"Open account options":"Sign in");
+ authEl("authForm").hidden=!!user;authEl("authGoogleButton").hidden=!!user;
+ if(!authStatus.textContent||authStatus.textContent.startsWith("Signed in as "))authStatus.textContent=user?"Signed in as "+(user.email||"your account"):"";
+ }
+ async function routeAfterAuthentication(user){
+  let pendingUpload=false;
+  try{pendingUpload=sessionStorage.getItem("reb.pendingUpload")==="1";if(pendingUpload)sessionStorage.removeItem("reb.pendingUpload");}catch{}
+  if(!pendingUpload||!user)return;
+  const {data:creatorPage,error}=await authClient.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
+  if(error)throw error;
+  if(!creatorPage){location.assign("creator.html?return=upload");return;}
+  showAuth(false);
+  window.dispatchEvent(new CustomEvent("reb:open-upload"));
+ }
+ // The top account button uses the exact same sign-in/profile page as the Profile tab.
+authOpen.addEventListener("click",()=>{
+ location.assign(new URL("profile.html",location.href).href);
+});
+authEl("authCloseButton").addEventListener("click",()=>showAuth(false));
+authOverlay.addEventListener("click",e=>{if(e.target===authOverlay)showAuth(false);});
+authEl("authGoogleButton").addEventListener("click",async()=>{
+ authEl("authGoogleButton").disabled=true;authStatus.textContent="Opening Google sign-in…";
+ try{
+  const {error}=await authClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});
+  if(error)throw error;
+ }catch(error){authStatus.textContent="Google sign-in failed: "+error.message;authEl("authGoogleButton").disabled=false;}
+});
+authEl("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();const email=authEl("authEmail").value.trim(),password=authEl("authPassword").value;
+ authEl("authSignInButton").disabled=true;authEl("authSignUpButton").disabled=true;authStatus.textContent="Signing in…";
+ try{
+  const {data,error}=await authClient.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  setAuthUser(data.user);authStatus.textContent="Signed in successfully.";showAuth(false);
+  await routeAfterAuthentication(data.user);
+ }catch(error){authStatus.textContent=error.message||"Sign-in failed.";}
+ finally{authEl("authSignInButton").disabled=false;authEl("authSignUpButton").disabled=false;}
+});
+authEl("authSignUpButton").addEventListener("click",async()=>{
+ const email=authEl("authEmail").value.trim(),password=authEl("authPassword").value;
+ if(!email||password.length<8){authStatus.textContent="Enter a valid email and a password with at least 8 characters.";return;}
+ authEl("authSignUpButton").disabled=true;authEl("authSignInButton").disabled=true;authStatus.textContent="Creating account…";
+ try{
+  const {data,error}=await authClient.auth.signUp({email,password,options:{emailRedirectTo:new URL("index.html",location.href).href}});
+  if(error)throw error;
+  if(data.session&&data.user){
+   setAuthUser(data.user);authStatus.textContent="Account created and signed in.";showAuth(false);
+   await routeAfterAuthentication(data.user);
+  }else{
+   authStatus.textContent="Account created. Supabase requires email confirmation before sign-in. Open the confirmation email, then return here and sign in.";
+  }
+ }catch(error){authStatus.textContent=error.message||"Account creation failed.";}
+ finally{authEl("authSignUpButton").disabled=false;authEl("authSignInButton").disabled=false;}
+});
+const {data:{session},error}=await authClient.auth.getSession();
+if(error)authStatus.textContent="Could not verify login: "+error.message;
+setAuthUser(session?.user||null);
+// Existing sessions stay on the page the user opened; redirect only after a fresh sign-in.
+authClient.auth.onAuthStateChange((event,session)=>{
+ setAuthUser(session?.user||null);
+ if(event==="SIGNED_IN"&&session?.user)void routeAfterAuthentication(session.user);
+ if(event==="SIGNED_OUT"){try{sessionStorage.removeItem("reb.pendingUpload");}catch{}}
+});
