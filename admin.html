@@ -122,6 +122,16 @@ button.secondary{background:#edf3ff!important;color:#214477!important;border:1px
 @media(max-width:420px){.module-grid{grid-template-columns:1fr}}
 
 </style>
+
+<style id="reb-full-viewport-layout-v2">
+/* Expand the page canvas to the available screen without changing page features. */
+html,body{width:100%;min-height:100%;min-height:100dvh}
+body{overflow-x:hidden}
+main,.wrap{width:100%!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important}
+main{padding-left:clamp(12px,2vw,38px)!important;padding-right:clamp(12px,2vw,38px)!important}
+@media(max-width:650px){main{padding-left:10px!important;padding-right:10px!important}}
+@media(min-width:2000px){main{padding-left:clamp(36px,3vw,88px)!important;padding-right:clamp(36px,3vw,88px)!important}}
+</style>
 </head>
 <body><main>
 <div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><div class="row"><a href="index.html">← Website</a> <button id="themeToggle" class="secondary" type="button" aria-label="Switch color theme">☀ Light</button> <button id="signOut" class="secondary hidden">Sign out</button></div></div>
