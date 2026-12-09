@@ -981,28 +981,7 @@ body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300
 }
 </style>
 
-<style id="reb-mobile-stability-fixes">
-/* Stable mobile header: profile, brand and search share one aligned row. */
-body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300!important;width:100%!important}
-#rebSiteHeader .logo{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center!important;justify-items:center!important;gap:7px!important;width:100%!important;height:56px!important;min-height:56px!important;padding:5px 7px!important}
-#rebSiteHeader #rebProfileShortcut,#rebSiteHeader #globalSearchShell,#rebSiteHeader #globalSearchForm,#rebSiteHeader #globalSearchForm button{width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;flex:0 0 44px!important}
-#rebSiteHeader .reb-brand-lockup{width:100%!important;min-width:0!important;gap:3px!important;overflow:hidden!important}
-#rebSiteHeader .reb-brand-mark{width:32px!important;height:32px!important;flex-basis:32px!important}
-#rebSiteHeader .reb-banner-art{display:none!important}
-#rebSiteHeader .brand-full-name{font-size:clamp(12px,3.7vw,20px)!important;letter-spacing:-.5px!important}
-#rebSiteHeader .reb-brand-tagline{font-size:5.5px!important}
-/* Bottom navigation must never translate, scale or animate while the page scrolls. */
-html body nav#mainRadialNav{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;transform:none!important;will-change:auto!important;contain:layout paint!important}
-html body nav#mainRadialNav .radial-items{transform:none!important}
-html body nav#mainRadialNav .radial-item,
-html body nav#mainRadialNav .radial-item:hover,
-html body.is-scrolling nav#mainRadialNav .radial-item{transform:none!important;translate:none!important;animation:none!important;transition:none!important;filter:none!important}
-html body nav#mainRadialNav .radial-item{min-height:62px!important;height:62px!important;flex:1 1 0!important}
-html body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
-/* Video players are visible and usable in feed cards; do not hide them on Home. */
-#homeFeed .feed-card .feed-video{display:block!important;width:100%!important;max-height:260px!important;aspect-ratio:16/9!important;object-fit:contain!important;background:#050b14!important;border-radius:12px!important;margin:0 0 10px!important}
-#homeFeed .feed-card .feed-video:focus-visible{outline:2px solid #65e2d0!important;outline-offset:2px!important}
-</style>
+
 </head>
 <body class="home-screen">
 <header id="rebSiteHeader"><div class="logo" aria-label="Read Easy Buy Easy">
@@ -2592,5 +2571,27 @@ body[data-theme="light"] nav#mainRadialNav{background:#fffffff0!important;border
 
 
 
+<style id="reb-mobile-stability-fixes">
+/* Stable mobile header: profile, brand and search share one aligned row. */
+body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300!important;width:100%!important}
+#rebSiteHeader .logo{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center!important;justify-items:center!important;gap:7px!important;width:100%!important;height:56px!important;min-height:56px!important;padding:5px 7px!important}
+#rebSiteHeader #rebProfileShortcut,#rebSiteHeader #globalSearchShell,#rebSiteHeader #globalSearchForm,#rebSiteHeader #globalSearchForm button{width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;flex:0 0 44px!important}
+#rebSiteHeader .reb-brand-lockup{width:100%!important;min-width:0!important;gap:3px!important;overflow:hidden!important}
+#rebSiteHeader .reb-brand-mark{width:32px!important;height:32px!important;flex-basis:32px!important}
+#rebSiteHeader .reb-banner-art{display:none!important}
+#rebSiteHeader .brand-full-name{font-size:clamp(12px,3.7vw,20px)!important;letter-spacing:-.5px!important}
+#rebSiteHeader .reb-brand-tagline{font-size:5.5px!important}
+/* Bottom navigation must never translate, scale or animate while the page scrolls. */
+html body nav#mainRadialNav{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;transform:none!important;will-change:auto!important;contain:layout paint!important}
+html body nav#mainRadialNav .radial-items{transform:none!important}
+html body nav#mainRadialNav .radial-item,
+html body nav#mainRadialNav .radial-item:hover,
+html body.is-scrolling nav#mainRadialNav .radial-item{transform:none!important;translate:none!important;animation:none!important;transition:none!important;filter:none!important}
+html body nav#mainRadialNav .radial-item{min-height:62px!important;height:62px!important;flex:1 1 0!important}
+html body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+/* Video players are visible and usable in feed cards; do not hide them on Home. */
+#homeFeed .feed-card .feed-video{display:block!important;width:100%!important;max-height:260px!important;aspect-ratio:16/9!important;object-fit:contain!important;background:#050b14!important;border-radius:12px!important;margin:0 0 10px!important}
+#homeFeed .feed-card .feed-video:focus-visible{outline:2px solid #65e2d0!important;outline-offset:2px!important}
+</style>
 </body>
 </html>
