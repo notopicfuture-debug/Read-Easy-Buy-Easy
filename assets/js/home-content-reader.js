@@ -108,3 +108,44 @@ document.getElementById("closeDetail").addEventListener("click",closeDetails);do
 
 // Public bridge: ES modules must not depend on this classic script's lexical scope.
 window.rebShowDetails=(item)=>showDetails(item);
+
+/* Combined listings use one cover and let visitors choose the included item. */
+const rebShowDetailsBeforeChoices=showDetails;
+showDetails=function(item){
+ rebShowDetailsBeforeChoices(item);
+ const choices=document.getElementById("detailContentChoices"),stage=document.getElementById("detailMediaStage");
+ if(!choices||!stage)return;
+ choices.innerHTML="";stage.innerHTML="";
+ const isBookCourse=!!(item.bundleBookTitle&&item.videoUrl);
+ const isProductVideo=item.type==="Digital Product"&&!!item.videoUrl;
+ if(!isBookCourse&&!isProductVideo)return;
+ ["detailVideo","detailPdf","detailFileLink","detailPreviewLink"].forEach(id=>document.getElementById(id)?.remove());
+ const options=isBookCourse?[
+  {id:"book",label:"📖 Book",title:item.bundleBookTitle||"Book"},
+  {id:"course",label:"▶ Course",title:"Course video"}
+ ]:[
+  {id:"product",label:"💎 Product",title:"Digital product"},
+  {id:"video",label:"▶ Video",title:"Product video"}
+ ];
+ const showOption=id=>{
+  stage.innerHTML="";
+  if(id==="book"){
+   if(item.pdfUrl){const frame=document.createElement("iframe");frame.title="Included book PDF";frame.src=item.pdfUrl;frame.style.cssText="display:block;width:100%;height:68vh;border:1px solid #405873;border-radius:12px;background:#fff";stage.append(frame);}
+   else{const note=document.createElement("p");note.className="detail-media-note";note.textContent="The book file is available to the owner or after the required purchase/access.";stage.append(note);}
+  }
+  if(id==="course"||id==="video"){
+   const player=document.createElement("video");player.controls=true;player.playsInline=true;player.preload="metadata";player.className="detail-video";player.src=item.videoUrl;stage.append(player);
+  }
+  if(id==="product"){
+   if(item.fileUrl){const link=document.createElement("a");link.href=item.fileUrl;link.download=item.fileName||"digital-product";link.className="detail-product-download";link.textContent="⬇ Open / Download "+(item.fileName||"Product file");stage.append(link);}
+   else{const note=document.createElement("p");note.className="detail-media-note";note.textContent="The complete product file is available after purchase or owner access.";stage.append(note);}
+   if(item.previewUrl){const preview=document.createElement("a");preview.href=item.previewUrl;preview.target="_blank";preview.rel="noopener";preview.className="detail-product-download";preview.textContent="👁 View free preview";stage.append(preview);}
+  }
+  choices.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.choice===id));
+ };
+ options.forEach(option=>{
+  const button=document.createElement("button");button.type="button";button.className="detail-choice-button";button.dataset.choice=option.id;button.textContent=option.label;
+  button.addEventListener("click",()=>showOption(option.id));choices.append(button);
+ });
+};
+
