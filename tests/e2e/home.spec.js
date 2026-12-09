@@ -1,21 +1,32 @@
 const { test, expect } = require('@playwright/test');
 
-test('homepage loads and core controls are available', async ({ page }) => {
+async function openUploadCategoriesForUiTest(page) {
+  // The real upload entry is protected by Supabase authentication and Creator Page
+  // checks. This fixture opens only the already-rendered category chooser so its
+  // six category forms can be tested without creating a test account or data.
+  await page.evaluate(() => {
+    const bar = document.getElementById('uploadCategoryBar');
+    const options = document.getElementById('uploadOptions');
+    document.body.classList.add('upload-category-open');
+    bar.classList.add('open');
+    options.style.display = 'grid';
+  });
+}
+
+test('homepage loads and global search opens', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page).toHaveTitle(/Read Easy/i);
+  await expect(page.locator('#rebQuickUpload')).toBeVisible();
   await page.locator('#globalSearchForm button').click();
   await expect(page.locator('#globalSearchInput')).toBeVisible();
-  await expect(page.locator('#rebQuickUpload')).toBeVisible();
 
-  // Catch uncaught JavaScript errors without treating third-party network
-  // warnings as application failures.
   expect(pageErrors, 'uncaught browser JavaScript errors').toEqual([]);
 });
 
-test('mobile bottom navigation exposes six destinations', async ({ page, isMobile }) => {
+test('mobile bottom navigation exposes the six requested destinations', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The bottom navigation is a mobile layout.');
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -29,9 +40,39 @@ test('mobile bottom navigation exposes six destinations', async ({ page, isMobil
   }
 });
 
-test('upload entry point opens the upload category choices', async ({ page }) => {
+test('upload entry point keeps the sign-in and creator-page gate', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('#rebQuickUpload').click();
+  await expect(page.locator('#authOverlay')).toHaveClass(/open/, { timeout: 15000 });
+});
+
+test('all six upload categories reveal the correct form fields', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await openUploadCategoriesForUiTest(page);
+
+  const options = page.locator('#uploadOptions .upload-option');
   await expect(page.locator('#uploadCategoryBar')).toBeVisible();
-  await expect(page.locator('#uploadOptions .upload-option')).toHaveCount(6);
+  await expect(options).toHaveCount(6);
+
+  const cases = [
+    { kind: 'book', visible: ['#bookFields'], hidden: ['#courseFields', '#digitalFields', '#videoFields'], required: '#bookPdf' },
+    { kind: 'course', visible: ['#courseFields'], hidden: ['#bookFields', '#digitalFields', '#videoFields'], required: '#courseVideo' },
+    { kind: 'both', visible: ['#bookFields', '#courseFields'], hidden: ['#digitalFields', '#videoFields'], required: '#bookPdf' },
+    { kind: 'digital', visible: ['#digitalFields'], hidden: ['#bookFields', '#courseFields', '#videoFields'], required: '#digitalVideo' },
+    { kind: 'video', visible: ['#videoFields'], hidden: ['#bookFields', '#courseFields', '#digitalFields'], required: '#videoFile' },
+    { kind: 'short', visible: ['#videoFields'], hidden: ['#bookFields', '#courseFields', '#digitalFields'], required: '#videoFile' }
+  ];
+
+  for (const item of cases) {
+    await page.locator('#uploadOptions [data-kind="' + item.kind + '"]').click();
+    for (const selector of item.visible) await expect(page.locator(selector)).toBeVisible();
+    for (const selector of item.hidden) await expect(page.locator(selector)).toBeHidden();
+    await expect(page.locator(item.required)).toBeVisible();
+
+    if (item.kind === 'short') {
+      await expect(page.locator('#uploadIntro')).toContainText('Shorts');
+    }
+    await page.locator('#backUploadOptions').click();
+    await expect(page.locator('#uploadCategoryBar')).toBeVisible();
+  }
 });
