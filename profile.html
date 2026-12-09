@@ -233,7 +233,7 @@ async function showUser(user){
  // Keep the personal Profile separate from the Creator Dashboard.
  const meta=user.user_metadata||{},name=meta.full_name||meta.name||"My Profile",avatar=meta.avatar_url||meta.picture||"";
  document.getElementById("avatar").src=avatar;document.getElementById("userEmail").textContent=user.email||"";
- const {data:existing,error:readError}=await supabase.from("profiles").select("*").eq("id",user.id).maybeSingle();
+ const {data:existing,error:readError}=await supabase.from("profiles").select("id,display_name,avatar_url,bio,created_at,updated_at").eq("id",user.id).maybeSingle();
  if(readError){status.textContent="Could not read profile: "+readError.message;return;}
  const row={id:user.id,display_name:existing?.display_name||name,email:user.email||"",avatar_url:existing?.avatar_url||avatar,bio:existing?.bio||"",updated_at:new Date().toISOString()};
  const {error:saveError}=await supabase.from("profiles").upsert(row,{onConflict:"id"});

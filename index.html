@@ -885,7 +885,11 @@ nav.radial-nav .radial-item .label{font-size:9px!important;white-space:nowrap!im
 nav.radial-nav .radial-item.active{background:linear-gradient(140deg,#55e3d133,#a78bfa2a)!important;border-color:#8dece45c!important;color:#8df3e7!important;box-shadow:inset 0 1px #ffffff45,0 0 18px #55e3d122!important}
 nav.radial-nav .radial-toggle{display:none!important}
 nav.radial-nav.open .radial-item{transform:none!important}
-#radialItems .radial-item[data-label="Book + Course"]{display:none!important}
+#radialItems .radial-item[data-label="Book + Course"]{display:flex!important}
+nav.radial-nav .radial-item[data-label="Upload"],nav.radial-nav .radial-item[data-label="Profile"]{display:none!important}
+nav.radial-nav .radial-item{flex:1 1 0!important;min-width:0!important;width:auto!important;height:62px!important;min-height:62px!important;padding:4px 1px!important;border-radius:13px!important}
+nav.radial-nav .radial-item .icon{font-size:19px!important}
+nav.radial-nav .radial-item .label{font-size:clamp(7px,2.15vw,10px)!important;white-space:normal!important;line-height:1.1!important;text-align:center!important}
 .detail-overlay{padding:10px!important}
 .detail{width:min(760px,100%)!important;max-height:92dvh!important;padding:16px!important}
 .upload-overlay{padding:10px!important}
@@ -1114,7 +1118,7 @@ body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300
     <h3>📚 Book details</h3>
     <div class="upload-field"><label for="bookTitle">Book name</label><input id="bookTitle" name="bookTitle" maxlength="120" placeholder="Enter book name"></div>
     <div class="upload-field"><label for="bookDesc">Book description</label><textarea id="bookDesc" name="bookDesc" maxlength="1000" placeholder="Describe your book"></textarea></div>
-    <div class="upload-field"><label for="bookThumb">Book thumbnail (optional)</label><input id="bookThumb" name="bookThumb" type="file" accept="image/*"></div>
+    <div class="upload-field"><label for="bookThumb">Book thumbnail</label><input id="bookThumb" name="bookThumb" type="file" accept="image/*"></div>
     <div class="upload-field"><label for="bookPdf">Book PDF file</label><input id="bookPdf" name="bookPdf" type="file" accept="application/pdf,.pdf"><small style="color:#9fb1c8">Upload the complete book as a PDF (maximum 50 MB).</small></div>
     <div class="upload-field"><label for="bookAuthor">Author name</label><input id="bookAuthor" name="bookAuthor" maxlength="120" placeholder="Enter author name"></div>
     <div class="upload-field"><label for="bookCategory">Book category</label><select id="bookCategory" name="bookCategory"><option value="">Select book category</option><option>Fiction</option><option>Non-Fiction</option><option>Literature</option><option>Education</option><option>Academic & Textbooks</option><option>Science</option><option>Technology</option><option>Programming</option><option>Business</option><option>Finance</option><option>History</option><option>Biography</option><option>Self-Help</option><option>Personal Development</option><option>Children</option><option>Poetry</option><option>Mystery</option><option>Thriller</option><option>Romance</option><option>Fantasy</option><option>Religion & Spirituality</option><option>Language Learning</option><option>Arts & Design</option><option>Travel</option><option>Health & Wellness</option><option>Other</option></select></div>
@@ -1125,8 +1129,8 @@ body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300
     <h3>🎓 Course details</h3>
     <div class="upload-field"><label for="courseTitle">Course title</label><input id="courseTitle" name="courseTitle" maxlength="120" placeholder="Enter course title"></div>
     <div class="upload-field"><label for="courseDesc">Course description</label><textarea id="courseDesc" name="courseDesc" maxlength="1000" placeholder="Describe your course"></textarea></div>
-    <div class="upload-field"><label for="courseThumb">Course thumbnail (optional)</label><input id="courseThumb" name="courseThumb" type="file" accept="image/*"></div>
-    <div class="upload-field"><label for="courseVideo">Course lesson video (optional)</label><input id="courseVideo" name="courseVideo" type="file" accept="video/*"><small style="color:#9fb1c8">Upload a lesson or course introduction video (maximum 100 MB).</small><div class="ads-note" id="courseVideoAds">Choose course pricing to see its monetization status.</div></div>
+    <div class="upload-field"><label for="courseThumb">Course thumbnail</label><input id="courseThumb" name="courseThumb" type="file" accept="image/*"></div>
+    <div class="upload-field"><label for="courseVideo">Course lesson video</label><input id="courseVideo" name="courseVideo" type="file" accept="video/*"><small style="color:#9fb1c8">Upload a lesson or course introduction video (maximum 100 MB).</small><div class="ads-note" id="courseVideoAds">Choose course pricing to see its monetization status.</div></div>
     <div class="upload-field"><label for="courseMaterial">Course PDF material (optional)</label><input id="courseMaterial" name="courseMaterial" type="file" accept="application/pdf,.pdf"><small style="color:#9fb1c8">Attach a PDF handout or course notes (maximum 50 MB).</small></div>
     <div class="upload-field"><label for="courseCategory">Course category</label><select id="courseCategory" name="courseCategory"><option value="">Select course category</option><option>Academic & Education</option><option>Business & Entrepreneurship</option><option>Marketing</option><option>Finance & Accounting</option><option>Technology</option><option>Programming & Software</option><option>Artificial Intelligence</option><option>Data Science</option><option>Design & Creativity</option><option>Photography & Video</option><option>Personal Development</option><option>Health & Fitness</option><option>Language Learning</option><option>Science</option><option>Mathematics</option><option>Arts & Music</option><option>Career & Professional Skills</option><option>Teaching & Training</option><option>Other</option></select></div>
     <div class="upload-field" id="standaloneCoursePriceField"><label for="coursePrice">Course price</label><select id="coursePrice" name="coursePrice"><option value="Free">Free</option><option value="Paid">Paid</option></select><input id="courseAmount" type="number" min="0.01" step="0.01" placeholder="Enter course price" hidden><div class="ads-note" id="courseAds">Available Ads Earning</div></div>
@@ -1137,8 +1141,8 @@ body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300
     <div class="upload-field"><label for="videoTitle">Video title</label><input id="videoTitle" maxlength="120" placeholder="Enter video title"></div>
     <div class="upload-field"><label for="videoDesc">Description</label><textarea id="videoDesc" maxlength="1000" placeholder="Describe your video"></textarea></div>
     <div class="upload-field"><label for="videoCategory">Category</label><select id="videoCategory"><option value="">Select category</option><option>Education</option><option>Technology</option><option>Entertainment</option><option>Business</option><option>Science</option><option>Sports</option><option>News</option><option>Lifestyle</option><option>Other</option></select></div>
-    <div class="upload-field"><label for="videoThumb">Thumbnail (optional)</label><input id="videoThumb" type="file" accept="image/jpeg,image/png,image/webp"></div>
-    <div class="upload-field"><label for="videoFile">Video file</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" required><small style="color:#9fb1c8">MP4, WebM or MOV · maximum 100 MB.</small></div>
+    <div class="upload-field"><label for="videoThumb">Thumbnail</label><input id="videoThumb" type="file" accept="image/jpeg,image/png,image/webp"></div>
+    <div class="upload-field"><label for="videoFile">Video file</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"><small style="color:#9fb1c8">MP4, WebM or MOV · maximum 100 MB.</small></div>
     <div class="ads-note">Free Video / Shorts · Available Ads Earning</div>
    </div>
    <div id="digitalFields" class="upload-section" hidden>
@@ -1146,10 +1150,11 @@ body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300
     <div class="upload-field"><label for="digitalTitle">Product name</label><input id="digitalTitle" name="digitalTitle" maxlength="120" placeholder="Enter product name"></div>
     <div class="upload-field"><label for="digitalDesc">Product description</label><textarea id="digitalDesc" name="digitalDesc" maxlength="1000" placeholder="Describe your digital product"></textarea></div>
     <div class="upload-field"><label for="digitalCategory">Product category</label><select id="digitalCategory" name="digitalCategory"><option value="">Select product category</option><option>Website & Website Templates</option><option>Mobile Apps & Applications</option><option>Software & Desktop Tools</option><option>AI Tools & AI Prompts</option><option>Graphics & Graphic Design</option><option>Templates & Presentation Designs</option><option>Video Editing & Animation</option><option>Audio, Music & Sound Effects</option><option>E-books & Digital Documents</option><option>Business & Entrepreneurship</option><option>Excel, Sheets & Data Templates</option><option>Digital Marketing & SEO</option><option>Programming & Source Code</option><option>Games & Game Assets</option><option>Plugins & Extensions</option><option>Fonts, Icons & UI Kits</option><option>3D Models & Digital Art</option><option>Photography & Stock Images</option><option>Educational Resources</option><option>Other Digital Products</option></select></div>
+    <div class="upload-field"><label for="digitalThumb">Product thumbnail</label><input id="digitalThumb" name="digitalThumb" type="file" accept="image/jpeg,image/png,image/webp"><small style="color:#9fb1c8">Choose the image shown on the Home feed and product page.</small></div>
     <div class="upload-field"><label for="digitalPreview">Free product preview (optional)</label><input id="digitalPreview" name="digitalPreview" type="file" accept="image/*,application/pdf,.pdf"><small style="color:#9fb1c8">Upload a sample image or preview PDF that everyone can view for free (maximum 20 MB).</small></div>
-    <div class="upload-field"><label for="digitalFile">Complete digital product file (optional)</label><input id="digitalFile" name="digitalFile" type="file"><small style="color:#9fb1c8">Attach the full file customers receive after purchase, such as ZIP, PDF, image, template or software package (maximum 50 MB).</small></div>
+    <div class="upload-field"><label for="digitalFile">Complete digital product file</label><input id="digitalFile" name="digitalFile" type="file"><small style="color:#9fb1c8">Attach the full file customers receive after purchase, such as ZIP, PDF, image, template or software package (maximum 50 MB).</small></div>
     <div class="upload-field"><label for="digitalVideo">Product explanation video (optional)</label><input id="digitalVideo" name="digitalVideo" type="file" accept="video/*"><small style="color:#9fb1c8">Upload a video explaining the product. Visitors can watch it on the Home feed and product details (maximum 100 MB).</small><div class="ads-note">Free Explanation Video · Available Ads Earning</div></div>
-    <div class="upload-field"><label for="digitalAmount">Product price (Paid only)</label><input id="digitalAmount" type="number" min="0.01" step="0.01" placeholder="Enter product price" required><div class="ads-note">Paid Digital Product · Preview is free · Explanation video is free and eligible for Ads Earning</div></div>
+    <div class="upload-field"><label for="digitalAmount">Product price (Paid only)</label><input id="digitalAmount" type="number" min="0.01" step="0.01" placeholder="Enter product price"><div class="ads-note">Paid Digital Product · Preview is free · Explanation video is free and eligible for Ads Earning</div></div>
     <div class="upload-field"><label for="digitalInventoryMode">Available quantity</label><select id="digitalInventoryMode" name="digitalInventoryMode"><option value="unlimited">Unlimited — anyone can buy</option><option value="limited">Limited quantity — set a number</option><option value="exclusive">Exclusive — one buyer only</option></select><small style="color:#9fb1c8">Exclusive products are sold to one buyer only. Existing buyers keep access after the listing sells out.</small></div>
     <div class="upload-field" id="digitalInventoryQuantityField" hidden><label for="digitalInventoryQuantity">How many copies are available?</label><input id="digitalInventoryQuantity" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
    </div>
@@ -1375,7 +1380,7 @@ uploadForm.addEventListener("submit",async e=>{
   if(uploadKind==="book"||uploadKind==="both"){
    const title=document.getElementById("bookTitle").value.trim(),desc=document.getElementById("bookDesc").value.trim(),language=document.getElementById("bookLanguage").value,author=document.getElementById("bookAuthor").value.trim(),category=document.getElementById("bookCategory").value;
    if(!title||!desc||!language||!category)throw new Error("Please complete the book name, description, language and category.");
-   const thumb=await fileAsDataUrl(document.getElementById("bookThumb").files[0]);
+   const thumbFile=document.getElementById("bookThumb").files[0];if(!thumbFile)throw new Error("Please upload a book thumbnail.");const thumb=await fileAsDataUrl(thumbFile);
    const pdfFile=document.getElementById("bookPdf").files[0];if(!pdfFile||pdfFile.type!=="application/pdf"&&!pdfFile.name.toLowerCase().endsWith(".pdf"))throw new Error("Please upload the book as a PDF file.");if(pdfFile.size>50*1024*1024)throw new Error("Book PDF must be 50 MB or smaller.");
    const bookPrice=document.getElementById("bookPrice").value,bookAmount=document.getElementById("bookAmount").value;if(bookPrice==="Paid"&&!(Number(bookAmount)>0))throw new Error("Enter a valid book price.");
    const book=attachSellerPrice(newUploadItem("Book",title,desc,bookPrice==="Paid"?"Paid · "+bookAmount:bookPrice,thumb,language,author,category),bookAmount,bookPrice==="Paid");book.pdfId="book-pdf-"+Date.now()+"-"+Math.random().toString(36).slice(2);book.pdfName=pdfFile.name;book.pdfFile=pdfFile;book.bundleId=bundleId;book.bundleRole=uploadKind==="both"?"book":null;await saveUploadBlob(book.pdfId,pdfFile);book.pdfUrl=URL.createObjectURL(pdfFile);additions.push(book);
@@ -1383,7 +1388,7 @@ uploadForm.addEventListener("submit",async e=>{
   if(uploadKind==="course"||uploadKind==="both"){
    const title=document.getElementById("courseTitle").value.trim(),desc=document.getElementById("courseDesc").value.trim();
    if(!title||!desc)throw new Error("Please complete the course title and description.");
-   const thumb=await fileAsDataUrl(document.getElementById("courseThumb").files[0]);
+   const thumbFile=document.getElementById("courseThumb").files[0];if(!thumbFile)throw new Error("Please upload a course thumbnail.");const thumb=await fileAsDataUrl(thumbFile);
    const category=document.getElementById("courseCategory").value;if(!category)throw new Error("Please select a course category.");
    const coursePrice="Free",courseAmount="";
    const course=attachSellerPrice(newUploadItem("Course",title,desc,"Free",thumb,"","",category),"",false);course.bookBundle=uploadKind==="both";course.bundleId=bundleId;course.bundleRole=uploadKind==="both"?"course":null;const lesson=document.getElementById("courseVideo").files[0],material=document.getElementById("courseMaterial").files[0];if(!lesson||!lesson.type.startsWith("video/"))throw new Error("Please upload at least one valid course video.");if(lesson.size>100*1024*1024)throw new Error("Course video must be 100 MB or smaller.");course.videoId="course-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);await saveVideoBlob(course.videoId,lesson);course.videoUrl=URL.createObjectURL(lesson);course.videoFile=lesson;if(material){if(material.type!=="application/pdf"&&!material.name.toLowerCase().endsWith(".pdf"))throw new Error("Course material must be a PDF file.");if(material.size>50*1024*1024)throw new Error("Course PDF must be 50 MB or smaller.");course.materialId="course-material-"+Date.now()+"-"+Math.random().toString(36).slice(2);course.materialName=material.name;course.materialFile=material;await saveUploadBlob(course.materialId,material);course.materialUrl=URL.createObjectURL(material);}additions.push(course);
@@ -1393,22 +1398,22 @@ uploadForm.addEventListener("submit",async e=>{
    if(!title||!desc||!category)throw new Error("Please complete the video title, description and category.");
    if(!videoFile||!videoFile.type.startsWith("video/"))throw new Error("Please select a valid video file.");
    if(videoFile.size>100*1024*1024)throw new Error("Video must be 100 MB or smaller.");
-   const thumb=await fileAsDataUrl(document.getElementById("videoThumb").files[0]);
+   const thumbFile=document.getElementById("videoThumb").files[0];if(!thumbFile)throw new Error("Please upload a video thumbnail.");const thumb=await fileAsDataUrl(thumbFile);
    const item=newUploadItem(uploadKind==="short"?"Short":"Video",title,desc,"Free",thumb,"","",category);item.videoFile=videoFile;additions.push(item);
   }
   if(uploadKind==="digital"){
    const title=document.getElementById("digitalTitle").value.trim(),desc=document.getElementById("digitalDesc").value.trim(),category=document.getElementById("digitalCategory").value;
    if(!title||!desc||!category)throw new Error("Please complete the product name, description and category.");
    const digitalAmount=document.getElementById("digitalAmount").value;if(!(Number(digitalAmount)>0))throw new Error("Enter a valid product price.");
-   const product=attachSellerPrice(newUploadItem("Digital Product",title,desc,"Paid · "+digitalAmount,"","","",category),digitalAmount,true);
+   const thumbFile=document.getElementById("digitalThumb").files[0];if(!thumbFile)throw new Error("Please upload a product thumbnail.");const thumb=await fileAsDataUrl(thumbFile);
+    const product=attachSellerPrice(newUploadItem("Digital Product",title,desc,"Paid · "+digitalAmount,thumb,"","",category),digitalAmount,true);
    const inventoryMode=document.getElementById("digitalInventoryMode").value;
    const inventoryQuantity=inventoryMode==="exclusive"?1:inventoryMode==="limited"?Number(document.getElementById("digitalInventoryQuantity").value):null;
    if(inventoryMode==="limited"&&(!Number.isInteger(inventoryQuantity)||inventoryQuantity<1))throw new Error("Enter a whole number of available copies (at least 1).");
    product.inventoryMode=inventoryMode;
    product.inventoryQuantity=inventoryQuantity;
    const previewFile=document.getElementById("digitalPreview").files[0];if(previewFile){if(previewFile.size>20*1024*1024)throw new Error("Free preview must be 20 MB or smaller.");if(!previewFile.type.startsWith("image/")&&previewFile.type!=="application/pdf"&&!previewFile.name.toLowerCase().endsWith(".pdf"))throw new Error("Free preview must be an image or PDF.");product.previewId="digital-preview-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.previewName=previewFile.name;product.previewFile=previewFile;await saveUploadBlob(product.previewId,previewFile);product.previewUrl=URL.createObjectURL(previewFile);}
-   const productFile=document.getElementById("digitalFile").files[0];if(productFile){if(productFile.size>50*1024*1024)throw new Error("Digital product file must be 50 MB or smaller.");product.fileId="digital-file-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.fileName=productFile.name;product.productFile=productFile;await saveUploadBlob(product.fileId,productFile);product.fileUrl=URL.createObjectURL(productFile);}
-   if(!productFile)throw new Error("Please upload the digital product file. The promo video is optional.");
+   const productFile=document.getElementById("digitalFile").files[0];if(!productFile)throw new Error("Please upload the complete digital product file.");if(productFile.size>50*1024*1024)throw new Error("Digital product file must be 50 MB or smaller.");product.fileId="digital-file-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.fileName=productFile.name;product.productFile=productFile;await saveUploadBlob(product.fileId,productFile);product.fileUrl=URL.createObjectURL(productFile);
    const videoFile=document.getElementById("digitalVideo").files[0];
    if(videoFile){if(!videoFile.type.startsWith("video/"))throw new Error("Please select a valid video file.");if(videoFile.size>100*1024*1024)throw new Error("Product video must be 100 MB or smaller.");product.videoId="product-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);await saveVideoBlob(product.videoId,videoFile);product.videoUrl=URL.createObjectURL(videoFile);product.videoFile=videoFile;}
    additions.push(product);
@@ -1692,7 +1697,7 @@ async function setCurrentUser(user){currentUser=user;saveButton.disabled=false;i
 window.addEventListener("reb:item-opened",async event=>{
  const openedItem=event.detail||{};
  if(openedItem.isDemo){currentItem=openedItem;isSaved=false;saveButton.disabled=true;saveButton.textContent="♡ Save";saveStatus.textContent="Demo preview — saving and watch history are disabled.";return;}
- if(currentUser){try{await activityClient.from("user_content_activity").insert({user_id:currentUser.id,item_key:itemKey(openedItem),content_type:openedItem.type||"Content",content_title:openedItem.title||"Untitled",creator:openedItem.creator||null,country_code:activityCountryCode,event_type:"view"});}catch(trackError){console.warn("Content activity tracking unavailable:",trackError);}}
+ if(currentUser){try{await supabase.from("user_content_activity").insert({user_id:currentUser.id,item_key:itemKey(openedItem),content_type:openedItem.type||"Content",content_title:openedItem.title||"Untitled",creator:openedItem.creator||null,country_code:null,event_type:"view"});}catch(trackError){console.warn("Content activity tracking unavailable:",trackError);}}
  currentItem=event.detail;isSaved=false;saveButton.textContent="♡ Save";saveButton.disabled=!currentUser;
  if(!currentUser){saveStatus.textContent="Sign in to save";return;}
  try{
@@ -1719,8 +1724,7 @@ await setCurrentUser(session?.user||null);
 supabase.auth.onAuthStateChange((_event,session)=>{setCurrentUser(session?.user||null);});
 </script>
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+const supabase=window.rebSupabase;
 let socialUser=null,remotePosts=[],loadingPosts=false,feedReloadRequested=false;const feedRoot=document.getElementById("homeFeed");
 const count=async(table,id)=>{const {count,error}=await supabase.from(table).select("id",{count:"exact",head:true}).eq("post_id",id);if(error)throw error;return count||0;};
 async function publishItems(items){
@@ -2123,7 +2127,7 @@ window.addEventListener("reb:open-upload",async()=>{
   socialUser=latestSession?.user||null;
   if(!socialUser){
    try{sessionStorage.setItem("reb.pendingUpload","1");}catch{}
-   document.getElementById("authOpenButton")?.click();return;
+   window.dispatchEvent(new Event("reb:auth-open"));return;
   }
   const {data:creatorPage,error:creatorPageError}=await supabase.from("creator_pages").select("id").eq("user_id",socialUser.id).maybeSingle();
   if(creatorPageError)throw creatorPageError;
@@ -2133,14 +2137,13 @@ window.addEventListener("reb:open-upload",async()=>{
   console.error("Could not open creator upload:",error);
   const status=document.getElementById("authStatus");
   if(status)status.textContent="Upload could not open: "+(error.message||"Please try again.");
-  document.getElementById("authOpenButton")?.click();
+  window.dispatchEvent(new Event("reb:auth-open"));
  }finally{openingUpload=false;}
 });
 supabase.auth.onAuthStateChange((_e,session)=>{socialUser=session?.user||null;loadRemotePosts();});await loadRemotePosts();
 </script>
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const authClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+const authClient=window.rebSupabase;
 const authEl=id=>document.getElementById(id);
 const authOverlay=authEl("authOverlay"),authStatus=authEl("authStatus"),authOpen=authEl("authOpenButton");
 let authRedirectBusy=false;
@@ -2148,6 +2151,7 @@ function showAuth(open=true){
  authOverlay.classList.toggle("open",open);
  if(open&&!authEl("authForm").hidden)authEl("authEmail").focus();
 }
+window.addEventListener("reb:auth-open",()=>showAuth(true));
 let avatarRequestToken=0;
 async function setAuthUser(user){
  const token=++avatarRequestToken;
@@ -2163,12 +2167,18 @@ async function setAuthUser(user){
  authOpen.setAttribute("aria-label",user?"Open account options":"Sign in");
  authEl("authForm").hidden=!!user;authEl("authGoogleButton").hidden=!!user;
  if(!authStatus.textContent||authStatus.textContent.startsWith("Signed in as "))authStatus.textContent=user?"Signed in as "+(user.email||"your account"):"";
- }catch(error){
-  console.warn("Could not determine Creator Page destination:",error);
-  location.assign("profile.html");
  }
-}
-// The top account button uses the exact same sign-in/profile page as the Profile tab.
+ async function routeAfterAuthentication(user){
+  let pendingUpload=false;
+  try{pendingUpload=sessionStorage.getItem("reb.pendingUpload")==="1";if(pendingUpload)sessionStorage.removeItem("reb.pendingUpload");}catch{}
+  if(!pendingUpload||!user)return;
+  const {data:creatorPage,error}=await authClient.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
+  if(error)throw error;
+  if(!creatorPage){location.assign("creator.html?return=upload");return;}
+  showAuth(false);
+  window.dispatchEvent(new CustomEvent("reb:open-upload"));
+ }
+ // The top account button uses the exact same sign-in/profile page as the Profile tab.
 authOpen.addEventListener("click",()=>{
  location.assign(new URL("profile.html",location.href).href);
 });
@@ -2221,8 +2231,7 @@ authClient.auth.onAuthStateChange((event,session)=>{
 
 
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const searchClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+const searchClient=window.rebSupabase;
 const searchForm=document.getElementById("globalSearchForm");
 const searchInput=document.getElementById("globalSearchInput");
 const searchResults=document.getElementById("globalSearchResults");
@@ -2302,8 +2311,7 @@ document.addEventListener("click",event=>{if(!document.getElementById("globalSea
 
 
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const activityClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+const activityClient=window.rebSupabase;
 let activityUser=null,activityTimer=null,activityWritePending=false,activityCountryCode=null;
 async function recordActivity(){
  if(!activityUser||document.visibilityState!=="visible"||activityWritePending)return;
@@ -2371,8 +2379,7 @@ setActivityUser(session?.user||null);
 activityClient.auth.onAuthStateChange((_event,nextSession)=>setActivityUser(nextSession?.user||null));
 </script>
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const paymentClient=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+const paymentClient=window.rebSupabase;
 const buyButton=document.getElementById("buyNowButton"),countrySelect=document.getElementById("buyerCountrySelect"),checkoutStatus=document.getElementById("checkoutStatus");
 let checkoutItem=null;
 window.addEventListener("reb:item-opened",event=>{
@@ -2436,13 +2443,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
  #homeFeed .feed-card{border:0!important;padding-bottom:8px!important}
  #homeFeed .feed-card .thumb{border-radius:18px!important}
 }
-nav.radial-nav .radial-items{display:flex!important;justify-content:space-around!important;align-items:center!important;gap:2px!important;overflow:hidden!important}
-nav.radial-nav .radial-item[data-label="Upload"],
-nav.radial-nav .radial-item[data-label="Profile"]{display:none!important}
-nav.radial-nav .radial-item[data-label="Book + Course"]{display:flex!important}
-nav.radial-nav .radial-item{flex:1 1 0!important;min-width:0!important;width:auto!important;height:62px!important;min-height:62px!important;padding:4px 1px!important;border-radius:13px!important}
-nav.radial-nav .radial-item .icon{font-size:19px!important}
-nav.radial-nav .radial-item .label{font-size:clamp(7px,2.15vw,10px)!important;white-space:normal!important;line-height:1.1!important;text-align:center!important}
+/* Navigation layout is defined once in the mobile navigation block above. */
 #rebQuickUpload{position:fixed!important;right:14px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;z-index:99998!important;display:flex!important;align-items:center!important;gap:6px!important;min-height:44px!important;padding:0 15px!important;border:1px solid #e2ffff!important;border-radius:999px!important;background:linear-gradient(135deg,#70f4df,#6aa8ff 62%,#a78bfa)!important;color:#071629!important;font-size:12px!important;font-weight:900!important;box-shadow:inset 0 2px 3px #ffffffc9,0 8px 22px #0008,0 0 18px #6de9ed55!important}
 .detail-overlay.open{display:flex!important;align-items:flex-start!important;justify-content:center!important;padding:12px!important;overflow-y:auto!important}
 .detail{width:min(1040px,100%)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;padding:16px!important}
