@@ -14,16 +14,16 @@ test('homepage loads and core controls are available', async ({ page }) => {
   expect(pageErrors, 'uncaught browser JavaScript errors').toEqual([]);
 });
 
-test('mobile bottom navigation exposes seven destinations', async ({ page, isMobile }) => {
+test('mobile bottom navigation exposes six destinations', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The seven-item bottom navigation is a mobile layout.');
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const navItems = page.locator('nav#mainRadialNav .radial-item:visible');
-  await expect(navItems).toHaveCount(7);
+  await expect(navItems).toHaveCount(6);
 
   const labels = (await navItems.locator('.label').allTextContents())
     .map(label => label.trim().toLowerCase());
-  for (const expected of ['home', 'books', 'courses', 'videos', 'shorts']) {
+  for (const expected of ['home', 'books', 'courses', 'products', 'videos', 'shorts']) {
     expect(labels).toContain(expected);
   }
 });
