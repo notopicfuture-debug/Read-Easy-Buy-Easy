@@ -114,7 +114,9 @@ test('upload forms require only their own core content and paid pricing currency
 
   await page.locator('#uploadOptions [data-kind="book"]').click();
   const bookExtras = page.locator('#bookFields details.upload-extra-details');
-  if (await bookExtras.count()) await bookExtras.locator('summary').click();
+  if (await bookExtras.count() && !(await bookExtras.evaluate(details => details.open))) {
+    await bookExtras.locator('summary').click();
+  }
   await page.locator('#bookPrice').selectOption('Paid');
   await expect(page.locator('#sellerCurrencySection')).toHaveJSProperty('hidden', false);
   await expect(page.locator('#sellerCurrency')).toHaveJSProperty('required', true);
