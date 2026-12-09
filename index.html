@@ -2520,5 +2520,39 @@ async function setAvatar(user){
 const {data:{session}}=await client.auth.getSession();await setAvatar(session?.user||null);
 client.auth.onAuthStateChange((_event,next)=>{void setAvatar(next?.user||null);});
 </script>
+<style id="reb-sticky-header-controls">
+/* Keep the header controls visible while the page scrolls; they settle at the top. */
+body>header{
+ position:sticky!important;top:0!important;z-index:1300!important;
+}
+body>header .logo{
+ position:relative!important;min-height:64px!important;
+}
+#rebProfileShortcut{
+ position:fixed!important;top:10px!important;left:10px!important;
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+ transform:none!important;transition:none!important;
+}
+#globalSearchShell{
+ position:fixed!important;top:10px!important;right:10px!important;
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+ transform:none!important;transition:none!important;
+}
+/* Detail and Shorts screens remain uncluttered; scrolling alone never hides controls. */
+body.is-scrolling #rebProfileShortcut,
+body.is-scrolling #globalSearchShell{
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;
+}
+body.detail-open #rebProfileShortcut,body.detail-open #globalSearchShell,
+body.shorts-open #rebProfileShortcut,body.shorts-open #globalSearchShell,
+body.upload-modal-open #rebProfileShortcut,body.upload-modal-open #globalSearchShell{
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+@media(max-width:420px){
+ body>header .logo{min-height:56px!important}
+ #rebProfileShortcut{top:8px!important;left:8px!important}
+ #globalSearchShell{top:8px!important;right:8px!important}
+}
+</style>
 </body>
 </html>
