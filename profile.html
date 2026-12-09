@@ -290,7 +290,7 @@ async function routeSignedInUser(user){
  try{
   const {data:page,error}=await supabase.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
   if(error)throw error;
-  if(page){creatorRouteBusy=true;location.assign("creator.html");}
+  if(page){creatorRouteBusy=true;location.replace("creator.html");}
  }catch(error){status.textContent="Signed in. Could not check your Creator Page: "+error.message;}
 }
 if(session?.user)void routeSignedInUser(session.user);
