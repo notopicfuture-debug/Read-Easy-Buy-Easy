@@ -11,7 +11,7 @@ const items=[
 // One unified Home feed: Books, Courses and Digital Products appear together.
 items.sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
 const mixed=items.slice();
-function makeThumb(item){const kind=item.bundleRole==="course"||item.bookBundle?"BOOK + COURSE":item.type.toUpperCase();return '<div class="thumb" style="--c1:'+item.colors[0]+';--c2:'+item.colors[1]+'"><span class="kind">'+(item.isDemo?"DEMO · ":"")+kind+'</span><span class="thumb-icon" aria-hidden="true">'+item.icon+'</span></div>'}
+function makeThumb(item){const kind=item.bundleRole==="course"||item.bookBundle?"BOOK + COURSE":String(item.type||"Content").toUpperCase();const colors=Array.isArray(item.colors)?item.colors:["#174d68","#273a78"];const icon=item.icon|| (item.type==="Book"?"📘":item.type==="Course"?"🎓":item.type==="Digital Product"?"💎":"▶️");return '<div class="thumb" style="--c1:'+colors[0]+';--c2:'+(colors[1]||colors[0])+'"><span class="kind">'+(item.isDemo?"DEMO · ":"")+kind+'</span><span class="thumb-icon" aria-hidden="true">'+icon+'</span></div>'}
 const feed=document.getElementById("homeFeed");
 mixed.forEach(item=>{
  const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
@@ -108,3 +108,59 @@ document.getElementById("closeDetail").addEventListener("click",closeDetails);do
 
 // Public bridge: ES modules must not depend on this classic script's lexical scope.
 window.rebShowDetails=(item)=>showDetails(item);
+
+/* Combined listings use one cover and let visitors choose the included item. */
+const rebShowDetailsBeforeChoices=showDetails;
+showDetails=function(item){
+ rebShowDetailsBeforeChoices(item);
+ const choices=document.getElementById("detailContentChoices"),stage=document.getElementById("detailMediaStage");
+ if(!choices||!stage)return;
+ choices.innerHTML="";stage.innerHTML="";
+ const isBookCourse=!!(item.bundleBookTitle&&item.videoUrl);
+ const isProductVideo=item.type==="Digital Product"&&!!item.videoUrl;
+ if(!isBookCourse&&!isProductVideo)return;
+ ["detailVideo","detailPdf","detailFileLink","detailPreviewLink"].forEach(id=>document.getElementById(id)?.remove());
+ const options=isBookCourse?[
+  {id:"book",label:"📖 Book",title:item.bundleBookTitle||"Book"},
+  {id:"course",label:"▶ Course",title:"Course video"}
+ ]:[
+  {id:"product",label:"💎 Product",title:"Digital product"},
+  {id:"video",label:"▶ Video",title:"Product video"}
+ ];
+ const showOption=id=>{
+  stage.innerHTML="";
+  if(id==="book"){
+   if(item.pdfUrl){const frame=document.createElement("iframe");frame.title="Included book PDF";frame.src=item.pdfUrl;frame.style.cssText="display:block;width:100%;height:68vh;border:1px solid #405873;border-radius:12px;background:#fff";stage.append(frame);}
+   else{const note=document.createElement("p");note.className="detail-media-note";note.textContent="The book file is available to the owner or after the required purchase/access.";stage.append(note);}
+  }
+  if(id==="course"||id==="video"){
+   const player=document.createElement("video");player.controls=true;player.playsInline=true;player.preload="metadata";player.className="detail-video";player.src=item.videoUrl;stage.append(player);
+  }
+  if(id==="product"){
+   if(item.fileUrl){const link=document.createElement("a");link.href=item.fileUrl;link.download=item.fileName||"digital-product";link.className="detail-product-download";link.textContent="⬇ Open / Download "+(item.fileName||"Product file");stage.append(link);}
+   else{const note=document.createElement("p");note.className="detail-media-note";note.textContent="The complete product file is available after purchase or owner access.";stage.append(note);}
+   if(item.previewUrl){const preview=document.createElement("a");preview.href=item.previewUrl;preview.target="_blank";preview.rel="noopener";preview.className="detail-product-download";preview.textContent="👁 View free preview";stage.append(preview);}
+  }
+  choices.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.choice===id));
+  const selectedBook=id==="book",selectedProduct=id==="product";
+  const eventDetail=isBookCourse&&selectedBook?{
+   type:"Book",title:item.bundleBookTitle||item.title,desc:item.desc||"",creator:item.creator||"",
+   price:item.bundleBookPrice||"Free",postId:item.bundleBookPostId||null,
+   seller_country_code:item.bundleBookSellerCountryCode||null,seller_currency:item.bundleBookSellerCurrency||null,
+   seller_price_amount:Number(item.bundleBookSellerPriceAmount||0),hasPaidAccess:!!item.hasPaidAccess
+  }:isProductVideo&&selectedProduct?{
+   type:"Digital Product",title:item.title,desc:item.desc||"",creator:item.creator||"",price:item.price||"Free",
+   postId:item.postId||null,seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,
+   seller_price_amount:Number(item.seller_price_amount||0),hasPaidAccess:!!item.hasPaidAccess
+  }:{
+   type:isBookCourse?"Course":"Video",title:item.title,desc:item.desc||"",creator:item.creator||"",
+   price:"Free",postId:item.postId||null,hasPaidAccess:false
+  };
+  window.dispatchEvent(new CustomEvent("reb:item-opened",{detail:eventDetail}));
+ };
+ options.forEach(option=>{
+  const button=document.createElement("button");button.type="button";button.className="detail-choice-button";button.dataset.choice=option.id;button.textContent=option.label;
+  button.addEventListener("click",()=>showOption(option.id));choices.append(button);
+ });
+};
+

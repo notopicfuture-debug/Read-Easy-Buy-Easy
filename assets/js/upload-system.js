@@ -29,55 +29,85 @@ function chooseUpload(kind){
  document.getElementById("coursePrice").value="Free";updateAds("coursePrice","courseAds","courseAmount");document.getElementById("courseVideoAds").textContent="Free Video · Available Ads Earning";
  document.getElementById("digitalFields").hidden=kind!=="digital";
  document.getElementById("videoFields").hidden=kind!=="video"&&kind!=="short";
- if(kind==="video"||kind==="short")document.getElementById("uploadIntro").textContent=kind==="video"?"Upload a standard video to your Video feed.":"Upload a short video to your Shorts feed.";
- document.getElementById("uploadIntro").textContent=kind==="both"?"Complete the book and course details below.":kind==="video"?"Upload a standard video to your Video feed.":kind==="short"?"Upload a short video to your Shorts feed.":"Add the details for your content.";
+ const uploadIntroText={both:"Complete the book and course details below.",video:"Upload a standard video to your Video feed.",short:"Upload a short video to your Shorts feed."};
+ document.getElementById("uploadIntro").textContent=uploadIntroText[kind]||"Add the details for your content.";
  prepareCompactUploadLayout(kind);
+ if(kind==="short")document.getElementById("uploadIntro").textContent="Upload a short video to your Shorts feed.";
  document.getElementById("uploadMessage").textContent="";
 }
 
 function prepareCompactUploadLayout(kind){
  const currencySection=document.getElementById("sellerCurrencySection");
- if(currencySection&&!currencySection.dataset.compactWrapped){const currencyDetails=document.createElement("details");currencyDetails.className="upload-extra-details";const currencySummary=document.createElement("summary");currencySummary.textContent="Pricing Currency";const currencyContent=document.createElement("div");currencyContent.className="upload-extra-content";currencySection.parentNode.insertBefore(currencyDetails,currencySection);currencyContent.append(currencySection);currencyDetails.append(currencySummary,currencyContent);currencySection.dataset.compactWrapped="true";}
- const mediaBySection={book:"bookThumb",course:"courseVideo",digital:"digitalThumb",video:"videoFile"};
+ if(currencySection&&!currencySection.dataset.compactWrapped){
+  const currencyDetails=document.createElement("details");currencyDetails.className="upload-extra-details";
+  const currencySummary=document.createElement("summary");currencySummary.textContent="Pricing Currency";
+  const currencyContent=document.createElement("div");currencyContent.className="upload-extra-content";
+  currencySection.parentNode.insertBefore(currencyDetails,currencySection);currencyContent.append(currencySection);currencyDetails.append(currencySummary,currencyContent);currencySection.dataset.compactWrapped="true";
+ }
+ const mediaBySection={book:"bookPdf",course:"courseVideo",digital:"digitalFile",video:"videoFile"};
+ const thumbBySection={book:"bookThumb",course:"courseThumb",digital:"digitalThumb",video:"videoThumb"};
  const titleBySection={book:"bookTitle",course:"courseTitle",digital:"digitalTitle",video:"videoTitle"};
  const descBySection={book:"bookDesc",course:"courseDesc",digital:"digitalDesc",video:"videoDesc"};
  const activeIds=kind==="both"?["book","course"]:kind==="video"||kind==="short"?["video"]:[kind];
+ const makePicker=(field,input,label,kindLabel)=>{
+  if(!field||!input||field.dataset.pickerBuilt==="true")return;
+  const help=field.querySelector("small");
+  const button=document.createElement("button");button.type="button";button.className="upload-file-picker-button";
+  button.setAttribute("aria-label",label);button.dataset.defaultLabel=label;button.dataset.defaultIcon=kindLabel==="image"?"🖼️":kindLabel==="pdf"?"📄":kindLabel==="video"?"▶️":"📁";button.innerHTML='<span class="upload-picker-icon" aria-hidden="true">'+(kindLabel==="image"?"🖼️":kindLabel==="pdf"?"📄":kindLabel==="video"?"▶️":"📁")+'</span><span class="upload-picker-copy"><strong>'+label+'</strong><small>Tap here to choose a file</small></span>';
+  input.classList.add("upload-file-input-hidden");input.tabIndex=-1;input.setAttribute("aria-hidden","true");
+  button.addEventListener("click",()=>input.click());
+  input.addEventListener("change",()=>{
+   const file=input.files?.[0];if(!file)return;
+   button.classList.add("has-file");
+   let preview=button.querySelector("img");
+   if(kindLabel==="image"){
+    if(preview){if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);preview.remove();}preview=document.createElement("img");preview.alt="Selected thumbnail";preview.dataset.objectUrl=URL.createObjectURL(file);preview.src=preview.dataset.objectUrl;button.prepend(preview);
+   }
+   const copy=button.querySelector(".upload-picker-copy");
+   copy.innerHTML="<strong>"+(kindLabel==="image"?"Thumbnail selected":"File selected")+"</strong><small></small>";
+   copy.querySelector("small").textContent=file.name;
+  });
+  field.replaceChildren(button,input);if(help)field.append(help);
+  field.dataset.pickerBuilt="true";
+ };
  activeIds.forEach(key=>{
   const section=document.getElementById(key+"Fields");
-  if(!section||section.dataset.compactBuilt==="true")return;
+  if(!section)return;
   const findField=id=>{const control=document.getElementById(id);return control?.closest(".upload-field")||null;};
-  const titleField=findField(titleBySection[key]),descField=findField(descBySection[key]),mediaField=findField(mediaBySection[key]);
-  if(!titleField||!descField||!mediaField)return;
-  const grid=document.createElement("div");grid.className="upload-compact-grid";
-  const media=document.createElement("div");media.className="upload-compact-media";
-  const copy=document.createElement("div");copy.className="upload-compact-copy";
-  const stage=document.createElement("div");stage.className="upload-preview-stage";stage.textContent=key==="video"?"Video preview":key==="course"?"Course video preview":key==="digital"?"Product preview":"Book cover preview";
-  const mediaInput=mediaField.querySelector('input[type="file"]');
-  if(mediaInput){
-   mediaInput.addEventListener("change",()=>{
-    const file=mediaInput.files?.[0];if(!file)return;
-    const old=stage.querySelector("img,video");if(old){if(old.dataset.objectUrl)URL.revokeObjectURL(old.dataset.objectUrl);old.remove();}
-    const url=URL.createObjectURL(file);
-    let preview;
-    if(file.type.startsWith("video/")){preview=document.createElement("video");preview.controls=true;preview.muted=true;preview.playsInline=true;}
-    else if(file.type.startsWith("image/")){preview=document.createElement("img");preview.alt="Selected upload preview";}
-    else{stage.textContent=file.name;return;}
-    preview.src=url;preview.dataset.objectUrl=url;stage.textContent="";stage.append(preview);
-   });
+  const titleField=findField(titleBySection[key]),descField=findField(descBySection[key]),mediaField=findField(mediaBySection[key]),thumbField=findField(thumbBySection[key]);
+  const promoField=key==="digital"?findField("digitalVideo"):null;
+  const thumbInput=document.getElementById(thumbBySection[key]);
+  if(thumbField){
+   const sharedBundleThumb=kind==="both"&&key==="course";
+   thumbField.hidden=sharedBundleThumb;
+   if(thumbInput)thumbInput.disabled=sharedBundleThumb;
   }
-  media.append(stage,mediaField);copy.append(titleField);grid.append(media,copy);
+  if(section.dataset.compactBuilt==="true")return;
+  if(!titleField||!descField||!mediaField||!thumbField)return;
+  const mediaInput=mediaField.querySelector('input[type="file"]');
+  const mediaKind=key==="book"?"pdf":key==="course"||key==="video"?"video":"file";
+  makePicker(mediaField,mediaInput,key==="book"?"Upload book PDF":key==="course"?"Upload course video":key==="digital"?"Upload product file":"Upload video",mediaKind);
+  makePicker(thumbField,thumbInput,"Upload thumbnail","image");
+  if(promoField){
+   const promoInput=promoField.querySelector('input[type="file"]');
+   makePicker(promoField,promoInput,"Add product video (optional)","video");
+  }
+  const grid=document.createElement("div");grid.className="upload-compact-grid";
+  const media=document.createElement("div");media.className="upload-compact-media";media.append(mediaField);
+  const copy=document.createElement("div");copy.className="upload-compact-copy";copy.append(titleField);
+  grid.append(media,copy);
   descField.classList.add("upload-compact-description");
   const extras=document.createElement("details");extras.className="upload-extra-details";
   const summary=document.createElement("summary");summary.textContent="Additional Details";
   const content=document.createElement("div");content.className="upload-extra-content";
-  const remaining=Array.from(section.children).filter(node=>node!==grid&&node!==descField&&node.tagName!=="H3");
+  const excluded=new Set([grid,descField,thumbField,promoField]);
+  const remaining=Array.from(section.children).filter(node=>!excluded.has(node)&&node.tagName!=="H3");
   remaining.forEach(node=>content.append(node));
   extras.append(summary,content);
-  section.append(grid,descField,extras);
+  section.append(grid,thumbField);if(promoField)section.append(promoField);section.append(descField,extras);
   section.dataset.compactBuilt="true";
  });
 }
-
 
 const uploadVisibility=document.getElementById("uploadVisibility");
 const uploadScheduleMode=document.getElementById("uploadScheduleMode");
@@ -118,6 +148,10 @@ uploadForm.addEventListener("reset",()=>{
  setTimeout(()=>{
   document.getElementById("digitalInventoryQuantityField").hidden=true;
   document.getElementById("digitalInventoryQuantity").required=false;
+  document.querySelectorAll(".upload-file-picker-button").forEach(button=>{
+   const preview=button.querySelector("img");if(preview?.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+   button.classList.remove("has-file");button.innerHTML='<span class="upload-picker-icon" aria-hidden="true">'+(button.dataset.defaultIcon||"📁")+'</span><span class="upload-picker-copy"><strong>'+button.dataset.defaultLabel+'</strong><small>Tap here to choose a file</small></span>';
+  });
  },0);
 });
  
@@ -170,7 +204,7 @@ uploadForm.addEventListener("submit",async e=>{
   if(uploadKind==="course"||uploadKind==="both"){
    const title=document.getElementById("courseTitle").value.trim(),desc=document.getElementById("courseDesc").value.trim();
    if(!title)throw new Error("Please enter a course title.");
-   const thumbFile=document.getElementById("courseThumb").files[0];const thumb=thumbFile?await fileAsDataUrl(thumbFile):"";
+   const thumbInputId=uploadKind==="both"?"bookThumb":"courseThumb";const thumbFile=document.getElementById(thumbInputId).files[0];const thumb=thumbFile?await fileAsDataUrl(thumbFile):"";
    const category=document.getElementById("courseCategory").value||"Other";
    const coursePrice="Free",courseAmount="";
    const course=attachSellerPrice(newUploadItem("Course",title,desc,"Free",thumb,"","",category),"",false);course.bookBundle=uploadKind==="both";course.bundleId=bundleId;course.bundleRole=uploadKind==="both"?"course":null;const lesson=document.getElementById("courseVideo").files[0];if(!lesson||!lesson.type.startsWith("video/"))throw new Error("Please upload at least one valid course video.");if(lesson.size>MAX_CONTENT_FILE_BYTES)throw new Error("Course video must be 5 GB or smaller.");course.videoId="course-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);course.videoUrl=URL.createObjectURL(lesson);course.videoFile=lesson;additions.push(course);
