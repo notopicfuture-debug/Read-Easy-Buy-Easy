@@ -931,38 +931,67 @@ body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff
 #homeHero,#homeCategoryRail,#featureDiscovery,#quickCreateButton{display:none!important}
 </style>
 <style id="reb-compact-unified-header">
-/* Banner-inspired compact header: matching profile/search controls and one capsule. */
-body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300!important;display:block!important;width:100%!important;height:auto!important;padding:6px 9px!important;margin:0!important;background:linear-gradient(180deg,#071126f5,#071126d9)!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
-#rebSiteHeader .logo{position:relative!important;display:grid!important;grid-template-columns:40px minmax(0,1fr) 40px!important;align-items:center!important;gap:8px!important;width:100%!important;max-width:680px!important;min-height:48px!important;height:48px!important;margin:0 auto!important;padding:4px 6px!important;border:1.5px solid #65d9ffb5!important;border-radius:28px!important;background:linear-gradient(100deg,#092a55 0%,#101b4c 47%,#21104d 100%)!important;box-shadow:inset 0 1px 5px #c3f6ff42,0 0 9px #16bfff85,0 0 20px #a32bff45!important;overflow:visible!important}
-#rebSiteHeader .reb-brand-lockup{min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;white-space:nowrap!important;padding:0 39px 0 0!important}
-#rebSiteHeader .reb-brand-mark{display:block!important;flex:0 0 34px!important;width:34px!important;height:34px!important;filter:drop-shadow(0 0 7px #4edfff9c)!important}
-#rebSiteHeader .brand-full-name{display:block!important;min-width:0!important;font-size:clamp(14px,3.9vw,21px)!important;font-weight:950!important;letter-spacing:-.55px!important;line-height:1.02!important;color:#fff!important;background:none!important;-webkit-text-fill-color:#fff!important;text-shadow:0 0 10px #51dfff8a,0 2px 3px #000!important;overflow:hidden!important;text-overflow:ellipsis!important}
+/* One source of truth for the compact banner-style header. */
+body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300!important;display:block!important;width:100%!important;height:auto!important;margin:0!important;padding:5px 9px!important;background:linear-gradient(180deg,#050c2af2,#07112ee8)!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
+#rebSiteHeader .logo{position:relative!important;isolation:isolate!important;display:grid!important;grid-template-columns:40px minmax(0,1fr) 40px!important;align-items:center!important;gap:7px!important;width:100%!important;max-width:720px!important;height:52px!important;min-height:52px!important;margin:0 auto!important;padding:4px 6px!important;border:1.5px solid #47dfff!important;border-radius:30px!important;background:linear-gradient(100deg,#061a52 0%,#0a1450 45%,#21075a 100%)!important;box-shadow:inset 0 1px 5px #c3f6ff55,0 0 9px #16bfff9c,0 0 20px #a32bff65!important;overflow:visible!important}
+#rebSiteHeader .logo:before{content:"";position:absolute;inset:3px;border:1px solid #ffffff25;border-radius:26px;pointer-events:none;z-index:-1}
+#rebSiteHeader .reb-brand-lockup{position:relative!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;white-space:nowrap!important;padding:0!important}
+#rebSiteHeader .reb-brand-mark{display:block!important;flex:0 0 37px!important;width:37px!important;height:37px!important;filter:drop-shadow(0 0 7px #4edfff9c)!important}
+#rebSiteHeader .reb-brand-copy{min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important}
+#rebSiteHeader .brand-full-name{display:block!important;min-width:0!important;font-size:clamp(14px,4.25vw,22px)!important;font-weight:950!important;letter-spacing:-.65px!important;line-height:1!important;color:#fff!important;background:none!important;-webkit-text-fill-color:#fff!important;text-shadow:0 0 10px #51dfff8a,0 2px 3px #000!important;overflow:visible!important}
 #rebSiteHeader .logo-accent{color:#ffd52e!important;-webkit-text-fill-color:#ffd52e!important;text-shadow:0 0 10px #ffbd32b5!important}
-#rebSiteHeader .reb-brand-lockup:after{content:"READ  •  LEARN  •  WATCH  •  BUY";position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:6px;font-weight:900;letter-spacing:.9px;color:#c9faff;text-shadow:0 0 6px #00d9ff;white-space:nowrap;pointer-events:none}
-#rebSiteHeader #rebProfileShortcut{position:relative!important;inset:auto!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;padding:1px!important;margin:0!important;border-radius:50%!important;overflow:hidden!important;border:1.5px solid #b9faff!important;background:linear-gradient(135deg,#54dfff,#765dff)!important;box-shadow:0 0 9px #27d8ff9c!important;text-decoration:none!important;opacity:1!important;visibility:visible!important;transform:none!important}
-#rebSiteHeader #rebProfileShortcut img{display:block!important;box-sizing:border-box!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;filter:none!important}
+#rebSiteHeader .reb-brand-tagline{display:block!important;font-size:6px!important;font-weight:900!important;letter-spacing:.75px!important;line-height:1!important;color:#c9faff!important;text-shadow:0 0 6px #00d9ff!important}
+#rebSiteHeader .reb-banner-art{display:block!important;flex:0 0 42px!important;width:42px!important;height:31px!important;filter:drop-shadow(0 0 5px #ffca5d55)!important}
+#rebSiteHeader #rebProfileShortcut,#rebSiteHeader #globalSearchShell,#rebSiteHeader #globalSearchForm,#rebSiteHeader #globalSearchForm button{box-sizing:border-box!important;width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;margin:0!important;padding:0!important}
+#rebSiteHeader #rebProfileShortcut{position:relative!important;inset:auto!important;display:grid!important;place-items:center!important;border-radius:50%!important;overflow:hidden!important;border:1.5px solid #c9faff!important;background:linear-gradient(135deg,#42dfff,#4b82ff 62%,#a46bff)!important;box-shadow:0 0 0 2px #ffffff18,0 0 12px #27d8ff9c!important;text-decoration:none!important;opacity:1!important;visibility:visible!important;transform:none!important}
+#rebSiteHeader #rebProfileShortcut img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;filter:none!important}
 #rebSiteHeader #rebProfileShortcut .profile-fallback{font-size:22px!important;line-height:1!important}
-#rebSiteHeader #globalSearchShell{position:relative!important;inset:auto!important;display:block!important;box-sizing:border-box!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;opacity:1!important;visibility:visible!important;transform:none!important}
-#rebSiteHeader #globalSearchForm{display:flex!important;width:38px!important;height:38px!important;margin:0!important;padding:0!important;justify-content:center!important;align-items:center!important}
+#rebSiteHeader #globalSearchShell{position:relative!important;inset:auto!important;display:block!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;opacity:1!important;visibility:visible!important;transform:none!important}
+#rebSiteHeader #globalSearchForm{display:flex!important;justify-content:center!important;align-items:center!important}
 #rebSiteHeader #globalSearchForm input{display:none!important}
-#rebSiteHeader #globalSearchForm button{display:grid!important;place-items:center!important;box-sizing:border-box!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;margin:0!important;padding:0!important;border:1.5px solid #c8faff!important;border-radius:50%!important;background:linear-gradient(135deg,#58e9df,#5e9dff 62%,#b37aff)!important;color:#071629!important;font-size:0!important;box-shadow:0 0 9px #3fdcff9c!important}
-#rebSiteHeader #globalSearchForm button:after{content:"⌕";font-size:26px!important;font-weight:900!important;line-height:1!important}
-#rebSiteHeader #rebThemeToggle{position:absolute!important;right:49px!important;top:50%!important;transform:translateY(-50%)!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;border:1px solid #b6caff9c!important;background:linear-gradient(135deg,#343d81,#222a62)!important;color:#ffe37a!important;font-size:17px!important;box-shadow:0 0 8px #777bff75!important}
-#rebSiteHeader #globalSearchShell.search-expanded{position:absolute!important;top:3px!important;right:3px!important;width:min(560px,calc(100vw - 24px))!important;max-width:none!important;height:auto!important;min-width:0!important;padding:5px!important;border:1px solid #c8e8ff88!important;border-radius:18px!important;background:#101b30fa!important;box-shadow:0 10px 28px #0009!important;z-index:10!important}
-#rebSiteHeader #globalSearchShell.search-expanded #globalSearchForm{width:100%!important;height:38px!important;justify-content:stretch!important;gap:6px!important}
+#rebSiteHeader #globalSearchForm button{display:grid!important;place-items:center!important;border:1.5px solid #d8faff!important;border-radius:50%!important;background:linear-gradient(135deg,#58e9df,#5e9dff 62%,#b37aff)!important;color:#071629!important;font-size:0!important;box-shadow:0 0 10px #3fdcff9c!important}
+#rebSiteHeader #globalSearchForm button:after{content:"";width:15px;height:15px;border:3px solid #071629;border-radius:50%;display:block;transform:translate(-2px,-2px)}
+#rebSiteHeader #globalSearchForm button:before{content:"";position:absolute;width:9px;height:3px;border-radius:3px;background:#071629;transform:translate(8px,8px) rotate(48deg)}
+#rebSiteHeader #globalSearchShell.search-expanded{position:absolute!important;top:4px!important;right:4px!important;width:min(560px,calc(100vw - 26px))!important;max-width:none!important;height:auto!important;min-width:0!important;padding:5px!important;border:1px solid #c8e8ff88!important;border-radius:18px!important;background:#101b30fa!important;box-shadow:0 10px 28px #0009!important;z-index:10!important}
+#rebSiteHeader #globalSearchShell.search-expanded #globalSearchForm{width:100%!important;height:40px!important;justify-content:stretch!important;gap:6px!important}
 #rebSiteHeader #globalSearchShell.search-expanded #globalSearchForm input{display:block!important;flex:1!important;min-width:0!important;width:auto!important;padding:8px 10px!important;border:1px solid #b9dcff70!important;border-radius:11px!important;font-size:13px!important}
-#rebSiteHeader #globalSearchShell.search-expanded #globalSearchForm button{flex:0 0 38px!important}
-#rebSiteHeader #globalSearchResults{position:absolute!important;top:calc(100% + 7px)!important;right:0!important;width:min(560px,calc(100vw - 24px))!important;max-height:60vh!important;overflow:auto!important;z-index:12!important}
+#rebSiteHeader #globalSearchShell.search-expanded #globalSearchForm button{flex:0 0 40px!important}
+#rebSiteHeader #globalSearchResults{position:absolute!important;top:calc(100% + 7px)!important;right:0!important;width:min(560px,calc(100vw - 26px))!important;max-height:60vh!important;overflow:auto!important;z-index:12!important}
 #rebSiteHeader #authOpenButton{display:none!important}
-@media(max-width:420px){body>header#rebSiteHeader{padding:6px 9px!important}#rebSiteHeader .logo{height:48px!important;min-height:48px!important;grid-template-columns:38px minmax(0,1fr) 38px!important;gap:5px!important;padding:4px 5px!important}#rebSiteHeader #rebProfileShortcut,#rebSiteHeader #globalSearchShell,#rebSiteHeader #globalSearchForm,#rebSiteHeader #globalSearchForm button{width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important}#rebSiteHeader #rebThemeToggle{right:45px!important;width:32px!important;height:32px!important}#rebSiteHeader .reb-brand-mark{width:29px!important;height:29px!important;flex-basis:29px!important}#rebSiteHeader .brand-full-name{font-size:clamp(12px,3.45vw,16px)!important}#rebSiteHeader .reb-brand-lockup{padding-right:34px!important}#rebSiteHeader .reb-brand-lockup:after{font-size:5px!important;letter-spacing:.65px!important}}
+.auth-dialog #rebThemeToggle{position:static!important;display:block!important;width:100%!important;min-height:42px!important;margin:12px 0 0!important;padding:9px 12px!important;border-radius:12px!important;transform:none!important}
+@media(max-width:420px){
+ body>header#rebSiteHeader{padding:5px 8px!important}
+ #rebSiteHeader .logo{height:52px!important;min-height:52px!important;grid-template-columns:38px minmax(0,1fr) 38px!important;gap:4px!important;padding:4px 5px!important}
+ #rebSiteHeader #rebProfileShortcut,#rebSiteHeader #globalSearchShell,#rebSiteHeader #globalSearchForm,#rebSiteHeader #globalSearchForm button{width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important}
+ #rebSiteHeader .reb-brand-mark{width:32px!important;height:32px!important;flex-basis:32px!important}
+ #rebSiteHeader .reb-banner-art{width:31px!important;height:26px!important;flex-basis:31px!important}
+ #rebSiteHeader .brand-full-name{font-size:clamp(13px,3.9vw,16px)!important;letter-spacing:-.55px!important}
+ #rebSiteHeader .reb-brand-tagline{font-size:5px!important;letter-spacing:.55px!important}
+}
+@media(max-width:350px){
+ #rebSiteHeader .logo{grid-template-columns:35px minmax(0,1fr) 35px!important;gap:3px!important}
+ #rebSiteHeader #rebProfileShortcut,#rebSiteHeader #globalSearchShell,#rebSiteHeader #globalSearchForm,#rebSiteHeader #globalSearchForm button{width:35px!important;height:35px!important;min-width:35px!important;max-width:35px!important}
+ #rebSiteHeader .reb-brand-mark{width:28px!important;height:28px!important;flex-basis:28px!important}
+ #rebSiteHeader .reb-banner-art{display:none!important}
+ #rebSiteHeader .brand-full-name{font-size:13px!important}
+}
 </style>
 </head>
 <body class="home-screen">
 <header id="rebSiteHeader"><div class="logo" aria-label="Read Easy Buy Easy">
 <a id="rebProfileShortcut" href="profile.html" aria-label="Open profile"><span class="profile-fallback">👤</span></a>
 <div class="reb-brand-lockup" aria-label="Read Easy Buy Easy">
-<svg class="reb-brand-mark" viewBox="0 0 64 64" role="img" aria-label="Book, video and digital products logo"><defs><linearGradient id="rebMarkGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#58eee0"/><stop offset=".55" stop-color="#6ba9ff"/><stop offset="1" stop-color="#c08cff"/></linearGradient></defs><path d="M7 14c10-5 18-3 25 3v35c-8-6-16-8-25-3z" fill="url(#rebMarkGrad)" stroke="#eaffff" stroke-width="2" stroke-linejoin="round"/><path d="M57 14c-10-5-18-3-25 3v35c8-6 16-8 25-3z" fill="url(#rebMarkGrad)" stroke="#eaffff" stroke-width="2" stroke-linejoin="round"/><path d="M27 26l14 8-14 8z" fill="#fff" stroke="#17304d" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 20l6 2M17 27l6 2M41 20l6-2M41 27l6-2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M44 5h12v10H44z" fill="#ffc65c" stroke="#fff" stroke-width="1.5" rx="2"/></svg>
-<span class="brand-full-name">Read Easy <span class="logo-accent">Buy Easy</span></span></div>
+<svg class="reb-brand-mark" viewBox="0 0 100 72" role="img" aria-label="Books, video and digital products"><defs><linearGradient id="rebMarkGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ff6ff"/><stop offset=".55" stop-color="#318bff"/><stop offset="1" stop-color="#a45cff"/></linearGradient><linearGradient id="rebBagGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe35b"/><stop offset="1" stop-color="#ff8c20"/></linearGradient></defs>
+<circle cx="36" cy="36" r="33" fill="#071d58" stroke="url(#rebMarkGrad)" stroke-width="4"/>
+<path d="M8 45q13-9 28 1v15Q21 51 8 60zM64 46q-13-9-28 0v15q15-9 28-1z" fill="#e9fbff" stroke="#5ecbff" stroke-width="2"/>
+<path d="M12 47q12-7 22 0M12 52q12-7 22 0M42 47q10-7 18 0M42 52q10-7 18 0" fill="none" stroke="#459bff" stroke-width="2"/>
+<rect x="20" y="19" width="27" height="22" rx="5" fill="#fa2851" stroke="#fff" stroke-width="1.5"/><path d="M30 24l11 6-11 6z" fill="#fff"/>
+<path d="M53 29h17l4 28H49z" fill="url(#rebBagGrad)" stroke="#fff0ad" stroke-width="1.5"/><path d="M56 30q0-13 7-13t7 13" fill="none" stroke="#ffcb4b" stroke-width="3"/>
+<path d="M29 12h16l-8-5z" fill="#55eaff"/><path d="M29 12l8 5 8-5" fill="none" stroke="#55eaff" stroke-width="2"/>
+</svg>
+<div class="reb-brand-copy"><span class="brand-full-name">Read Easy <span class="logo-accent">Buy Easy</span></span><span class="reb-brand-tagline">READ&nbsp; • &nbsp;LEARN&nbsp; • &nbsp;WATCH&nbsp; • &nbsp;BUY</span></div>
+<svg class="reb-banner-art" viewBox="0 0 88 62" aria-hidden="true"><path d="M5 40q17-15 37 0v17Q23 43 5 57zM79 40Q62 25 42 40v17q19-14 37 0z" fill="#fff0c4" stroke="#ffc45d" stroke-width="1.5"/><path d="M10 43l25 9M10 48l25 9M74 43l-25 9M74 48l-25 9" stroke="#d69b45" stroke-width="1"/><rect x="20" y="8" width="23" height="18" rx="4" fill="#f22e4c" stroke="#fff" stroke-width="1.2"/><path d="M28 11l10 6-10 6z" fill="#fff"/><path d="M54 7l23 8-23 8-23-8z" fill="#192d68" stroke="#e3e9ff" stroke-width="1.2"/><path d="M42 18v7q12 8 24 0v-7" fill="#263d82" stroke="#e3e9ff" stroke-width="1"/><path d="M76 15v13" stroke="#ffc45d" stroke-width="1.5"/><path d="M72 28q4 6 8 0" fill="none" stroke="#ffc45d" stroke-width="2"/></svg>
+</div>
 <section id="globalSearchShell" class="global-search-shell" aria-label="Search all users and content"><form id="globalSearchForm" class="global-search-form"><input id="globalSearchInput" type="search" placeholder="Search user ID, name, video, author, book or product…" aria-label="Search users and all content"><button type="submit" aria-label="Search">🔎 Search</button></form><div id="globalSearchResults" class="global-search-results" aria-live="polite"></div></section>
 <button id="authOpenButton" class="auth-open" type="button" hidden>Sign in</button></div></header>
 <button id="rebQuickUpload" type="button" aria-label="Open upload options">＋ <span>Upload</span></button>
@@ -2372,11 +2401,11 @@ buyButton.addEventListener("click",async()=>{
 
 <script>
 (function(){
- const body=document.body,brand=document.querySelector(".logo"),auth=document.getElementById("authOpenButton");
+ const body=document.body;
  const theme=document.createElement("button");theme.type="button";theme.id="rebThemeToggle";theme.setAttribute("aria-label","Switch color theme");
  const applyTheme=value=>{body.dataset.theme=value;theme.textContent=value==="light"?"☀️":"🌙";theme.setAttribute("aria-label",value==="light"?"Switch to dark theme":"Switch to light theme");try{localStorage.setItem("reb-theme",value);}catch{}};
  let initial="dark";try{initial=localStorage.getItem("reb-theme")==="light"?"light":"dark";}catch{}
- if(brand)brand.insertBefore(theme,auth||null);applyTheme(initial);theme.addEventListener("click",()=>applyTheme(body.dataset.theme==="light"?"dark":"light"));
+ const authDialog=document.querySelector(".auth-dialog");if(authDialog)authDialog.append(theme);applyTheme(initial);theme.addEventListener("click",()=>applyTheme(body.dataset.theme==="light"?"dark":"light"));
  const rail=document.getElementById("homeCategoryRail");
  rail?.querySelectorAll("[data-target]").forEach(button=>button.addEventListener("click",()=>{
   const target=button.dataset.target;
@@ -2415,9 +2444,6 @@ nav.radial-nav .radial-item{flex:1 1 0!important;min-width:0!important;width:aut
 nav.radial-nav .radial-item .icon{font-size:19px!important}
 nav.radial-nav .radial-item .label{font-size:clamp(7px,2.15vw,10px)!important;white-space:normal!important;line-height:1.1!important;text-align:center!important}
 #rebQuickUpload{position:fixed!important;right:14px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;z-index:99998!important;display:flex!important;align-items:center!important;gap:6px!important;min-height:44px!important;padding:0 15px!important;border:1px solid #e2ffff!important;border-radius:999px!important;background:linear-gradient(135deg,#70f4df,#6aa8ff 62%,#a78bfa)!important;color:#071629!important;font-size:12px!important;font-weight:900!important;box-shadow:inset 0 2px 3px #ffffffc9,0 8px 22px #0008,0 0 18px #6de9ed55!important}
-#rebProfileShortcut{position:absolute!important;right:12px!important;left:auto!important;top:50%!important;transform:translateY(-50%)!important;display:inline-flex!important;align-items:center!important;gap:4px!important;padding:7px 9px!important;border:1px solid #c8e8ff55!important;border-radius:999px!important;background:#ffffff14!important;color:#eaf7ff!important;font-size:11px!important;font-weight:800!important;text-decoration:none!important;white-space:nowrap!important}
-.logo{padding-left:0!important;padding-right:174px!important}
-.auth-open{left:12px!important;right:auto!important}
 .detail-overlay.open{display:flex!important;align-items:flex-start!important;justify-content:center!important;padding:12px!important;overflow-y:auto!important}
 .detail{width:min(1040px,100%)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;padding:16px!important}
 .detail-video{width:100%!important;max-height:62vh!important;aspect-ratio:16/9!important;object-fit:contain!important;margin:0 0 14px!important;border-radius:14px!important}
@@ -2431,11 +2457,7 @@ nav.radial-nav .radial-item .label{font-size:clamp(7px,2.15vw,10px)!important;wh
 #relatedContent .related-card .thumb-icon{font-size:32px}
 #relatedContent .related-card strong{display:block;font-size:13px;line-height:1.35;margin-bottom:5px}
 #relatedContent .related-card small{display:block;color:#aebed5;font-size:11px;line-height:1.4}
-@media(max-width:420px){
- .logo{padding-right:145px!important}
- #rebProfileShortcut{right:7px!important;padding:6px 7px!important;font-size:10px!important}
- .auth-open{left:7px!important;padding:7px 8px!important;font-size:10px!important}
- .detail-overlay.open{padding:0!important}
+@media(max-width:420px){.detail-overlay.open{padding:0!important}
  .detail{width:100%!important;max-height:100dvh!important;min-height:100dvh!important;border-radius:0!important;padding:14px 12px calc(18px + env(safe-area-inset-bottom))!important}
 }
 @media(prefers-reduced-motion:reduce){#homeFeed .feed-card,nav.radial-nav .radial-item{transition:none!important}}
