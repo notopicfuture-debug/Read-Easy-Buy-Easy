@@ -104,3 +104,7 @@ window.addEventListener("beforeunload",()=>{if(speechAvailable())window.speechSy
 function closeDetails(fromPopState=false){stopSpeech();document.getElementById("detailOverlay").classList.remove("open");document.body.classList.remove("detail-open");if(detailHistoryActive){detailHistoryActive=false;if(!fromPopState&&history.state?.rebDetail)history.back();}}
 document.getElementById("closeDetail").addEventListener("click",closeDetails);document.getElementById("detailOverlay").addEventListener("click",e=>{if(e.target.id==="detailOverlay")closeDetails();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetails();});
 
+
+
+// Public bridge: ES modules must not depend on this classic script's lexical scope.
+window.rebShowDetails=(item)=>showDetails(item);
