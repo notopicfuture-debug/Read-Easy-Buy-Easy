@@ -377,12 +377,9 @@ async function saveSettings(){
   for(const key of ["commission_book_course","commission_digital_product"]){
    if(!validPct(Number(values[key])))throw new Error(key+" must be between 0 and 100.");
   }
-  for(const input of inputs){
-   const key=input.dataset.settingKey;if(key==="gateway_fee_deduction_source")continue;
-   const {error}=await supabase.from("app_settings").update({value:values[key],updated_at:new Date().toISOString()}).eq("key",key);
-   if(error)throw error;
-  }
-  status("settingsStatus",shortsUnset?"Settings saved. Shorts ad monetization is still disabled until a split is set.":"Settings saved. New transactions will use the saved rates.");
+  const {error:saveError}=await supabase.rpc("admin_update_monetization_settings",{p_settings:values});
+  if(saveError)throw saveError;
+  status("settingsStatus",shortsUnset?"Settings saved atomically. Shorts ad monetization is still disabled until a split is set.":"Settings saved atomically. New transactions will use the saved rates.");
   await loadSettings();
  }catch(e){status("settingsStatus","Could not save settings: "+e.message)}
 }
