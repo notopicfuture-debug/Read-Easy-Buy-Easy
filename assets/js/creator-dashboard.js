@@ -1,5 +1,4 @@
-import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
-const supabase=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+import { supabase } from "./shared/supabase.js";
 const el=id=>document.getElementById(id);const fmt=n=>Number(n||0).toLocaleString();
 el("creatorBackLink")?.addEventListener("click",event=>{
  event.preventDefault();
