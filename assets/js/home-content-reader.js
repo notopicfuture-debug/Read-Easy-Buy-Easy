@@ -11,7 +11,7 @@ const items=[
 // One unified Home feed: Books, Courses and Digital Products appear together.
 items.sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
 const mixed=items.slice();
-function makeThumb(item){const kind=item.bundleRole==="course"||item.bookBundle?"BOOK + COURSE":item.type.toUpperCase();return '<div class="thumb" style="--c1:'+item.colors[0]+';--c2:'+item.colors[1]+'"><span class="kind">'+(item.isDemo?"DEMO · ":"")+kind+'</span><span class="thumb-icon" aria-hidden="true">'+item.icon+'</span></div>'}
+function makeThumb(item){const kind=item.bundleRole==="course"||item.bookBundle?"BOOK + COURSE":String(item.type||"Content").toUpperCase();const colors=Array.isArray(item.colors)?item.colors:["#174d68","#273a78"];const icon=item.icon|| (item.type==="Book"?"📘":item.type==="Course"?"🎓":item.type==="Digital Product"?"💎":"▶️");return '<div class="thumb" style="--c1:'+colors[0]+';--c2:'+(colors[1]||colors[0])+'"><span class="kind">'+(item.isDemo?"DEMO · ":"")+kind+'</span><span class="thumb-icon" aria-hidden="true">'+icon+'</span></div>'}
 const feed=document.getElementById("homeFeed");
 mixed.forEach(item=>{
  const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
