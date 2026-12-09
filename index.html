@@ -1047,6 +1047,11 @@ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
  .detail-overlay.open>.detail{padding-left:clamp(28px,3vw,72px)!important;padding-right:clamp(28px,3vw,72px)!important}
 }
 </style>
+<style id="reb-upload-hidden-state-fix">
+#sellerCurrencySection[hidden],#bookFields[hidden],#courseFields[hidden],#videoFields[hidden],#digitalFields[hidden],
+#standaloneCoursePriceField[hidden],#bookCourseFreeNote[hidden],#uploadScheduledAtField[hidden],
+#digitalInventoryQuantityField[hidden]{display:none!important}
+</style>
 </head>
 <body class="home-screen">
 <header id="rebSiteHeader"><div class="logo" aria-label="Read Easy Buy Easy">
@@ -1487,14 +1492,17 @@ document.getElementById("closeUploadCategoryBar").addEventListener("click",close
 uploadOverlay.addEventListener("click",e=>{if(e.target===uploadOverlay)closeUpload();});
 const MAX_CONTENT_FILE_BYTES=5*1024*1024*1024;
 function fileAsDataUrl(file){return new Promise((resolve,reject)=>{if(!file){resolve("");return;}if(!file.type.startsWith("image/")){reject(new Error("Please select an image file."));return;}if(file.size>2*1024*1024){reject(new Error("Thumbnail must be 2 MB or smaller."));return;}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read thumbnail."));reader.readAsDataURL(file);});}
-function getSellerPriceSettings(){
+function getSellerPriceSettings(required=false){
  const raw=document.getElementById("sellerCurrency")?.value||"";
  const [country,currency]=raw.split(":");
- if(!country||!currency)throw new Error("Please select your country and original price currency.");
+ if(!country||!currency){
+  if(required)throw new Error("Select your country and currency to publish paid content.");
+  return {seller_country_code:null,seller_currency:null};
+ }
  return {seller_country_code:country,seller_currency:currency};
 }
 function attachSellerPrice(item,amount,paid){
- const settings=getSellerPriceSettings();
+ const settings=getSellerPriceSettings(!!paid);
  item.seller_country_code=settings.seller_country_code;
  item.seller_currency=settings.seller_currency;
  item.seller_price_amount=paid?Number(amount):0;
@@ -1517,33 +1525,33 @@ uploadForm.addEventListener("submit",async e=>{
   const bundleId=uploadKind==="both"?crypto.randomUUID():null;
   if(uploadKind==="book"||uploadKind==="both"){
    const title=document.getElementById("bookTitle").value.trim(),desc=document.getElementById("bookDesc").value.trim(),language=document.getElementById("bookLanguage").value,author=document.getElementById("bookAuthor").value.trim(),category=document.getElementById("bookCategory").value;
-   if(!title||!desc||!language||!category)throw new Error("Please complete the book name, description, language and category.");
-   const thumbFile=document.getElementById("bookThumb").files[0];if(!thumbFile)throw new Error("Please upload a book thumbnail.");const thumb=await fileAsDataUrl(thumbFile);
+   if(!title)throw new Error("Please enter a book name.");
+   const thumbFile=document.getElementById("bookThumb").files[0];const thumb=thumbFile?await fileAsDataUrl(thumbFile):"";
    const pdfFile=document.getElementById("bookPdf").files[0];if(!pdfFile||pdfFile.type!=="application/pdf"&&!pdfFile.name.toLowerCase().endsWith(".pdf"))throw new Error("Please upload the book as a PDF file.");if(pdfFile.size>MAX_CONTENT_FILE_BYTES)throw new Error("Book PDF must be 5 GB or smaller.");
    const bookPrice=document.getElementById("bookPrice").value,bookAmount=document.getElementById("bookAmount").value;if(bookPrice==="Paid"&&!(Number(bookAmount)>0))throw new Error("Enter a valid book price.");
    const book=attachSellerPrice(newUploadItem("Book",title,desc,bookPrice==="Paid"?"Paid · "+bookAmount:bookPrice,thumb,language,author,category),bookAmount,bookPrice==="Paid");book.pdfId="book-pdf-"+Date.now()+"-"+Math.random().toString(36).slice(2);book.pdfName=pdfFile.name;book.pdfFile=pdfFile;book.bundleId=bundleId;book.bundleRole=uploadKind==="both"?"book":null;book.pdfUrl=URL.createObjectURL(pdfFile);additions.push(book);
   }
   if(uploadKind==="course"||uploadKind==="both"){
    const title=document.getElementById("courseTitle").value.trim(),desc=document.getElementById("courseDesc").value.trim();
-   if(!title||!desc)throw new Error("Please complete the course title and description.");
-   const thumbFile=document.getElementById("courseThumb").files[0];if(!thumbFile)throw new Error("Please upload a course thumbnail.");const thumb=await fileAsDataUrl(thumbFile);
-   const category=document.getElementById("courseCategory").value;if(!category)throw new Error("Please select a course category.");
+   if(!title)throw new Error("Please enter a course title.");
+   const thumbFile=document.getElementById("courseThumb").files[0];const thumb=thumbFile?await fileAsDataUrl(thumbFile):"";
+   const category=document.getElementById("courseCategory").value||"Other";
    const coursePrice="Free",courseAmount="";
    const course=attachSellerPrice(newUploadItem("Course",title,desc,"Free",thumb,"","",category),"",false);course.bookBundle=uploadKind==="both";course.bundleId=bundleId;course.bundleRole=uploadKind==="both"?"course":null;const lesson=document.getElementById("courseVideo").files[0];if(!lesson||!lesson.type.startsWith("video/"))throw new Error("Please upload at least one valid course video.");if(lesson.size>MAX_CONTENT_FILE_BYTES)throw new Error("Course video must be 5 GB or smaller.");course.videoId="course-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);course.videoUrl=URL.createObjectURL(lesson);course.videoFile=lesson;additions.push(course);
   }
   if(uploadKind==="video"||uploadKind==="short"){
    const title=document.getElementById("videoTitle").value.trim(),desc=document.getElementById("videoDesc").value.trim(),category=document.getElementById("videoCategory").value,videoFile=document.getElementById("videoFile").files[0];
-   if(!title||!desc||!category)throw new Error("Please complete the video title, description and category.");
+   if(!title)throw new Error("Please enter a video title.");
    if(!videoFile||!videoFile.type.startsWith("video/"))throw new Error("Please select a valid video file.");
    if(videoFile.size>MAX_CONTENT_FILE_BYTES)throw new Error("Video must be 5 GB or smaller.");
-   const thumbFile=document.getElementById("videoThumb").files[0];if(!thumbFile)throw new Error("Please upload a video thumbnail.");const thumb=await fileAsDataUrl(thumbFile);
-   const item=newUploadItem(uploadKind==="short"?"Short":"Video",title,desc,"Free",thumb,"","",category);item.videoFile=videoFile;additions.push(item);
+   const thumbFile=document.getElementById("videoThumb").files[0];const thumb=thumbFile?await fileAsDataUrl(thumbFile):"";
+   const item=newUploadItem(uploadKind==="short"?"Short":"Video",title,desc,"Free",thumb,"","",category||"Other");item.videoFile=videoFile;additions.push(item);
   }
   if(uploadKind==="digital"){
    const title=document.getElementById("digitalTitle").value.trim(),desc=document.getElementById("digitalDesc").value.trim(),category=document.getElementById("digitalCategory").value;
-   if(!title||!desc||!category)throw new Error("Please complete the product name, description and category.");
+   if(!title)throw new Error("Please enter a product name.");
    const digitalAmount=document.getElementById("digitalAmount").value;if(!(Number(digitalAmount)>0))throw new Error("Enter a valid product price.");
-   const thumbFile=document.getElementById("digitalThumb").files[0];if(!thumbFile)throw new Error("Please upload a product thumbnail.");const thumb=await fileAsDataUrl(thumbFile);
+   const thumbFile=document.getElementById("digitalThumb").files[0];const thumb=thumbFile?await fileAsDataUrl(thumbFile):"";
     const product=attachSellerPrice(newUploadItem("Digital Product",title,desc,"Paid · "+digitalAmount,thumb,"","",category),digitalAmount,true);
    const inventoryMode=document.getElementById("digitalInventoryMode").value;
    const inventoryQuantity=inventoryMode==="exclusive"?1:inventoryMode==="limited"?Number(document.getElementById("digitalInventoryQuantity").value):null;
@@ -3019,27 +3027,34 @@ html body.upload-category-open>header#rebSiteHeader{visibility:hidden!important;
   lastY=Math.max(0,window.scrollY||window.pageYOffset||0);
   show();
  };
- window.addEventListener("scroll",()=>{
-  const y=Math.max(0,window.scrollY||window.pageYOffset||0);
-  if(blocked()){show();lastY=y;return;}
-  const delta=y-lastY;
+ const onAnyScroll=event=>{
+  if(blocked()){show();lastY=Math.max(0,window.scrollY||window.pageYOffset||0);return;}
+  const target=event.target;
+  const y=target===document||target===document.documentElement||target===document.body
+   ?Math.max(0,window.scrollY||window.pageYOffset||0)
+   :Math.max(0,Number(target?.scrollTop)||0);
+  const previous=target===document||target===document.documentElement||target===document.body?lastY:(target.__rebHeaderLastScrollTop||y);
+  const delta=y-previous;
   if(y<=24)show();
-  else if(delta>=2)hide();
-  else if(delta<=-2)show();
+  else if(delta>0.5)hide();
+  else if(delta< -0.5)show();
+  if(target&&target!==document&&target!==document.documentElement&&target!==document.body)target.__rebHeaderLastScrollTop=y;
   lastY=y;
- },{passive:true});
- /* Reveal from the first small downward finger movement, even near the page bottom. */
- window.addEventListener("touchstart",event=>{
+ };
+ window.addEventListener("scroll",onAnyScroll,{passive:true});
+ document.addEventListener("scroll",onAnyScroll,{passive:true,capture:true});
+ /* Detect the user's finger direction at document level so nested feed scrollers work too. */
+ document.addEventListener("touchstart",event=>{
   if(event.touches.length===1&&!blocked())touchStartY=event.touches[0].clientY;
   else touchStartY=null;
- },{passive:true});
- window.addEventListener("touchmove",event=>{
+ },{passive:true,capture:true});
+ document.addEventListener("touchmove",event=>{
   if(touchStartY===null||blocked()||event.touches.length!==1)return;
   const delta=event.touches[0].clientY-touchStartY;
-  if(delta>=4){show();touchStartY=event.touches[0].clientY;}
+  if(delta>=2){show();touchStartY=event.touches[0].clientY;}
   else if(delta<=-8){hide();touchStartY=event.touches[0].clientY;}
- },{passive:true});
- window.addEventListener("touchend",()=>{touchStartY=null;},{passive:true});
+ },{passive:true,capture:true});
+ document.addEventListener("touchend",()=>{touchStartY=null;},{passive:true,capture:true});
  window.addEventListener("pageshow",resetAndShow);
  window.addEventListener("popstate",resetAndShow);
  window.addEventListener("reb:open-upload",show);
