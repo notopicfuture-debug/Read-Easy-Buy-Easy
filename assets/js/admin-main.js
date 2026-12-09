@@ -1,5 +1,4 @@
-import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
-const supabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM");
+import { supabase } from "./shared/supabase.js";
 const $=id=>document.getElementById(id);
 
 // Theme switch: light is the default; the selection is remembered on this device.
