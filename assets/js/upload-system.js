@@ -221,3 +221,7 @@ uploadForm.addEventListener("submit",async e=>{
   msg.textContent="Content published successfully.";setTimeout(closeUpload,1600);
  }catch(err){msg.textContent=err.message||"Could not publish. Please try again.";}
 });
+
+
+// Public bridge for the authenticated upload entry module.
+window.rebOpenUpload=()=>openUpload();
