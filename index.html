@@ -913,6 +913,12 @@ body[data-theme="light"] .upload-field label,body[data-theme="light"] .upload-di
 body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff!important;border-color:#dbe5f3!important}
 
 
+
+/* Upload publishing controls */
+#uploadPublishingSettings{margin:10px 0}
+#uploadScheduledAtField[hidden]{display:none!important}
+#uploadPublishingSettings .upload-field{margin:10px 0}
+#uploadPublishingSettings small{color:#9fb1c8;font-size:11px;line-height:1.45}
 /* Upload Design 01 — shared compact creator layout */
 .upload-dialog{width:min(760px,100%);max-height:100dvh;height:100%;padding:10px 10px 104px;overflow:auto}
 .upload-overlay.open{align-items:stretch;padding:0 10px}
@@ -1148,6 +1154,16 @@ body>header#rebSiteHeader{position:sticky!important;top:0!important;z-index:1300
     <h3>Seller pricing currency</h3>
     <div class="upload-field"><label for="sellerCurrency">Your country and original price currency</label><select id="sellerCurrency" required><option value="">Select your country/currency</option><option value="BD:BDT">Bangladesh · BDT</option><option value="IN:INR">India · INR</option><option value="PK:PKR">Pakistan · PKR</option><option value="LK:LKR">Sri Lanka · LKR</option><option value="NP:NPR">Nepal · NPR</option><option value="US:USD">United States · USD</option><option value="GB:GBP">United Kingdom · GBP</option><option value="EU:EUR">Eurozone · EUR</option><option value="CA:CAD">Canada · CAD</option><option value="AU:AUD">Australia · AUD</option><option value="AE:AED">United Arab Emirates · AED</option><option value="SA:SAR">Saudi Arabia · SAR</option><option value="SG:SGD">Singapore · SGD</option><option value="MY:MYR">Malaysia · MYR</option><option value="ID:IDR">Indonesia · IDR</option><option value="NG:NGN">Nigeria · NGN</option><option value="ZA:ZAR">South Africa · ZAR</option><option value="BR:BRL">Brazil · BRL</option><option value="JP:JPY">Japan · JPY</option><option value="TR:TRY">Türkiye · TRY</option></select><small style="color:#9fb1c8">Paid content will be priced in this currency. You can change it for future uploads.</small></div>
    </div>
+
+   <details class="upload-extra-details" id="uploadPublishingSettings">
+    <summary>Privacy, Schedule &amp; Location</summary>
+    <div class="upload-extra-content">
+     <div class="upload-field"><label for="uploadVisibility">Who can see this content?</label><select id="uploadVisibility" name="uploadVisibility"><option value="public" selected>Public — everyone can view</option><option value="private">Private — only you can view</option></select></div>
+     <div class="upload-field"><label for="uploadScheduleMode">When should it be published?</label><select id="uploadScheduleMode" name="uploadScheduleMode"><option value="now" selected>Publish now</option><option value="scheduled">Schedule for later</option></select></div>
+     <div class="upload-field" id="uploadScheduledAtField" hidden><label for="uploadScheduledAt">Publish date and time</label><input id="uploadScheduledAt" name="uploadScheduledAt" type="datetime-local"><small>Scheduled publishing runs automatically after the selected time, once the database migration is applied.</small></div>
+     <div class="upload-field"><label for="uploadLocation">Location (optional)</label><input id="uploadLocation" name="uploadLocation" type="text" maxlength="160" placeholder="Add a city, place or location"></div>
+    </div>
+   </details>
    <div id="bookFields" class="upload-section" hidden>
     <h3>📚 Book details</h3>
     <div class="upload-field"><label for="bookTitle">Book name</label><input id="bookTitle" name="bookTitle" maxlength="120" placeholder="Enter book name"></div>
@@ -1406,6 +1422,22 @@ function prepareCompactUploadLayout(kind){
  });
 }
 
+
+const uploadVisibility=document.getElementById("uploadVisibility");
+const uploadScheduleMode=document.getElementById("uploadScheduleMode");
+const uploadScheduledAt=document.getElementById("uploadScheduledAt");
+const uploadScheduledAtField=document.getElementById("uploadScheduledAtField");
+function syncUploadScheduleControls(){
+ const isPrivate=uploadVisibility.value==="private";
+ if(isPrivate&&uploadScheduleMode.value==="scheduled")uploadScheduleMode.value="now";
+ uploadScheduleMode.disabled=isPrivate;
+ uploadScheduledAtField.hidden=isPrivate||uploadScheduleMode.value!=="scheduled";
+ uploadScheduledAt.disabled=isPrivate||uploadScheduleMode.value!=="scheduled";
+ uploadScheduledAt.required=!isPrivate&&uploadScheduleMode.value==="scheduled";
+}
+uploadVisibility.addEventListener("change",syncUploadScheduleControls);
+uploadScheduleMode.addEventListener("change",syncUploadScheduleControls);
+syncUploadScheduleControls();
 function updateAds(priceId,noteId,amountId){const paid=document.getElementById(priceId).value==="Paid";document.getElementById(noteId).textContent=paid?"No Ads":"Available Ads Earning";if(amountId){const amount=document.getElementById(amountId);amount.hidden=!paid;amount.required=paid;}}
 document.getElementById("bookPrice").addEventListener("change",()=>updateAds("bookPrice","bookAds","bookAmount"));
 document.getElementById("coursePrice").addEventListener("change",()=>{document.getElementById("coursePrice").value="Free";updateAds("coursePrice","courseAds","courseAmount");document.getElementById("courseVideoAds").textContent="Free Video · Available Ads Earning";});
@@ -1498,6 +1530,19 @@ uploadForm.addEventListener("submit",async e=>{
    if(videoFile){if(!videoFile.type.startsWith("video/"))throw new Error("Please select a valid video file.");if(videoFile.size>MAX_CONTENT_FILE_BYTES)throw new Error("Product video must be 5 GB or smaller.");product.videoId="product-video-"+Date.now()+"-"+Math.random().toString(36).slice(2);product.videoUrl=URL.createObjectURL(videoFile);product.videoFile=videoFile;}
    additions.push(product);
   }
+
+  const visibility=uploadVisibility.value==="private"?"private":"public";
+  const scheduleMode=visibility==="public"&&uploadScheduleMode.value==="scheduled"?"scheduled":"now";
+  let scheduledPublishAt=null;
+  if(scheduleMode==="scheduled"){
+   if(!uploadScheduledAt.value)throw new Error("Please choose a date and time for scheduled publishing.");
+   const selectedTime=new Date(uploadScheduledAt.value);
+   if(Number.isNaN(selectedTime.getTime())||selectedTime.getTime()<=Date.now())throw new Error("Scheduled publishing time must be in the future.");
+   scheduledPublishAt=selectedTime.toISOString();
+  }
+  const locationName=document.getElementById("uploadLocation").value.trim();
+  additions.forEach(item=>{item.visibility=visibility;item.scheduleMode=scheduleMode;item.scheduledPublishAt=scheduledPublishAt;item.locationName=locationName;});
+
   msg.textContent="Uploading files securely and publishing…";
   if(typeof window.rebPublishItems!=="function")throw new Error("The secure upload service is still starting. Please try again in a moment.");
   const result=await window.rebPublishItems(additions);
