@@ -121,3 +121,64 @@ test('upload forms require only their own core content and paid pricing currency
   await expect(page.locator('#sellerCurrencySection')).toHaveJSProperty('hidden', false);
   await expect(page.locator('#sellerCurrency')).toHaveJSProperty('required', true);
 });
+
+
+test('the profile and search header stays pinned while scrolling', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const header = page.locator('#rebSiteHeader');
+  await expect(header).toBeVisible();
+  await expect(header).toHaveCSS('position', 'fixed');
+  await page.evaluate(() => window.scrollTo(0, 700));
+  await expect.poll(async () => header.evaluate(node => Math.round(node.getBoundingClientRect().top))).toBe(0);
+});
+
+test('combined book and course uses one shared thumbnail and both upload tiles', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await openUploadCategoriesForUiTest(page);
+  await page.locator('#uploadOptions [data-kind="both"]').click();
+  await expect(page.locator('#bookPdf').locator('xpath=ancestor::div[contains(@class,"upload-field")]').locator('.upload-file-picker-button')).toBeVisible();
+  await expect(page.locator('#courseVideo').locator('xpath=ancestor::div[contains(@class,"upload-field")]').locator('.upload-file-picker-button')).toBeVisible();
+  await expect(page.locator('#bookThumb').locator('xpath=ancestor::div[contains(@class,"upload-field")]').locator('.upload-file-picker-button')).toBeVisible();
+  await expect(page.locator('#courseThumb').locator('xpath=ancestor::div[contains(@class,"upload-field")]')).toBeHidden();
+});
+
+test('digital product upload has product, thumbnail and optional video tiles', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await openUploadCategoriesForUiTest(page);
+  await page.locator('#uploadOptions [data-kind="digital"]').click();
+  for (const id of ['digitalFile', 'digitalThumb', 'digitalVideo']) {
+    await expect(page.locator('#' + id).locator('xpath=ancestor::div[contains(@class,"upload-field")]').locator('.upload-file-picker-button')).toBeVisible();
+  }
+  await expect(page.locator('#uploadForm .upload-actions .publish')).toBeVisible();
+  await expect(page.locator('#uploadForm .upload-actions #backUploadOptions')).toBeVisible();
+});
+
+test('combined detail view offers book and course choices', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => window.rebShowDetails({
+    type: 'Course', title: 'Sample Book + Course', desc: 'Sample combined listing',
+    creator: 'Test creator', price: 'Free', bundleBookTitle: 'Sample Book',
+    pdfUrl: 'https://example.com/sample.pdf',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
+  }));
+  await expect(page.locator('#detailContentChoices button')).toHaveCount(2);
+  await expect(page.locator('#detailContentChoices')).toContainText('Book');
+  await expect(page.locator('#detailContentChoices')).toContainText('Course');
+  await page.locator('#detailContentChoices [data-choice="course"]').click();
+  await expect(page.locator('#detailMediaStage video')).toBeVisible();
+});
+
+test('product with promo video offers separate product and video choices', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => window.rebShowDetails({
+    type: 'Digital Product', title: 'Sample Product', desc: 'Sample product with video',
+    creator: 'Test creator', price: 'Paid · 10 USD', fileUrl: 'https://example.com/product.zip',
+    fileName: 'product.zip',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
+  }));
+  await expect(page.locator('#detailContentChoices button')).toHaveCount(2);
+  await expect(page.locator('#detailContentChoices')).toContainText('Product');
+  await expect(page.locator('#detailContentChoices')).toContainText('Video');
+  await page.locator('#detailContentChoices [data-choice="product"]').click();
+  await expect(page.locator('#detailMediaStage a')).toContainText('product.zip');
+});
