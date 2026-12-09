@@ -73,5 +73,6 @@
 - Completed: consolidated duplicate viewport CSS and duplicate theme-toggle scripts.
 - Completed: consolidated Supabase client initialization into one shared module.
 - Completed: split the Home remote social-feed module into publishing, post rendering/social actions, Shorts, and remote-feed loading modules with shared auth state and explicit classic-script bridges.
-- Remaining: review feature-level state ownership and run the full mobile/desktop browser suite after the module split.
+- Remaining: review feature-level state ownership and keep the full mobile/desktop browser suite green after the module split.
+- Browser-test follow-up: the upload-form test now checks whether Additional Details is already expanded before clicking it again, because the disclosure state persists when switching between upload types.
 - No database migrations or data were changed by this frontend refactor.
