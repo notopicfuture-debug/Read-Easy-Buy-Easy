@@ -260,3 +260,10 @@ window.addEventListener("popstate",event=>{
   },160);
  },{passive:true});
 
+
+
+// Explicit read-only bridge for ES modules that need the current Home filter state.
+window.rebGetHomeFeedState=()=>({
+ activeFeedFilter,activeBookCategory,bookSearchTerm,activeCourseCategory,courseSearchTerm,
+ activeDigitalCategory,digitalSearchTerm,activeVideoCategory,videoSearchTerm,activeShortCategory,shortSearchTerm
+});
