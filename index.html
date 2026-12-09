@@ -1776,6 +1776,7 @@ async function publishItems(items){
  };
  const uploadAsset=async(postId,contentId,file,role,isPaid=false,thumbnail=false)=>{
   if(!file)return null;
+  if(file.size>50*1024*1024)throw new Error("This Supabase project is currently on the Free plan, whose global upload limit is 50 MB per file. The app is prepared for 5 GB uploads, but Supabase Pro and a 5 GB global Storage limit are required before files larger than 50 MB can upload.");
   const bucket=isPaid?"paid-content":thumbnail?"public-thumbnails":"creator-media";
   const ext=extFor(file),id=crypto.randomUUID();
   const path=isPaid?socialUser.id+"/"+contentId+"/"+role+"-"+id+"."+ext:
