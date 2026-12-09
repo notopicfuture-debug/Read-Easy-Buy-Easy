@@ -932,7 +932,7 @@ body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff
 </style>
 </head>
 <body class="home-screen">
-<header><div class="logo" aria-label="Read Easy Buy Easy"><span class="logo-icon" aria-hidden="true">📚</span><span class="brand-full-name">Read Easy. <span class="logo-accent">Buy Easy.</span></span><button id="authOpenButton" class="auth-open" type="button">Sign in</button><a id="rebProfileShortcut" href="profile.html" aria-label="Open profile">👤 Profile</a></div></header>
+<header><div class="logo" aria-label="Read Easy Buy Easy"><span class="logo-icon" aria-hidden="true">📚</span><span class="brand-full-name">Read Easy. <span class="logo-accent">Buy Easy.</span></span><button id="authOpenButton" class="auth-open" type="button">Sign in</button><a id="rebProfileShortcut" href="profile.html" aria-label="Open profile"><span class="profile-fallback">👤</span></a></div></header>
 <button id="rebQuickUpload" type="button" aria-label="Open upload options">＋ <span>Upload</span></button>
 
 <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -2460,5 +2460,65 @@ nav.radial-nav .radial-item .label{font-size:clamp(7px,2.15vw,10px)!important;wh
 })();
 </script>
 
+<style id="reb-top-controls-and-seven-tabs">
+#rebProfileShortcut{position:fixed!important;top:10px!important;left:10px!important;right:auto!important;z-index:1305!important;width:42px!important;height:42px!important;padding:3px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#ffffff20!important;border:1px solid #d7eeff88!important;box-shadow:0 5px 18px #0007!important;overflow:hidden!important;text-decoration:none!important}
+#rebProfileShortcut img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;filter:none!important}
+#rebProfileShortcut .profile-fallback{font-size:22px;line-height:1}
+#authOpenButton{display:none!important}
+.logo{padding-left:0!important;padding-right:0!important;min-height:52px!important}
+.logo-icon,.brand-full-name{font-size:clamp(15px,3.5vw,21px)!important}
+#globalSearchShell{position:fixed!important;top:10px!important;right:10px!important;z-index:1304!important;width:46px!important;max-width:none!important;margin:0!important;padding:3px!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;transition:opacity .18s ease,transform .18s ease,visibility .18s ease!important}
+#globalSearchForm{height:42px!important;display:flex!important;justify-content:flex-end!important;gap:7px!important}
+#globalSearchForm input{display:none!important;min-width:0!important;width:0!important;padding:0!important;border:0!important}
+#globalSearchForm button{width:42px!important;height:42px!important;min-width:42px!important;padding:0!important;border-radius:50%!important;font-size:0!important;display:grid!important;place-items:center!important;background:linear-gradient(135deg,#5be8d7,#6aa8ff 62%,#a78bfa)!important;color:#071629!important;border:1px solid #e2ffff!important;box-shadow:0 5px 18px #0008!important}
+#globalSearchForm button:after{content:"⌕";font-size:27px;font-weight:900;line-height:1}
+#globalSearchShell.search-expanded{width:min(560px,calc(100vw - 68px))!important;padding:5px!important;border-radius:16px!important;background:#101b30f5!important;border:1px solid #c8e8ff66!important;box-shadow:0 10px 28px #0009!important}
+#globalSearchShell.search-expanded #globalSearchForm{justify-content:stretch}
+#globalSearchShell.search-expanded #globalSearchForm input{display:block!important;flex:1!important;width:auto!important;padding:9px 11px!important;border:1px solid #b9dcff50!important;border-radius:12px!important;font-size:14px!important}
+#globalSearchShell.search-expanded #globalSearchForm button{flex:0 0 42px!important}
+body.is-scrolling #rebProfileShortcut,body.is-scrolling #globalSearchShell,body.detail-open #rebProfileShortcut,body.detail-open #globalSearchShell,body.shorts-open #rebProfileShortcut,body.shorts-open #globalSearchShell,body.upload-modal-open #rebProfileShortcut,body.upload-modal-open #globalSearchShell{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(-18px)!important}
+#bookTools.open,#courseTools.open,#digitalTools.open,#videoTools.open{position:sticky!important;top:60px!important;z-index:58!important;margin-top:0!important;transform:translateY(0)!important}
+body.is-scrolling #bookTools.open,body.is-scrolling #courseTools.open,body.is-scrolling #digitalTools.open,body.is-scrolling #videoTools.open{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(-12px)!important}
+nav.radial-nav .radial-items{display:flex!important;justify-content:space-around!important;align-items:center!important;gap:2px!important;overflow-x:auto!important;overflow-y:hidden!important}
+nav.radial-nav .radial-item[data-label="Upload"],nav.radial-nav .radial-item[data-label="Profile"]{display:none!important}
+nav.radial-nav .radial-item[data-label="Book + Course"]{display:flex!important}
+nav.radial-nav .radial-item{flex:1 0 0!important;width:auto!important;min-width:0!important;height:62px!important;min-height:62px!important;padding:4px 1px!important}
+nav.radial-nav .radial-item .label{font-size:clamp(7px,1.9vw,10px)!important;white-space:normal!important;line-height:1.05!important}
+#shortsViewer .shorts-top-search{left:auto!important;right:10px!important;width:auto!important;padding:calc(env(safe-area-inset-top) + 9px) 0 8px!important;background:transparent!important}
+#shortsViewer .shorts-top-search form{width:40px;height:40px;justify-content:flex-end}
+#shortsViewer .shorts-top-search input{display:none!important;width:0!important;min-width:0!important;padding:0!important;border:0!important}
+#shortsViewer .shorts-top-search button{width:40px!important;height:40px!important;padding:0!important;border-radius:50%!important;background:#111b!important;border:1px solid #ffffff55!important;font-size:18px!important}
+#shortsViewer .shorts-top-search.search-expanded{left:10px!important;right:58px!important;width:auto!important;padding:calc(env(safe-area-inset-top) + 9px) 0 8px!important}
+#shortsViewer .shorts-top-search.search-expanded form{width:100%}
+#shortsViewer .shorts-top-search.search-expanded input{display:block!important;flex:1!important;width:auto!important;padding:9px 12px!important;border:1px solid #ffffff55!important;border-radius:22px!important}
+@media(max-width:420px){#rebProfileShortcut{top:8px!important;left:8px!important;width:39px!important;height:39px!important}#globalSearchShell{top:8px!important;right:8px!important}.logo{min-height:48px!important}nav.radial-nav .radial-item .label{font-size:7px!important}}
+</style>
+<script id="reb-top-controls-behavior">
+(function(){
+ const profile=document.getElementById("rebProfileShortcut");
+ if(profile&&!profile.querySelector("img")){profile.replaceChildren();const f=document.createElement("span");f.className="profile-fallback";f.textContent="👤";profile.append(f);}
+ const searchShell=document.getElementById("globalSearchShell"),searchForm=document.getElementById("globalSearchForm"),searchInput=document.getElementById("globalSearchInput"),searchButton=searchForm?.querySelector("button");
+ if(searchButton){searchButton.setAttribute("aria-label","Open search");searchButton.textContent="";}
+ searchForm?.addEventListener("submit",()=>{searchShell?.classList.remove("search-expanded");searchInput?.setAttribute("aria-hidden","true");searchButton?.setAttribute("aria-expanded","false");});
+ const shortsSearch=document.querySelector("#shortsViewer .shorts-top-search"),shortsForm=document.getElementById("shortsSearchForm"),shortsInput=document.getElementById("shortsSearchInput");
+ shortsForm?.addEventListener("submit",event=>{if(!shortsSearch.classList.contains("search-expanded")){event.preventDefault();event.stopImmediatePropagation();shortsSearch.classList.add("search-expanded");shortsInput?.focus();}},true);
+ window.addEventListener("reb:profile-avatar",event=>{
+  if(!profile)return;const url=String(event.detail?.url||"");profile.replaceChildren();
+  if(url){const img=document.createElement("img");img.src=url;img.alt="Profile";img.referrerPolicy="no-referrer";img.onerror=()=>{profile.replaceChildren();const f=document.createElement("span");f.className="profile-fallback";f.textContent="👤";profile.append(f);};profile.append(img);}
+  else{const f=document.createElement("span");f.className="profile-fallback";f.textContent="👤";profile.append(f);}
+ });
+})();
+</script>
+<script type="module" id="reb-profile-avatar-loader">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const client=window.rebSupabase||(window.rebSupabase=createClient("https://hnqwdyrhhqgxcqjmgfoh.supabase.co","sb_publishable_WaqdbyKHBe7B9PP-Nkef4w_sniIovAM",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
+async function setAvatar(user){
+ let url=user?.user_metadata?.avatar_url||user?.user_metadata?.picture||user?.identities?.[0]?.identity_data?.avatar_url||"";
+ if(user&&!url){try{const {data}=await client.from("profiles").select("avatar_url").eq("id",user.id).maybeSingle();url=data?.avatar_url||"";}catch(e){console.warn("Profile photo unavailable:",e.message);}}
+ window.dispatchEvent(new CustomEvent("reb:profile-avatar",{detail:{url}}));
+}
+const {data:{session}}=await client.auth.getSession();await setAvatar(session?.user||null);
+client.auth.onAuthStateChange((_event,next)=>{void setAvatar(next?.user||null);});
+</script>
 </body>
 </html>
