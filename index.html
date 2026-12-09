@@ -1490,7 +1490,7 @@ const radialNav=document.getElementById("mainRadialNav"),radialToggle=document.g
   const saved=navScreenStates[label];
   /* Restore each section's own scroll position after its filtered feed has rendered. */
   if(saved&&Number.isFinite(saved.scrollY)){
-   requestAnimationFrame(()=>{window.scrollTo({top:saved.scrollY,left:0,behavior:"instant"});});
+   requestAnimationFrame(()=>window.scrollTo(0,saved.scrollY));
   }
  }
  const initialNavState={rebNav:"Home"};
