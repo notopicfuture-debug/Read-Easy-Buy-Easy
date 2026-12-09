@@ -32,6 +32,7 @@ function chooseUpload(kind){
  const uploadIntroText={both:"Complete the book and course details below.",video:"Upload a standard video to your Video feed.",short:"Upload a short video to your Shorts feed."};
  document.getElementById("uploadIntro").textContent=uploadIntroText[kind]||"Add the details for your content.";
  prepareCompactUploadLayout(kind);
+ if(kind==="short")document.getElementById("uploadIntro").textContent="Upload a short video to your Shorts feed.";
  document.getElementById("uploadMessage").textContent="";
 }
 
