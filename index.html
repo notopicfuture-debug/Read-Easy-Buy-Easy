@@ -1880,7 +1880,7 @@ async function deleteOwnPost(post){
  if(postDeleteError)throw postDeleteError;if(!deletedPost)throw new Error("Delete was not permitted. Please sign in again and retry.");
  const buckets=new Map();
  for(const file of fileRows||[]){if(!file.bucket_id||!file.storage_path)continue;if(!buckets.has(file.bucket_id))buckets.set(file.bucket_id,[]);buckets.get(file.bucket_id).push(file.storage_path);}
- if(post.video_path&&!((fileRows||[]).some(file=>file.storage_path===post.video_path))){const bucket=String(post.price||"").toLowerCase().startsWith("paid")?"paid-content":"creator-media";if(!buckets.has(bucket))buckets.set(bucket,[]);buckets.get(bucket).push(post.video_path);}
+ if(post.video_path&&!((fileRows||[]).some(file=>file.storage_path===post.video_path))){const bucket=post.visibility==="private"?"private-content":String(post.price||"").toLowerCase().startsWith("paid")?"paid-content":"creator-media";if(!buckets.has(bucket))buckets.set(bucket,[]);buckets.get(bucket).push(post.video_path);}
  for(const [bucket,paths] of buckets){const {error}=await supabase.storage.from(bucket).remove([...new Set(paths)]);if(error)console.warn("Storage cleanup after deletion:",error.message);}
  return {hidden:false};
 }
@@ -1896,12 +1896,12 @@ async function publishItems(items){
   const map={"jpeg":"jpg","jpg":"jpg","png":"png","webp":"webp","pdf":"pdf","mp4":"mp4","webm":"webm","mov":"mov","m4v":"m4v","ogv":"ogv"};
   return map[name]||({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","application/pdf":"pdf","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","video/x-m4v":"m4v","video/ogg":"ogv"})[file?.type]||"bin";
  };
- const uploadAsset=async(postId,contentId,file,role,isPaid=false,thumbnail=false)=>{
+ const uploadAsset=async(postId,contentId,file,role,isPaid=false,thumbnail=false,isPrivate=false)=>{
   if(!file)return null;
   if(file.size>50*1024*1024)throw new Error("This Supabase project is currently on the Free plan, whose global upload limit is 50 MB per file. The app is prepared for 5 GB uploads, but Supabase Pro and a 5 GB global Storage limit are required before files larger than 50 MB can upload.");
-  const bucket=isPaid?"paid-content":thumbnail?"public-thumbnails":"creator-media";
+  const bucket=isPrivate?"private-content":isPaid?"paid-content":thumbnail?"public-thumbnails":"creator-media";
   const ext=extFor(file),id=crypto.randomUUID();
-  const path=isPaid?socialUser.id+"/"+contentId+"/"+role+"-"+id+"."+ext:
+  const path=(isPrivate||isPaid)?socialUser.id+"/"+contentId+"/"+role+"-"+id+"."+ext:
     thumbnail?socialUser.id+"/thumbnails/"+postId+"-"+id+"."+ext:
     socialUser.id+"/"+role+"s/"+postId+"-"+id+"."+ext;
   if(file.size>5*1024*1024*1024)throw new Error("Each uploaded file must be 5 GB or smaller.");
@@ -1931,13 +1931,14 @@ async function publishItems(items){
    file_size_bytes:file.size||0,file_role:role,is_downloadable:["book_pdf","course_material","digital_product_file"].includes(role)
   }).select("id").single();
   if(recordError)throw recordError;
-  const publicUrl=isPaid?"":supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  const publicUrl=(isPaid||isPrivate)?"":supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
   return {id:record.id,bucket,path,url:publicUrl};
  };
  try{
   for(const item of items){
    const isPaidBook=item.type==="Book"&&String(item.price||"").toLowerCase().startsWith("paid");
    const isPaidProduct=item.type==="Digital Product";
+   const isPrivate=(item.visibility||"public")==="private";
    const payload={
     user_id:socialUser.id,content_type:item.type,title:item.title,description:item.desc||"",
     creator_name:socialUser.user_metadata?.full_name||socialUser.user_metadata?.name||"Creator",
@@ -1962,7 +1963,7 @@ async function publishItems(items){
     if(!thumbResponse.ok)throw new Error("Could not prepare the thumbnail image.");
     const thumbBlob=await thumbResponse.blob();
     const thumbFile=new File([thumbBlob],"thumbnail."+extFor({type:thumbBlob.type}),{type:thumbBlob.type||"image/jpeg"});
-    files.thumbnail=await uploadAsset(post.id,contentId,thumbFile,"thumbnail",false,true);
+    files.thumbnail=await uploadAsset(post.id,contentId,thumbFile,"thumbnail",false,true,isPrivate);
     const {error:updateThumbError}=await supabase.from("content_posts").update({thumbnail_data_url:files.thumbnail.url}).eq("id",post.id).eq("user_id",socialUser.id);
     if(updateThumbError)throw updateThumbError;
     const {error:updateContentThumbError}=await supabase.from("contents").update({thumbnail_path:files.thumbnail.path}).eq("id",contentId).eq("owner_id",socialUser.id);
@@ -1970,7 +1971,7 @@ async function publishItems(items){
    }
    if(item.videoFile){
     const paidVideo=item.type==="Course"&&String(item.price||"").toLowerCase().startsWith("paid");
-    const video=await uploadAsset(post.id,contentId,item.videoFile,"video",paidVideo,false);
+    const video=await uploadAsset(post.id,contentId,item.videoFile,"video",paidVideo,false,isPrivate);
     files.video=video;
     const update={video_path:video.path,video_mime_type:item.videoFile.type,video_size_bytes:item.videoFile.size};
     if(!paidVideo)update.video_url=video.url;
@@ -1984,7 +1985,7 @@ async function publishItems(items){
     files.videoRecordId=videoRow.id;
    }
    if(item.pdfFile){
-    files.bookPdf=await uploadAsset(post.id,contentId,item.pdfFile,"book_pdf",isPaidBook,false);
+    files.bookPdf=await uploadAsset(post.id,contentId,item.pdfFile,"book_pdf",isPaidBook,false,isPrivate);
     const {error:bookError}=await supabase.from("books").insert({
      content_id:contentId,owner_id:socialUser.id,pdf_file_id:files.bookPdf.id,
      language_code:item.language||null
@@ -1996,7 +1997,7 @@ async function publishItems(items){
     }
    }
    if(item.materialFile){
-    files.courseMaterial=await uploadAsset(post.id,contentId,item.materialFile,"course_material",false,false);
+    files.courseMaterial=await uploadAsset(post.id,contentId,item.materialFile,"course_material",false,false,isPrivate);
    }
    if(item.type==="Course"){
     const {data:courseRow,error:courseError}=await supabase.from("courses").insert({content_id:contentId,owner_id:socialUser.id,total_lessons:1}).select("id").single();
@@ -2009,10 +2010,10 @@ async function publishItems(items){
     if(lessonError)throw lessonError;
    }
    if(item.previewFile){
-    files.preview=await uploadAsset(post.id,contentId,item.previewFile,"free_preview",false,false);
+    files.preview=await uploadAsset(post.id,contentId,item.previewFile,"free_preview",false,false,isPrivate);
    }
    if(item.productFile){
-    files.product=await uploadAsset(post.id,contentId,item.productFile,"digital_product_file",isPaidProduct,false);
+    files.product=await uploadAsset(post.id,contentId,item.productFile,"digital_product_file",isPaidProduct,false,isPrivate);
    }
    if(item.type==="Digital Product"){
     const deliveryMode=item.productFile&&item.videoFile?"both":item.productFile?"download":"online";
@@ -2034,7 +2035,7 @@ async function publishItems(items){
   }
  }catch(error){
   console.error("Content publish failed",error);
-  for(const bucket of ["creator-media","public-thumbnails","paid-content"]){
+  for(const bucket of ["creator-media","public-thumbnails","paid-content","private-content"]){
    const paths=uploadedObjects.filter(x=>x.bucket===bucket).map(x=>x.path);
    if(paths.length){const {error:removeError}=await supabase.storage.from(bucket).remove(paths);if(removeError)console.warn("Upload rollback cleanup failed:",removeError.message);}
   }
@@ -2067,8 +2068,12 @@ async function renderPost(post){
   ]);
   liked=!!l.data;connected=!!c.data;
  }
- let playableVideoUrl=post.video_url||"";
- if(!playableVideoUrl&&post.video_path&&String(post.price||"").startsWith("Paid")){
+ let playableVideoUrl=post.visibility==="private"?"":post.video_url||"";
+ if(post.visibility==="private"&&post.video_path&&socialUser?.id===post.user_id){
+  const {data:signed,error:signedError}=await supabase.storage.from("private-content").createSignedUrl(post.video_path,900);
+  if(signedError)console.warn("Could not prepare private video:",signedError.message);
+  playableVideoUrl=signed?.signedUrl||"";
+ }else if(!playableVideoUrl&&post.video_path&&String(post.price||"").startsWith("Paid")){
   const {data:signed}=await supabase.storage.from("paid-content").createSignedUrl(post.video_path,1800);
   playableVideoUrl=signed?.signedUrl||"";
  }
@@ -2079,7 +2084,12 @@ async function renderPost(post){
   if(fileError)console.warn("Could not load content file metadata:",fileError.message);
   for(const file of fileRows||[]){
    let url="";
-   if(file.bucket_id==="paid-content"){
+   if(file.bucket_id==="private-content"){
+    if(!socialUser||socialUser.id!==post.user_id)continue;
+    const {data:signed,error:signedError}=await supabase.storage.from("private-content").createSignedUrl(file.storage_path,900);
+    if(signedError||!signed?.signedUrl)continue;
+    url=signed.signedUrl;
+   }else if(file.bucket_id==="paid-content"){
     if(!socialUser)continue;
     const {data:signed,error:signedError}=await supabase.storage.from("paid-content").createSignedUrl(file.storage_path,900);
     if(signedError||!signed?.signedUrl)continue;
@@ -2095,7 +2105,7 @@ async function renderPost(post){
  }
  // For a bundled course, load its paired book PDF so the Course tab exposes both parts.
  if(post.bundle_id&&post.bundle_role==="course"){
-  const {data:bundleBook,error:bundleBookError}=await supabase.from("content_posts").select("id,title,price").eq("bundle_id",post.bundle_id).eq("bundle_role","book").maybeSingle();
+  const {data:bundleBook,error:bundleBookError}=await supabase.from("content_posts").select("id,title,price,visibility,user_id").eq("bundle_id",post.bundle_id).eq("bundle_role","book").maybeSingle();
   if(bundleBookError)console.warn("Could not load bundled book:",bundleBookError.message);
   if(bundleBook){
    detailAssets.bundleBookTitle=bundleBook.title||"Included book";
@@ -2104,7 +2114,9 @@ async function renderPost(post){
     const {data:bookFiles}=await supabase.from("content_files").select("bucket_id,storage_path,original_filename,file_role").eq("content_id",bookContent.id).eq("file_role","book_pdf").limit(1);
     const bookFile=bookFiles?.[0];
     if(bookFile){
-     if(bookFile.bucket_id==="paid-content"){
+     if(bookFile.bucket_id==="private-content"){
+      if(socialUser?.id===bundleBook.user_id){const {data:signedBook}=await supabase.storage.from("private-content").createSignedUrl(bookFile.storage_path,900);if(signedBook?.signedUrl){detailAssets.pdfUrl=signedBook.signedUrl;detailAssets.pdfName=bookFile.original_filename;}}
+     }else if(bookFile.bucket_id==="paid-content"){
       if(socialUser){const {data:signedBook}=await supabase.storage.from("paid-content").createSignedUrl(bookFile.storage_path,900);if(signedBook?.signedUrl){detailAssets.pdfUrl=signedBook.signedUrl;detailAssets.pdfName=bookFile.original_filename;hasPaidAccess=true;}}
      }else{
       detailAssets.pdfUrl=supabase.storage.from(bookFile.bucket_id).getPublicUrl(bookFile.storage_path).data.publicUrl;
