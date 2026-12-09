@@ -282,15 +282,22 @@ document.getElementById("logout").addEventListener("click",async()=>{const {erro
 const {data:{session},error}=await supabase.auth.getSession();
 if(error)status.textContent="Could not verify session: "+error.message;
 await showUser(session?.user||null);
-function continuePendingUpload(){
+let creatorRouteBusy=false;
+async function routeSignedInUser(user){
+ if(!user||creatorRouteBusy)return;
  let pending=false;try{pending=sessionStorage.getItem("reb.pendingUpload")==="1";if(pending)sessionStorage.removeItem("reb.pendingUpload");}catch{}
- if(pending){location.assign("creator.html?return=upload");}
+ if(pending){creatorRouteBusy=true;location.assign("creator.html?return=upload");return;}
+ try{
+  const {data:page,error}=await supabase.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
+  if(error)throw error;
+  if(page){creatorRouteBusy=true;location.assign("creator.html");}
+ }catch(error){status.textContent="Signed in. Could not check your Creator Page: "+error.message;}
 }
-if(session?.user)continuePendingUpload();
-// Keep Profile as the personal account destination except when the user was signing in to create/upload content.
+if(session?.user)void routeSignedInUser(session.user);
+// If this account already owns a Creator Page, go straight to its dashboard after sign-in.
 supabase.auth.onAuthStateChange((event,nextSession)=>{
  void showUser(nextSession?.user||null);
- if(event==="SIGNED_IN"&&nextSession?.user)continuePendingUpload();
+ if(event==="SIGNED_IN"&&nextSession?.user)void routeSignedInUser(nextSession.user);
 });
 </script>
 

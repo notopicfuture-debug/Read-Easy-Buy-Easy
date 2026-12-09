@@ -909,6 +909,23 @@ body[data-theme="light"] .upload-field label,body[data-theme="light"] .upload-di
 body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff!important;border-color:#dbe5f3!important}
 
 </style>
+<style id="home-feed-refresh">
+/* Home discovery refresh: reveal the existing category shortcuts without changing app logic. */
+#featureDiscovery{display:block!important;margin:14px 0 20px;padding:16px;border:1px solid #a9dfff42;border-radius:22px;background:linear-gradient(145deg,#ffffff13,#ffffff05);box-shadow:0 14px 34px #0003;backdrop-filter:blur(18px);}
+#featureDiscovery .feature-discovery-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;}
+#featureDiscovery .feature-discovery-heading h2{margin:0;font-size:clamp(17px,3.5vw,21px);}
+#featureDiscovery .feature-discovery-heading p{margin:4px 0 0;color:var(--glass-muted,#b8c7df);font-size:12px;}
+#featureDiscovery .feature-discovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+#featureDiscovery .feature-tile{display:flex;min-width:0;min-height:90px;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:12px!important;border:1px solid #b9dcff45!important;border-radius:17px!important;background:linear-gradient(145deg,#ffffff20,#ffffff08)!important;text-align:left;box-shadow:inset 0 1px 1px #ffffff35,0 8px 18px #02061138!important;}
+#featureDiscovery .feature-tile-top{display:flex;align-items:center;gap:9px;min-width:0;}
+#featureDiscovery .feature-tile-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:12px;background:linear-gradient(135deg,#5be8d755,#9c8bff55);font-size:19px;}
+#featureDiscovery .feature-tile strong{font-size:12px;line-height:1.25;white-space:normal;}
+#featureDiscovery .feature-tile small{color:var(--glass-muted,#b8c7df);font-size:10px;line-height:1.35;}
+#featureDiscovery .feature-tile.create-tile{border-color:#65e2d0a0!important;background:linear-gradient(135deg,#0c827a55,#3978d655)!important;}
+#featureDiscovery .feature-discovery-hint{margin:12px 2px 0;color:var(--glass-muted,#b8c7df);font-size:10px;line-height:1.5;}
+@media(min-width:560px){#featureDiscovery .feature-discovery-grid{grid-template-columns:repeat(4,minmax(0,1fr));}#featureDiscovery .feature-tile{min-height:104px;}}
+@media(max-width:360px){#featureDiscovery{padding:12px;}#featureDiscovery .feature-discovery-grid{gap:7px;}#featureDiscovery .feature-tile{min-height:84px;padding:9px!important;}}
+</style>
 </head>
 <body class="home-screen">
 <header><div class="logo" aria-label="Read Easy Buy Easy"><span class="logo-icon" aria-hidden="true">📚</span><span class="brand-full-name">Read Easy. <span class="logo-accent">Buy Easy.</span></span><button id="authOpenButton" class="auth-open" type="button">Sign in</button></div></header>
@@ -942,7 +959,7 @@ body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff
   </form>
   <div id="globalSearchResults" class="global-search-results" aria-live="polite"></div>
  </section>
- <div class="feed-heading"><div><h1>Home</h1><p>Books, digital products and courses picked for you.</p></div><span class="sort-label">★ Popular first</span></div>
+ <div class="feed-heading"><div><h1>Home</h1><p>Explore books, courses, videos, Shorts and digital products in one place.</p></div><span class="sort-label">★ Popular first</span></div>
  <section id="homeHero" aria-label="Marketplace introduction">
   <div class="hero-kicker">READ · LEARN · WATCH · CREATE</div>
   <h2>Discover something worth your time.</h2>
@@ -959,11 +976,12 @@ body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff
   <button type="button" data-target="Shorts">▣ Shorts</button>
  </nav>
  <section id="featureDiscovery" aria-labelledby="featureDiscoveryTitle">
-  <div class="feature-discovery-heading"><div><h2 id="featureDiscoveryTitle">Explore all features</h2><p>Everything you need, in one place.</p></div><span class="sort-label">8 ways to explore</span></div>
+  <div class="feature-discovery-heading"><div><h2 id="featureDiscoveryTitle">Explore all features</h2><p>Everything you need, in one place.</p></div><span class="sort-label">9 ways to explore</span></div>
   <div class="feature-discovery-grid">
    <button class="feature-tile" type="button" data-nav-target="Home"><span class="feature-tile-top"><span class="feature-tile-icon">⌂</span><strong>Home</strong></span><small>Discover new content</small></button>
    <button class="feature-tile" type="button" data-nav-target="Books"><span class="feature-tile-top"><span class="feature-tile-icon">📚</span><strong>Books</strong></span><small>Read and download books</small></button>
    <button class="feature-tile" type="button" data-nav-target="Courses"><span class="feature-tile-top"><span class="feature-tile-icon">🎓</span><strong>Courses</strong></span><small>Learn new skills</small></button>
+   <button class="feature-tile" type="button" data-nav-target="Book + Course"><span class="feature-tile-top"><span class="feature-tile-icon">📚＋🎓</span><strong>Book + Course</strong></span><small>Read and learn together</small></button>
    <button class="feature-tile" type="button" data-nav-target="Videos"><span class="feature-tile-top"><span class="feature-tile-icon">▶️</span><strong>Videos</strong></span><small>Watch and enjoy</small></button>
    <button class="feature-tile" type="button" data-nav-target="Digital Products"><span class="feature-tile-top"><span class="feature-tile-icon">💎</span><strong>Digital Products</strong></span><small>Discover digital goods</small></button>
    <button class="feature-tile" type="button" data-nav-target="Shorts"><span class="feature-tile-top"><span class="feature-tile-icon">▣</span><strong>Shorts</strong></span><small>Quick vertical videos</small></button>
@@ -1104,23 +1122,30 @@ body[data-theme="light"] #rebThemeToggle{color:#172033!important;background:#fff
  <button class="radial-toggle" id="radialToggle" type="button" aria-label="Open navigation menu" aria-expanded="false"><span aria-hidden="true">✦</span><small>Menu</small></button>
 </nav>
 <script>
-const items=[];
-// Demo listings are intentionally disabled: only published Supabase content is shown publicly.
+const items=[
+ {id:"demo-book-01",isDemo:true,type:"Book",title:"The Beginner's Reading Guide",desc:"DEMO preview — a sample digital book card to test the Book section layout.",creator:"Demo Creator",price:"FREE · DEMO",views:1280,category:"Education",icon:"📘",colors:["#155e75","#312e81"]},
+ {id:"demo-course-01",isDemo:true,type:"Course",title:"Learn Digital Skills — Starter Course",desc:"DEMO preview — sample course card with a playable video preview.",creator:"Demo Academy",price:"FREE · DEMO",views:960,category:"Technology",icon:"🎓",colors:["#075985","#0f766e"],videoUrl:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"},
+ {id:"demo-bundle-01",isDemo:true,type:"Book + Course",title:"Build Your First Website",desc:"DEMO preview — sample book bundle with an included free course video.",creator:"Demo Studio",price:"FREE · DEMO",views:840,category:"Technology",icon:"📚",colors:["#7c3aed","#1d4ed8"],bundleId:"demo-bundle-01",bundleLabel:"Book + free course",videoUrl:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"},
+ {id:"demo-product-01",isDemo:true,type:"Digital Product",title:"Creator Starter Toolkit",desc:"DEMO preview — sample downloadable digital product card.",creator:"Demo Market",price:"FREE · DEMO",views:720,category:"Templates",icon:"🧰",colors:["#9d174d","#6d28d9"]},
+ {id:"demo-video-01",isDemo:true,type:"Video",title:"A Little Nature Break",desc:"DEMO VIDEO — sample video card for testing playback and the detail view.",creator:"Demo Channel",price:"FREE · DEMO",views:2100,category:"Lifestyle",icon:"▶️",colors:["#047857","#155e75"],videoUrl:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"},
+ {id:"demo-short-01",isDemo:true,type:"Shorts",title:"Quick Nature Moment",desc:"DEMO SHORT — sample short-video card for checking the Shorts section.",creator:"Demo Shorts",price:"FREE · DEMO",views:3200,category:"Lifestyle",icon:"📱",colors:["#be123c","#7c2d12"],videoUrl:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"}
+];
+// Temporary demo-only cards. Remove this array to return to live-only content.
 
 // One unified Home feed: Books, Courses and Digital Products appear together.
 items.sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
 const mixed=items.slice();
-function makeThumb(item){return '<div class="thumb" style="--c1:'+item.colors[0]+';--c2:'+item.colors[1]+'"><span class="kind">'+item.type.toUpperCase()+'</span><span class="thumb-icon" aria-hidden="true">'+item.icon+'</span></div>'}
+function makeThumb(item){return '<div class="thumb" style="--c1:'+item.colors[0]+';--c2:'+item.colors[1]+'"><span class="kind">'+(item.isDemo?"DEMO · ":"")+item.type.toUpperCase()+'</span><span class="thumb-icon" aria-hidden="true">'+item.icon+'</span></div>'}
 const feed=document.getElementById("homeFeed");
 mixed.forEach(item=>{
  const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
  card.innerHTML=makeThumb(item)+'<div class="card-info"><h2 class="card-title"></h2><p class="card-desc"></p><div class="meta"><span></span><span class="popularity">★ '+item.views.toLocaleString()+" views</span></div></div>";
  card.querySelector(".card-title").textContent=item.title;card.querySelector(".card-desc").textContent=item.desc;card.querySelector(".meta span").textContent=item.creator+" · "+item.price;
  if(item.videoUrl){const video=document.createElement("video");video.className="feed-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";video.addEventListener("click",e=>e.stopPropagation());video.addEventListener("keydown",e=>e.stopPropagation());card.insertBefore(video,card.querySelector(".card-info"));}
- card.dataset.postId=item.postId||"";const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
+ card.dataset.postId=item.postId||"";card.dataset.demo=item.isDemo?"true":"false";const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
 });
 let detailHistoryActive=false;
-function showDetails(item){if(!detailHistoryActive){history.pushState({...history.state,rebDetail:true},"",location.href);detailHistoryActive=true;}document.getElementById("detailThumb").innerHTML=makeThumb(item);["detailVideo","detailPdf","detailFileLink","detailPreviewLink"].forEach(id=>{const old=document.getElementById(id);if(old)old.remove();});if(item.videoUrl){const video=document.createElement("video");video.id="detailVideo";video.className="detail-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";document.getElementById("detailThumb").after(video);}if(item.pdfUrl){const frame=document.createElement("iframe");frame.id="detailPdf";frame.title="Book PDF preview";frame.src=item.pdfUrl;frame.style="width:100%;height:65vh;border:1px solid #405873;border-radius:10px;background:#fff;margin-top:12px";document.getElementById("detailThumb").after(frame);}const preview=item.previewUrl?{url:item.previewUrl,name:item.previewName}:null;if(preview){const link=document.createElement("a");link.id="detailPreviewLink";link.href=preview.url;link.target="_blank";link.rel="noopener";link.textContent="👁 View free preview · "+(preview.name||"Preview");link.style="display:inline-block;margin:12px 8px 12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}const attachment=item.fileUrl?{url:item.fileUrl,name:item.fileName}:item.materialUrl?{url:item.materialUrl,name:item.materialName}:null;if(attachment){const link=document.createElement("a");link.id="detailFileLink";link.href=attachment.url;link.download=attachment.name||"download";link.textContent="⬇ Download "+(attachment.name||"attached file");link.style="display:inline-block;margin:12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}document.getElementById("detailTitle").textContent=item.title;document.getElementById("detailDescription").textContent=item.desc;document.getElementById("detailMeta").textContent=(item.bundleLabel?item.bundleLabel+" · ":"")+item.type+" · "+item.creator+" · "+item.price;document.body.classList.add("detail-open");document.getElementById("detailOverlay").classList.add("open");window.dispatchEvent(new CustomEvent("reb:item-opened",{detail:{type:item.type||"",title:item.title||"",desc:item.desc||"",creator:item.creator||"",price:item.price||"",category:item.category||"",postId:item.postId||null,seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,seller_price_amount:Number(item.seller_price_amount||0),hasPaidAccess:!!item.hasPaidAccess}}));}
+function showDetails(item){if(!detailHistoryActive){history.pushState({...history.state,rebDetail:true},"",location.href);detailHistoryActive=true;}document.getElementById("detailThumb").innerHTML=makeThumb(item);["detailVideo","detailPdf","detailFileLink","detailPreviewLink"].forEach(id=>{const old=document.getElementById(id);if(old)old.remove();});if(item.videoUrl){const video=document.createElement("video");video.id="detailVideo";video.className="detail-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";document.getElementById("detailThumb").after(video);}if(item.pdfUrl){const frame=document.createElement("iframe");frame.id="detailPdf";frame.title="Book PDF preview";frame.src=item.pdfUrl;frame.style="width:100%;height:65vh;border:1px solid #405873;border-radius:10px;background:#fff;margin-top:12px";document.getElementById("detailThumb").after(frame);}const preview=item.previewUrl?{url:item.previewUrl,name:item.previewName}:null;if(preview){const link=document.createElement("a");link.id="detailPreviewLink";link.href=preview.url;link.target="_blank";link.rel="noopener";link.textContent="👁 View free preview · "+(preview.name||"Preview");link.style="display:inline-block;margin:12px 8px 12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}const attachment=item.fileUrl?{url:item.fileUrl,name:item.fileName}:item.materialUrl?{url:item.materialUrl,name:item.materialName}:null;if(attachment){const link=document.createElement("a");link.id="detailFileLink";link.href=attachment.url;link.download=attachment.name||"download";link.textContent="⬇ Download "+(attachment.name||"attached file");link.style="display:inline-block;margin:12px 0;padding:10px 14px;border:1px solid #65e2d0;border-radius:9px;color:#9af5e9";document.getElementById("detailThumb").after(link);}document.getElementById("detailTitle").textContent=item.title;document.getElementById("detailDescription").textContent=item.desc;document.getElementById("detailMeta").textContent=(item.bundleLabel?item.bundleLabel+" · ":"")+item.type+" · "+item.creator+" · "+item.price;document.body.classList.add("detail-open");document.getElementById("detailOverlay").classList.add("open");window.dispatchEvent(new CustomEvent("reb:item-opened",{detail:{type:item.type||"",title:item.title||"",desc:item.desc||"",creator:item.creator||"",price:item.price||"",category:item.category||"",postId:item.postId||null,isDemo:!!item.isDemo,seller_country_code:item.seller_country_code||null,seller_currency:item.seller_currency||null,seller_price_amount:Number(item.seller_price_amount||0),hasPaidAccess:!!item.hasPaidAccess}}));}
 
 const readerPanel=document.getElementById("readerPanel");
 const readerLaunch=document.getElementById("readerLaunch");
@@ -1422,7 +1447,7 @@ function renderHomeFeed(){
  const heading=document.querySelector(".feed-heading h1");
  const subtitle=document.querySelector(".feed-heading p");
  heading.textContent=activeFeedFilter==="All"?"Home":activeFeedFilter==="Digital Product"?"Digital Products":activeFeedFilter==="Shorts"?"Shorts":activeFeedFilter==="Video"?"Videos":activeFeedFilter==="Book + Course"?"Book + Course":activeFeedFilter+"s";
- subtitle.textContent=activeFeedFilter==="All"?"Books, digital products and courses picked for you.":activeFeedFilter==="Book + Course"?"Browse book bundles with an included free course.":"Browse "+(activeFeedFilter==="Digital Product"?"digital products":activeFeedFilter==="Shorts"?"short videos":activeFeedFilter==="Video"?"videos":activeFeedFilter.toLowerCase()+"s")+";
+ subtitle.textContent=activeFeedFilter==="All"?"Books, digital products and courses picked for you.":activeFeedFilter==="Book + Course"?"Browse book bundles with an included free course.":"Browse "+(activeFeedFilter==="Digital Product"?"digital products":activeFeedFilter==="Shorts"?"short videos":activeFeedFilter==="Video"?"videos":activeFeedFilter.toLowerCase()+"s");
  const empty=document.querySelector("main > .empty-note");
  empty.style.display=mixed.length?"none":"block";
  empty.textContent=activeFeedFilter==="Book + Course"?"No Book + Course bundles are available yet.":"No "+(activeFeedFilter==="All"?"content":activeFeedFilter.toLowerCase()+"s")+" are available yet.";
@@ -1430,6 +1455,8 @@ function renderHomeFeed(){
   const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
   card.innerHTML=makeThumb(item)+'<div class="card-info"><h2 class="card-title"></h2><p class="card-desc"></p><div class="meta"><span></span><span class="popularity">★ '+Number(item.views||0).toLocaleString()+" views</span></div></div>";
   if(item.thumbnail){const thumb=card.querySelector(".thumb");thumb.style.background="center/cover no-repeat url("+JSON.stringify(item.thumbnail)+")";thumb.querySelector(".thumb-icon").style.display="none";}
+  if(item.videoUrl){const video=document.createElement("video");video.className="feed-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";video.addEventListener("click",e=>e.stopPropagation());video.addEventListener("keydown",e=>e.stopPropagation());card.insertBefore(video,card.querySelector(".card-info"));}
+  card.dataset.demo=item.isDemo?"true":"false";
   card.querySelector(".card-title").textContent=item.title;card.querySelector(".card-desc").textContent=item.desc;card.querySelector(".meta span").textContent=(item.author?item.author+" · ":"")+(item.creator||"Creator")+" · "+item.price;
   const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
  });
@@ -1604,6 +1631,7 @@ async function refreshSavedState(){
 async function setCurrentUser(user){currentUser=user;saveButton.disabled=false;if(!user){saveButton.textContent="♡ Save";saveStatus.textContent="Sign in with Google to save";return;}saveStatus.textContent="";await refreshSavedState();}
 window.addEventListener("reb:item-opened",async event=>{
  const openedItem=event.detail||{};
+ if(openedItem.isDemo){currentItem=openedItem;isSaved=false;saveButton.disabled=true;saveButton.textContent="♡ Save";saveStatus.textContent="Demo preview — saving and watch history are disabled.";return;}
  if(currentUser){try{await activityClient.from("user_content_activity").insert({user_id:currentUser.id,item_key:itemKey(openedItem),content_type:openedItem.type||"Content",content_title:openedItem.title||"Untitled",creator:openedItem.creator||null,country_code:activityCountryCode,event_type:"view"});}catch(trackError){console.warn("Content activity tracking unavailable:",trackError);}}
  currentItem=event.detail;isSaved=false;saveButton.textContent="♡ Save";saveButton.disabled=!currentUser;
  if(!currentUser){saveStatus.textContent="Sign in to save";return;}
@@ -2072,16 +2100,22 @@ function setAuthUser(user){
 }
 async function routeAfterAuthentication(user){
  if(!user||authRedirectBusy)return;
+ authRedirectBusy=true;
  let pendingUpload=false;
  try{pendingUpload=sessionStorage.getItem("reb.pendingUpload")==="1";}catch{}
- authRedirectBusy=true;
  try{
   if(pendingUpload){
    try{sessionStorage.removeItem("reb.pendingUpload");}catch{}
-   location.href="creator.html?return=upload";return;
+   location.assign("creator.html?return=upload");return;
   }
-  location.href="profile.html";return;
- }finally{authRedirectBusy=false;}
+  // Returning creators should land on their existing Creator Dashboard.
+  const {data:page,error}=await authClient.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
+  if(error)console.warn("Creator Page lookup failed after sign-in:",error.message);
+  location.assign(page?"creator.html":"profile.html");
+ }catch(error){
+  console.warn("Could not determine Creator Page destination:",error);
+  location.assign("profile.html");
+ }
 }
 // The top account button uses the exact same sign-in/profile page as the Profile tab.
 authOpen.addEventListener("click",()=>{
@@ -2260,14 +2294,14 @@ async function saveActivityEvent(meta,eventType,seconds=0){
 }
 window.addEventListener("reb:item-opened",event=>{
  const item=event.detail||{};
- if(!activityUser)return;
+ if(!activityUser||item.isDemo)return;
  const meta={item_key:"title:"+String(item.title||"untitled").toLowerCase().slice(0,120),
   content_type:item.type||"Content",content_title:item.title||"Untitled",creator:item.creator||null};
  saveActivityEvent(meta,"view",0);
 });
 document.addEventListener("play",event=>{
  const video=event.target;
- if(!(video instanceof HTMLVideoElement)||!activityUser||watchTimers.has(video))return;
+ if(!(video instanceof HTMLVideoElement)||!activityUser||video.closest(".feed-card")?.dataset.demo==="true"||watchTimers.has(video))return;
  const meta=currentContentMeta(video);
  let lastTick=Date.now();
  const timer=setInterval(()=>{
