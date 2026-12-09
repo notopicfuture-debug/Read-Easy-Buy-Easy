@@ -410,6 +410,45 @@ el("saveCreatorProfile").addEventListener("click",async()=>{
  }catch(error){el("editProfileStatus").textContent="Could not save changes: "+error.message;}
  button.disabled=false;
 });
+async function deleteCreatorPost(post){
+ if(!currentCreatorUser||post.user_id!==currentCreatorUser.id)throw new Error("Only the owner can delete this content.");
+ const {data:content,error:contentError}=await supabase.from("contents").select("id").eq("legacy_post_id",post.id).maybeSingle();
+ if(contentError)throw contentError;
+ if(content?.id){
+  const {count:purchaseCount,error:purchaseError}=await supabase.from("purchases").select("id",{count:"exact",head:true}).eq("content_id",content.id);
+  if(purchaseError)throw purchaseError;
+  if(Number(purchaseCount||0)>0){
+   const {error}=await supabase.from("content_posts").update({is_published:false}).eq("id",post.id).eq("user_id",currentCreatorUser.id);
+   if(error)throw error;
+   return {hidden:true};
+  }
+ }
+ const {data:fileRows,error:fileError}=content?.id?await supabase.from("content_files").select("bucket_id,storage_path").eq("content_id",content.id):{data:[],error:null};
+ if(fileError)throw fileError;
+ if(content?.id){
+  const {error}=await supabase.from("contents").delete().eq("id",content.id).eq("owner_id",currentCreatorUser.id);
+  if(error)throw error;
+ }
+ const {data:deletedPost,error:postError}=await supabase.from("content_posts").delete().eq("id",post.id).eq("user_id",currentCreatorUser.id).select("id").maybeSingle();
+ if(postError)throw postError;
+ if(!deletedPost)throw new Error("Delete was not permitted. Please sign in again and retry.");
+ const buckets=new Map();
+ for(const file of fileRows||[]){
+  if(!file.bucket_id||!file.storage_path)continue;
+  if(!buckets.has(file.bucket_id))buckets.set(file.bucket_id,[]);
+  buckets.get(file.bucket_id).push(file.storage_path);
+ }
+ if(post.video_path&&!((fileRows||[]).some(file=>file.storage_path===post.video_path))){
+  const bucket=String(post.price||"").toLowerCase().startsWith("paid")?"paid-content":"creator-media";
+  if(!buckets.has(bucket))buckets.set(bucket,[]);
+  buckets.get(bucket).push(post.video_path);
+ }
+ for(const [bucket,paths] of buckets){
+  const {error}=await supabase.storage.from(bucket).remove([...new Set(paths)]);
+  if(error)console.warn("Storage cleanup after creator deletion:",error.message);
+ }
+ return {hidden:false};
+}
 async function renderCategory(){
  const root=el("creatorUploads");root.replaceChildren();
  const match=post=>{
@@ -419,12 +458,43 @@ async function renderCategory(){
   if(activeCategory==="Digital Product")return post.content_type==="Digital Product";
   if(activeCategory==="ProductVideo")return ["Digital Product","Video"].includes(post.content_type);
   if(activeCategory==="Video")return post.content_type==="Video";
-  if(activeCategory==="Short")return post.content_type==="Short";
+  if(activeCategory==="Short")return ["Short","Shorts"].includes(post.content_type);
   return false;
  };
- const selected=allCreatorPosts.filter(match);
+ const selected=allCreatorPosts.filter(post=>post.is_published!==false&&match(post));
  if(!selected.length){root.textContent="No content in this category yet.";return;}
- for(const post of selected){const item=card(post.title,post.content_type+" · "+(post.price||"") +" · "+new Date(post.created_at).toLocaleDateString());let videoUrl=post.video_url||"";if(!videoUrl&&post.video_path&&String(post.price||"").startsWith("Paid")){const {data:signed}=await supabase.storage.from("paid-content").createSignedUrl(post.video_path,1800);videoUrl=signed?.signedUrl||"";}if(videoUrl){const player=document.createElement("video");player.src=videoUrl;player.controls=true;player.playsInline=true;player.preload="metadata";player.style.cssText="display:block;width:100%;max-height:260px;margin-top:10px;border-radius:12px;background:#050b14";item.append(player);}root.append(item);}
+ for(const post of selected){
+  const item=card(post.title,post.content_type+" · "+(post.price||"")+" · "+new Date(post.created_at).toLocaleDateString());
+  let videoUrl=post.video_url||"";
+  if(!videoUrl&&post.video_path){
+   if(String(post.price||"").toLowerCase().startsWith("paid")){
+    const {data:signed,error}=await supabase.storage.from("paid-content").createSignedUrl(post.video_path,1800);
+    if(error)console.warn("Could not prepare private video playback:",error.message);
+    videoUrl=signed?.signedUrl||"";
+   }else{
+    videoUrl=supabase.storage.from("creator-media").getPublicUrl(post.video_path).data?.publicUrl||"";
+   }
+  }
+  if(videoUrl&&(post.content_type==="Video"||post.content_type==="Short"||post.content_type==="Shorts"||post.video_path)){
+   const player=document.createElement("video");player.src=videoUrl;player.controls=true;player.playsInline=true;player.preload="metadata";player.setAttribute("aria-label","Play "+(post.title||"your video"));
+   player.style.cssText="display:block;width:100%;max-height:300px;margin-top:10px;border-radius:12px;background:#050b14";
+   item.append(player);
+  }
+  const actions=document.createElement("div");actions.style.cssText="display:flex;justify-content:flex-end;gap:8px;margin-top:12px";
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Delete";remove.className="secondary";remove.setAttribute("aria-label","Delete "+(post.title||"content"));
+  remove.addEventListener("click",async()=>{
+   if(post.user_id!==currentCreatorUser?.id){alert("You can only delete your own content.");return;}
+   if(!confirm("Delete this content? This cannot be undone."))return;
+   remove.disabled=true;remove.textContent="Deleting…";
+   try{
+    const result=await deleteCreatorPost(post);
+    allCreatorPosts=allCreatorPosts.filter(entry=>entry.id!==post.id);
+    renderCategory();
+    if(result.hidden)el("creatorUploads").dataset.notice="This content has existing purchases, so it was unpublished instead of permanently deleted.";
+   }catch(error){alert("Could not delete content: "+(error.message||"Please try again."));remove.disabled=false;remove.textContent="Delete";}
+  });
+  actions.append(remove);item.append(actions);root.append(item);
+ }
 }
 document.querySelectorAll("[data-category]").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll("[data-category]").forEach(b=>b.classList.toggle("active",b===button));
