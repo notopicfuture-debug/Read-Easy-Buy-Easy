@@ -44,7 +44,7 @@ async function loadRemotePosts(){
   });
   if(activeFeedFilter==="All"||activeFeedFilter==="Book + Course"){
    const pairedCourseBundles=new Set(postRows.filter(post=>post.bundle_id&&post.bundle_role==="course").map(post=>post.bundle_id));
-   remotePosts=remotePosts.filter(post=>!(post.bundle_id&&post.bundle_role==="book"&&pairedCourseBundles.has(post.bundle_id)));
+   remotePosts=remotePosts.filter(post=>post.id===sharedPostId||!(post.bundle_id&&post.bundle_role==="book"&&pairedCourseBundles.has(post.bundle_id)));
   }
   remotePosts.sort((a,b)=>{
    const aPriority=connectedSet.has(a.user_id)?1:0,bPriority=connectedSet.has(b.user_id)?1:0;
