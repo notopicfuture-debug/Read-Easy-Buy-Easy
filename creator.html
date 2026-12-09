@@ -490,7 +490,11 @@ async function renderCategory(){
     const result=await deleteCreatorPost(post);
     allCreatorPosts=allCreatorPosts.filter(entry=>entry.id!==post.id);
     renderCategory();
-    if(result.hidden)el("creatorUploads").dataset.notice="This content has existing purchases, so it was unpublished instead of permanently deleted.";
+    if(result.hidden){
+     const notice=document.createElement("p");notice.className="muted";notice.setAttribute("role","status");
+     notice.textContent="This content has existing purchases, so it was unpublished instead of permanently deleted.";
+     el("creatorUploads").prepend(notice);
+    }
    }catch(error){alert("Could not delete content: "+(error.message||"Please try again."));remove.disabled=false;remove.textContent="Delete";}
   });
   actions.append(remove);item.append(actions);root.append(item);
