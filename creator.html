@@ -439,7 +439,7 @@ async function deleteCreatorPost(post){
   buckets.get(file.bucket_id).push(file.storage_path);
  }
  if(post.video_path&&!((fileRows||[]).some(file=>file.storage_path===post.video_path))){
-  const bucket=String(post.price||"").toLowerCase().startsWith("paid")?"paid-content":"creator-media";
+  const bucket=post.visibility==="private"?"private-content":String(post.price||"").toLowerCase().startsWith("paid")?"paid-content":"creator-media";
   if(!buckets.has(bucket))buckets.set(bucket,[]);
   buckets.get(bucket).push(post.video_path);
  }
@@ -461,15 +461,19 @@ async function renderCategory(){
   if(activeCategory==="Short")return ["Short","Shorts"].includes(post.content_type);
   return false;
  };
- const selected=allCreatorPosts.filter(post=>post.is_published!==false&&match(post));
+ const selected=allCreatorPosts.filter(post=>(post.is_published!==false||post.visibility==="private")&&match(post));
  if(!selected.length){root.textContent="No content in this category yet.";return;}
  for(const post of selected){
   const item=card(post.title,post.content_type+" · "+(post.price||"")+" · "+new Date(post.created_at).toLocaleDateString());
-  let videoUrl=post.video_url||"";
-  if(!videoUrl&&post.video_path){
+  let videoUrl=post.visibility==="private"?"":post.video_url||"";
+  if(post.visibility==="private"&&post.video_path&&currentCreatorUser?.id===post.user_id){
+   const {data:signed,error}=await supabase.storage.from("private-content").createSignedUrl(post.video_path,900);
+   if(error)console.warn("Could not prepare private video playback:",error.message);
+   videoUrl=signed?.signedUrl||"";
+  }else if(!videoUrl&&post.video_path){
    if(String(post.price||"").toLowerCase().startsWith("paid")){
     const {data:signed,error}=await supabase.storage.from("paid-content").createSignedUrl(post.video_path,1800);
-    if(error)console.warn("Could not prepare private video playback:",error.message);
+    if(error)console.warn("Could not prepare paid video playback:",error.message);
     videoUrl=signed?.signedUrl||"";
    }else{
     videoUrl=supabase.storage.from("creator-media").getPublicUrl(post.video_path).data?.publicUrl||"";
