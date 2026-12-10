@@ -179,3 +179,39 @@ test('product with promo video offers separate product and video choices', async
   await page.locator('#detailContentChoices [data-choice="product"]').click();
   await expect(page.locator('#detailMediaStage a')).toContainText('product.zip');
 });
+
+
+test('book author field is directly visible for book-only and book-plus-course uploads', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await openUploadCategoriesForUiTest(page);
+  await page.locator('#uploadOptions [data-kind="book"]').click();
+  await expect(page.locator('#bookAuthor')).toBeVisible();
+  await page.locator('#backUploadOptions').click();
+  await page.locator('#uploadOptions [data-kind="both"]').click();
+  await expect(page.locator('#bookAuthor')).toBeVisible();
+});
+
+test('feed card layout keeps wide videos and compact books/products in the correct grid', async ({ page, isMobile }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const layout = await page.evaluate(() => {
+    const root = document.getElementById('homeFeed');
+    const wide = document.createElement('article');
+    wide.className = 'feed-card feed-card--wide';
+    const compact = document.createElement('article');
+    compact.className = 'feed-card feed-card--compact';
+    const short = document.createElement('article');
+    short.className = 'feed-card feed-card--short';
+    root.append(wide, compact, short);
+    const result = {
+      columns: getComputedStyle(root).gridTemplateColumns,
+      wideColumn: getComputedStyle(wide).gridColumnStart,
+      compactColumn: getComputedStyle(compact).gridColumnStart,
+      shortRatio: getComputedStyle(short.querySelector('.thumb') || short).aspectRatio
+    };
+    wide.remove();compact.remove();short.remove();
+    return result;
+  });
+  expect(layout.columns.split(' ').length).toBe(2);
+  expect(layout.wideColumn).toBe(isMobile ? '1' : 'auto');
+  expect(layout.compactColumn).toBe('auto');
+});

@@ -62,3 +62,27 @@ main{padding-top:8px!important}
  #homeFeed .feed-card .social-bar button{padding:4px 5px!important;font-size:7px!important}
 }
 @media(prefers-reduced-motion:reduce){#homeFeed .feed-card{transition:none!important}}
+
+/* Content-specific feed cards: two compact cards, wide video/course cards, tall Shorts. */
+#homeFeed.feed{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 10px!important}
+#homeFeed .feed-card--compact{grid-column:auto!important}
+#homeFeed .feed-card--wide{grid-column:1/-1!important}
+#homeFeed .feed-card--short{grid-column:auto!important}
+#homeFeed .card-dual-preview{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2px!important;width:100%!important;aspect-ratio:16/10!important;overflow:hidden!important;background:#071426!important}
+#homeFeed .card-dual-part{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;overflow:hidden!important;background-position:center!important;background-size:cover!important}
+#homeFeed .card-dual-part:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#06142608 35%,#06142675)!important;pointer-events:none}
+#homeFeed .card-dual-label{position:absolute!important;z-index:1!important;top:7px!important;left:7px!important;padding:3px 6px!important;border-radius:999px!important;background:#dffaffdc!important;color:#092039!important;font-size:8px!important;font-weight:900!important;letter-spacing:.35px!important}
+#homeFeed .card-dual-icon{position:relative!important;z-index:1!important;display:grid!important;place-items:center!important;width:35px!important;height:35px!important;border-radius:50%!important;background:#081b30a8!important;color:#fff!important;font-size:19px!important;box-shadow:0 3px 12px #0006!important}
+#homeFeed .card-dual-part.is-video .card-dual-icon{background:#f7a51c!important;color:#102039!important}
+#homeFeed .feed-card--compact .thumb{aspect-ratio:4/5!important}
+#homeFeed .feed-card--short .thumb{aspect-ratio:9/14!important}
+#homeFeed .feed-card--wide .thumb{aspect-ratio:16/9!important}
+#homeFeed .feed-card--wide .card-title{font-size:14px!important}
+#homeFeed .feed-card--bundle .card-dual-preview,#homeFeed .feed-card--product-video .card-dual-preview{aspect-ratio:16/10!important}
+@media(min-width:760px){
+ #homeFeed.feed{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px 18px!important}
+ #homeFeed .feed-card--wide{grid-column:auto!important}
+ #homeFeed .feed-card--compact,#homeFeed .feed-card--short{grid-column:auto!important}
+ #homeFeed .feed-card--compact .thumb{aspect-ratio:4/5!important}
+ #homeFeed .feed-card--short .thumb{aspect-ratio:9/14!important}
+}
