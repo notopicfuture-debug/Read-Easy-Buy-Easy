@@ -4,9 +4,19 @@
  const choices=document.getElementById("detailContentChoices"),stage=document.getElementById("detailMediaStage");
  const closeButton=document.getElementById("closeDetail"),shortsViewer=document.getElementById("shortsViewer"),shortsScroll=document.getElementById("shortsScroll");
  const previousShowDetails=window.showDetails;let shortsObserver=null,activeShortVideos=[];
- function getVideoUrl(item){if(item.videoUrl)return item.videoUrl;if(item.videoFile&&typeof URL!=="undefined")return URL.createObjectURL(item.videoFile);return "";}
+ function getVideoUrl(item){
+  if(!item)return "";
+  const direct=item.videoUrl||item.video_url||item.mediaUrl||item.media_url||item.playbackUrl||item.playback_url;
+  if(typeof direct==="string"&&direct.trim())return direct.trim();
+  const file=item.videoFile||item.video_file;
+  if(file&&typeof URL!=="undefined"&&typeof URL.createObjectURL==="function"){
+   if(!item.__rebObjectUrl)item.__rebObjectUrl=URL.createObjectURL(file);
+   return item.__rebObjectUrl;
+  }
+  return "";
+ }
  function clearShorts(){if(shortsObserver){shortsObserver.disconnect();shortsObserver=null;}activeShortVideos.forEach(v=>{try{v.pause();}catch(_){}});activeShortVideos=[];if(shortsScroll)shortsScroll.innerHTML="";shortsViewer?.classList.remove("open");document.body.classList.remove("shorts-open");}
- function getShortItems(selected){let source=[];try{source=items.filter(x=>x&&(x.type==="Short"||x.type==="Shorts")&&getVideoUrl(x));}catch(_){}if(selected&&!source.some(x=>x===selected||(x.id&&x.id===selected.id)))source.unshift(selected);return source.filter(x=>getVideoUrl(x));}
+ function getShortItems(selected){let source=[];try{source=items.filter(x=>x&&(x.type==="Short"||x.type==="Shorts")&&getVideoUrl(x));}catch(_){}if(selected&&!source.some(x=>x===selected||(x.id&&x.id===selected.id)))source.unshift(selected);const playable=source.filter(x=>getVideoUrl(x));if(selected&&!playable.includes(selected))playable.unshift(selected);return playable;}
  function renderShorts(selected,query=""){
   if(!shortsViewer||!shortsScroll)return;clearShorts();const all=getShortItems(selected),q=String(query||"").trim().toLowerCase();
   const list=q?all.filter(x=>[x.title,x.desc,x.creator,x.category].some(v=>String(v||"").toLowerCase().includes(q))):all;
