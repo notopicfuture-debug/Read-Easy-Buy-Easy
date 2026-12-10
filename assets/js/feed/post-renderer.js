@@ -126,12 +126,13 @@ async function renderPost(post){
  }
  const info=document.createElement("div");info.className="card-info";
  const title=document.createElement("h2");title.className="card-title";title.textContent=showBundleCard?bundleBookPost.title+" + "+post.title:post.title;
- const desc=document.createElement("p");desc.className="card-desc";desc.textContent=post.description;
+ const desc=document.createElement("p");desc.className="card-desc";desc.textContent=showBundleCard&&activeFeedFilter==="Book"?(bundleBookPost.description||post.description):post.description;
  const meta=document.createElement("div");meta.className="meta";
  const stockRemaining=post.content_type==="Digital Product"&&post.inventory_mode!=="unlimited"?Math.max(0,Number(post.inventory_quantity||0)-Number(post.inventory_sold||0)-Number(post.inventory_reserved||0)):null;
  const stockText=stockRemaining===null?"":stockRemaining===0?" · Sold Out":" · "+stockRemaining+" left";
  const authorName=(showBundleCard?bundleBookAuthor:contentRecord?.author_name)||"";
- meta.textContent=(owner?.display_name||post.creator_name||"Creator")+(authorName?" · Author: "+authorName:"")+" · "+(showBundleCard?"Book + Course · Book included · ":"")+(post.price||"")+stockText+(post.location_name?" · 📍 "+post.location_name:"");
+ const cardPrice=showBundleCard?"Book: "+(bundleBookPost.price||"Free")+" · Course: Free":(post.price||"Free");
+ meta.textContent=(owner?.display_name||post.creator_name||"Creator")+(authorName?" · Author: "+authorName:"")+" · "+cardPrice+stockText+(post.location_name?" · 📍 "+post.location_name:"");
  info.append(title,desc,meta);card.append(info);
  const line=document.createElement("div");line.className="social-owner";
  const ownerAvatar=document.createElement("img");ownerAvatar.src=ownerProfile?.avatar_url||"";ownerAvatar.alt="";ownerAvatar.style.cssText="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px;cursor:pointer";ownerAvatar.addEventListener("click",e=>{e.stopPropagation();location.href="user.html?id="+encodeURIComponent(post.user_id);});
