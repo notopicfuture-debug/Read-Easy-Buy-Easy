@@ -241,3 +241,32 @@ test('feed card layout keeps wide videos and compact books/products in the corre
   expect(layout.compactColumn).toBe('auto');
   expect(layout.shortGridColumn).toBe('auto');
 });
+
+
+test('content details open as a full-screen viewer with a close control instead of Back', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => window.rebShowDetails({
+    type: 'Video', title: 'Full-screen sample video', desc: 'Video detail page',
+    creator: 'Test creator', price: 'Free',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
+  }));
+  await expect(page.locator('#detailOverlay')).toHaveClass(/content-viewer-open/);
+  await expect(page.locator('#detailOverlay .close-detail')).toContainText('×');
+  await expect(page.locator('#detailMediaStage video')).toBeVisible();
+  await page.locator('#closeDetail').click();
+  await expect(page.locator('#detailOverlay')).not.toHaveClass(/open/);
+});
+
+test('short video opens in the full-screen vertical Shorts viewer', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => window.rebShowDetails({
+    type: 'Short', title: 'Full-screen sample Short', desc: 'Vertical short video',
+    creator: 'Test creator', price: 'Free',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
+  }));
+  await expect(page.locator('#shortsViewer')).toHaveClass(/open/);
+  await expect(page.locator('#shortsViewer .short-item')).toHaveCount(1);
+  await expect(page.locator('#shortsViewer .short-video')).toBeVisible();
+  await page.locator('#shortsClose').click();
+  await expect(page.locator('#shortsViewer')).not.toHaveClass(/open/);
+});
