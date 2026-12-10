@@ -78,3 +78,9 @@
 - No database migrations or data were changed by this frontend refactor.
 
 - Browser-test validation: mobile and desktop Playwright smoke tests passed on the prior test-fix commit; rerun on the current branch head before merge.
+
+
+## Safe feature updates
+See [docs/UPDATE_BOUNDARIES.md](docs/UPDATE_BOUNDARIES.md) for the feature ownership map, module contracts, CSS ownership, safe update workflow, and the deletion gate for duplicate/unused files.
+
+Home's former inline density stylesheet has been extracted to `assets/css/home-page-overrides.css`; Home stylesheet links are grouped in `<head>` in their original cascade order.
