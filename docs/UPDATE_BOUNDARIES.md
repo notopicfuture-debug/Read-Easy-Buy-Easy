@@ -48,7 +48,7 @@ Keep feature updates isolated so a change to one area does not silently break an
 - Header, navigation, scroll, upload states, viewport and mobile behavior each have their own existing stylesheet.
 - The page-specific density overrides were extracted into `home-page-overrides.css`; Home stylesheets are now linked from the document head in their original cascade order.
 - Profile/Creator/Admin/Products/Public User share `assets/css/shared/viewport.css`.
-- Profile/Creator/Public User use `assets/js/shared/theme-toggle.js`; Home retains `assets/js/theme-toggle.js` because it also wires Home category-rail behavior.
+- All pages use `assets/js/shared/theme-toggle.js`. Home category-rail navigation is handled separately by `assets/js/feed-interactions.js`, keeping theme state independent from Home navigation.
 
 ### CSS cleanup candidates — do not delete by filename alone
 
