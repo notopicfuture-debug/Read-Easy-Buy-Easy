@@ -129,6 +129,33 @@ test('the profile and search header stays pinned while scrolling', async ({ page
   await expect.poll(async () => header.evaluate(node => Math.round(node.getBoundingClientRect().top))).toBe(0);
 });
 
+test('content-specific feed cards use the requested responsive grid', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const layout = await page.evaluate(() => {
+    const feed = document.getElementById('homeFeed');
+    feed.replaceChildren();
+    const classes = ['feed-card--compact', 'feed-card--short', 'feed-card--wide-mobile', 'feed-card--composite'];
+    const cards = classes.map(className => {
+      const card = document.createElement('article');
+      card.className = 'feed-card ' + className;
+      feed.append(card);
+      return { className, columnStart: getComputedStyle(card).gridColumnStart, columnEnd: getComputedStyle(card).gridColumnEnd };
+    });
+    const columns = getComputedStyle(feed).gridTemplateColumns.split(' ').length;
+    const composite = document.createElement('div');
+    composite.className = 'feed-composite';
+    feed.append(composite);
+    return { cards, columns, width: window.innerWidth };
+  });
+  expect(layout.columns).toBe(2);
+  const fullWidth = layout.width < 760;
+  for (const card of layout.cards) {
+    const shouldSpan = fullWidth && ['feed-card--wide-mobile', 'feed-card--composite'].includes(card.className);
+    expect(card.columnStart).toBe(shouldSpan ? '1' : 'auto');
+    expect(card.columnEnd).toBe(shouldSpan ? '-1' : 'auto');
+  }
+});
+
 test('book author field stays visible for Book-only and Book + Course uploads', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await openUploadCategoriesForUiTest(page);
