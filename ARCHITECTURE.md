@@ -31,7 +31,7 @@
 - `assets/js/global-search.js`: global search.
 - `assets/js/activity-tracking.js`: viewing/activity tracking.
 - `assets/js/checkout.js`: checkout UI.
-- `assets/js/theme-toggle.js`: Home theme toggle.
+- `assets/js/shared/theme-toggle.js`: shared theme control; Home category-rail navigation is owned by `assets/js/feed-interactions.js`.
 - `assets/js/feed-interactions.js`: Home shortcut/navigation interactions.
 
 ### Profile — `profile.html`
