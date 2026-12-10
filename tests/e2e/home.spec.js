@@ -204,14 +204,17 @@ test('feed card layout keeps wide videos and compact books/products in the corre
     root.append(wide, compact, short);
     const result = {
       columns: getComputedStyle(root).gridTemplateColumns,
-      wideColumn: getComputedStyle(wide).gridColumnStart,
+      wideColumnStart: getComputedStyle(wide).gridColumnStart,
+      wideColumnEnd: getComputedStyle(wide).gridColumnEnd,
       compactColumn: getComputedStyle(compact).gridColumnStart,
-      shortRatio: getComputedStyle(short.querySelector('.thumb') || short).aspectRatio
+      shortGridColumn: getComputedStyle(short).gridColumnStart
     };
     wide.remove();compact.remove();short.remove();
     return result;
   });
   expect(layout.columns.split(' ').length).toBe(2);
-  expect(layout.wideColumn).toBe(isMobile ? '1' : 'auto');
+  expect(layout.wideColumnStart).toBe(isMobile ? '1' : 'auto');
+  expect(layout.wideColumnEnd).toBe(isMobile ? '-1' : 'auto');
   expect(layout.compactColumn).toBe('auto');
+  expect(layout.shortGridColumn).toBe('auto');
 });
