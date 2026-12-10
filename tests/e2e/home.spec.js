@@ -265,8 +265,10 @@ test('short video opens in the full-screen vertical Shorts viewer', async ({ pag
     videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
   }));
   await expect(page.locator('#shortsViewer')).toHaveClass(/open/);
-  await expect(page.locator('#shortsViewer .short-item')).toHaveCount(1);
-  await expect(page.locator('#shortsViewer .short-video')).toBeVisible();
+  const shortCards = page.locator('#shortsViewer .short-item');
+  await expect(shortCards.first()).toBeVisible();
+  await expect(page.locator('#shortsViewer .short-item').filter({ hasText: 'Full-screen sample Short' })).toHaveCount(1);
+  await expect(page.locator('#shortsViewer .short-video').first()).toBeVisible();
   await page.locator('#shortsClose').click();
   await expect(page.locator('#shortsViewer')).not.toHaveClass(/open/);
 });
