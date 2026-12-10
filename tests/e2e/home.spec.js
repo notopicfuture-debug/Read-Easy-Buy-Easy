@@ -156,6 +156,32 @@ test('content-specific feed cards use the requested responsive grid', async ({ p
   }
 });
 
+test('Home demo cards use the correct content-specific layouts', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#homeFeed .feed-card').first()).toBeVisible();
+  const result = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('#homeFeed .feed-card')];
+    const find = title => cards.find(card => card.querySelector('.card-title')?.textContent.includes(title));
+    const bundle = find('Build Your First Website');
+    const product = find('Creator Starter Toolkit');
+    const course = find('Learn Digital Skills');
+    const video = find('A Little Nature Break');
+    const short = find('Quick Nature Moment');
+    return {
+      bundleClass: bundle?.className, bundleParts: bundle?.querySelectorAll('.feed-composite > .composite-part').length,
+      productClass: product?.className, productParts: product?.querySelectorAll('.feed-composite > .composite-part').length,
+      courseClass: course?.className, videoClass: video?.className, shortClass: short?.className
+    };
+  });
+  expect(result.bundleClass).toContain('feed-card--composite');
+  expect(result.bundleParts).toBe(2);
+  expect(result.productClass).toContain('feed-card--composite');
+  expect(result.productParts).toBe(2);
+  expect(result.courseClass).toContain('feed-card--wide-mobile');
+  expect(result.videoClass).toContain('feed-card--wide-mobile');
+  expect(result.shortClass).toContain('feed-card--short');
+});
+
 test('book author field stays visible for Book-only and Book + Course uploads', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await openUploadCategoriesForUiTest(page);
