@@ -44,7 +44,7 @@ Keep feature updates isolated so a change to one area does not silently break an
 ## CSS ownership and cascade
 
 - Home base: `home-base.css`.
-- Home discovery and feed layout: `home-discovery.css`, `home-feed-layout.css`, `home-feed-clean-layout.css`.
+- Home feed layout: `home-feed-layout.css`, `home-feed-clean-layout.css`. The separate `home-discovery.css` was removed because the active clean-layout rule hides its only target and the base stylesheet already owns that component's base styles.
 - Header, navigation, scroll, upload states, viewport and mobile behavior each have their own existing stylesheet.
 - The page-specific density overrides were extracted into `home-page-overrides.css`; Home stylesheets are now linked from the document head in their original cascade order.
 - Profile/Creator/Admin/Products/Public User share `assets/css/shared/viewport.css`.
@@ -84,7 +84,7 @@ A file is removable only when all of the following are true:
 - The replacement is loaded in the correct order and all mobile/desktop browser tests pass.
 - The deletion is isolated in its own reviewable commit.
 
-A similarly named file is not proof of duplication. In particular, `assets/js/saved-content.js` owns saved items/watch history; `assets/js/shared/supabase.js` is the shared client initializer. They are different responsibilities and must not be confused or deleted as duplicates.
+A similarly named file is not proof of duplication. `assets/js/saved-content.js` owns saved items/watch history; `assets/js/shared/supabase.js` is the shared client initializer. They are different responsibilities. The former legacy name `supabase-client.js` was renamed because it did not initialize the client, and its unused TUS import was removed.
 
 ## Current refactor checkpoint
 
