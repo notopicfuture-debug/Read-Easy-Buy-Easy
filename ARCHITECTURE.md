@@ -14,7 +14,7 @@
 ## Page entry points and owned assets
 
 ### Home — `index.html`
-- Styles: `assets/css/home-*.css`
+- Styles: `assets/css/home-*.css` (with the inactive `home-discovery.css` override removed)
 - `assets/js/home-content-reader.js`: demo content seed, shared content-card/detail rendering, and book reader/speech controls.
 - `assets/js/upload-system.js`: upload category selection, per-type forms, file validation, pricing/ads rules, local file persistence, and publishing form orchestration.
 - `assets/js/home-browse-navigation.js`: Book/Course/Product/Video/Shorts category and search controls, local feed rendering, main navigation, scroll/swipe and history behavior.
@@ -26,12 +26,12 @@
 - `assets/js/feed/shorts.js`: Shorts viewer, video observation, and Shorts social actions.
 - `assets/js/feed/remote-feed.js`: remote feed loading, filtering, prioritization, and refresh orchestration.
 - Classic Home scripts expose narrow bridges (`rebGetHomeFeedState`, `rebShowDetails`, `rebOpenUpload`) rather than relying on inaccessible lexical globals.
-- `assets/js/supabase-client.js`: saved-content and upload integration; imports the shared Supabase client and TUS uploader.
+- `assets/js/saved-content.js`: saved items and watch-history integration; imports the shared Supabase client.
 - `assets/js/auth.js`: sign-in/session UI.
 - `assets/js/global-search.js`: global search.
 - `assets/js/activity-tracking.js`: viewing/activity tracking.
 - `assets/js/checkout.js`: checkout UI.
-- `assets/js/theme-toggle.js`: Home theme toggle.
+- `assets/js/shared/theme-toggle.js`: shared theme control; Home category-rail navigation is owned by `assets/js/feed-interactions.js`.
 - `assets/js/feed-interactions.js`: Home shortcut/navigation interactions.
 
 ### Profile — `profile.html`
@@ -78,3 +78,9 @@
 - No database migrations or data were changed by this frontend refactor.
 
 - Browser-test validation: mobile and desktop Playwright smoke tests passed on the prior test-fix commit; rerun on the current branch head before merge.
+
+
+## Safe feature updates
+See [docs/UPDATE_BOUNDARIES.md](docs/UPDATE_BOUNDARIES.md) for the feature ownership map, module contracts, CSS ownership, safe update workflow, and the deletion gate for duplicate/unused files.
+
+Home's former inline density stylesheet has been extracted to `assets/css/home-page-overrides.css`; Home stylesheet links are grouped in `<head>` in their original cascade order.

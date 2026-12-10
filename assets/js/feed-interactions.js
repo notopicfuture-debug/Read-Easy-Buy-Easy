@@ -30,4 +30,11 @@
   });
   if(!related.length){const note=document.createElement("p");note.textContent="More content will appear here as creators publish new items.";note.style.color="#aebed5";section.append(note);}
  });
+ const rail=document.getElementById("homeCategoryRail");
+ rail?.querySelectorAll("[data-target]").forEach(button=>button.addEventListener("click",()=>{
+  const target=button.dataset.target;
+  const nav=document.querySelector('#radialItems .radial-item[data-label="'+target.replace(/"/g,'\\"')+'"]');
+  if(nav)nav.click();
+ }));
+
 })();

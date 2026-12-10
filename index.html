@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#0b1220">
 <title>Read Easy. Buy Easy.</title>
 <link rel="stylesheet" href="assets/css/home-base.css">
-<link rel="stylesheet" href="assets/css/home-discovery.css" id="home-feed-refresh">
 <link rel="stylesheet" href="assets/css/home-feed-clean-layout.css" id="home-feed-clean-layout">
 <link rel="stylesheet" href="assets/css/home-header.css" id="reb-compact-unified-header">
 
@@ -14,6 +13,11 @@
 
 <link rel="stylesheet" href="assets/css/home-viewport.css" id="reb-full-viewport-layout-v2">
 <link rel="stylesheet" href="assets/css/home-upload-state.css" id="reb-upload-hidden-state-fix">
+<link rel="stylesheet" href="assets/css/home-feed-layout.css" id="reb-youtube-feed-layout">
+<link rel="stylesheet" href="assets/css/home-navigation.css" id="reb-nav-single-source">
+<link rel="stylesheet" href="assets/css/home-mobile-fixes.css" id="reb-mobile-stability-fixes">
+<link rel="stylesheet" href="assets/css/home-scroll-behavior.css" id="reb-scroll-direction-header-v1">
+<link rel="stylesheet" href="assets/css/home-page-overrides.css" id="reb-compact-density-v1">
 </head>
 <body class="home-screen">
 <header id="rebSiteHeader"><div class="logo" aria-label="Read Easy Buy Easy">
@@ -231,7 +235,7 @@
 <script src="assets/js/home-content-reader.js"></script>
 <script src="assets/js/upload-system.js"></script>
 <script src="assets/js/home-browse-navigation.js"></script>
-<script type="module" src="assets/js/supabase-client.js"></script>
+<script type="module" src="assets/js/saved-content.js"></script>
 <script type="module" src="assets/js/feed-social.js"></script>
 <script type="module" src="assets/js/auth.js"></script>
 
@@ -243,87 +247,14 @@
 <script type="module" src="assets/js/checkout.js"></script>
 
 
-<script src="assets/js/theme-toggle.js"></script>
+<script src="assets/js/shared/theme-toggle.js"></script>
 
 
-<link rel="stylesheet" href="assets/css/home-feed-layout.css" id="reb-youtube-feed-layout">
-<link rel="stylesheet" href="assets/css/home-navigation.css" id="reb-nav-single-source">
 <script id="reb-youtube-feed-behavior" src="assets/js/feed-interactions.js"></script>
 
 
 
 
-
-<link rel="stylesheet" href="assets/css/home-mobile-fixes.css" id="reb-mobile-stability-fixes">
-
-<link rel="stylesheet" href="assets/css/home-scroll-behavior.css" id="reb-scroll-direction-header-v1">
-
-
-<style id="reb-compact-density-v1">
-/* Compact content density: visual-only overrides; preserve all existing interactions. */
-main{padding-top:8px!important}
-.feed-heading{margin:4px 0 10px!important;gap:8px!important}
-.feed-heading h1{font-size:clamp(19px,3vw,24px)!important;margin:0!important}
-.feed-heading p{font-size:11px!important;line-height:1.35!important;margin:2px 0 0!important}
-#homeHero{margin:8px 0 10px!important;padding:13px 14px!important;border-radius:16px!important}
-#homeHero .hero-kicker{font-size:9px!important;letter-spacing:.7px!important;margin-bottom:5px!important}
-#homeHero h2{font-size:clamp(17px,4vw,22px)!important;line-height:1.2!important;margin:0 0 5px!important}
-#homeHero p{font-size:11px!important;line-height:1.4!important;margin:0 0 8px!important}
-#homeHero .hero-actions{gap:7px!important;margin-top:8px!important}
-#homeHero .hero-actions button{min-height:34px!important;padding:7px 10px!important;font-size:10px!important}
-#homeCategoryRail{gap:6px!important;margin:8px 0 10px!important;padding:2px 0 5px!important}
-#homeCategoryRail button{min-height:30px!important;padding:6px 10px!important;font-size:10px!important;border-radius:999px!important;white-space:nowrap!important}
-#featureDiscovery{margin:8px 0 12px!important;padding:10px!important;border-radius:15px!important}
-#featureDiscovery .feature-discovery-heading{margin-bottom:8px!important}
-#featureDiscovery .feature-discovery-heading h2{font-size:14px!important}
-#featureDiscovery .feature-discovery-heading p{font-size:10px!important}
-#featureDiscovery .feature-discovery-heading .sort-label{font-size:9px!important}
-#featureDiscovery .feature-discovery-grid{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(112px,34vw)!important;grid-template-columns:none!important;grid-template-rows:1fr!important;gap:7px!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;padding:1px 1px 5px!important;scrollbar-width:thin!important}
-#featureDiscovery .feature-tile{min-height:56px!important;height:56px!important;flex-direction:row!important;justify-content:flex-start!important;gap:6px!important;padding:7px!important;border-radius:11px!important}
-#featureDiscovery .feature-tile-top{gap:6px!important}
-#featureDiscovery .feature-tile-icon{width:27px!important;height:27px!important;flex-basis:27px!important;border-radius:9px!important;font-size:15px!important}
-#featureDiscovery .feature-tile strong{font-size:10px!important;line-height:1.15!important}
-#featureDiscovery .feature-tile small,#featureDiscovery .feature-discovery-hint{display:none!important}
-#bookTools,#courseTools{margin:8px 0 12px!important;padding:10px!important}
-#homeFeed.feed{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 9px!important;width:100%!important;max-width:1400px!important;margin:0 auto!important}
-#homeFeed .feed-card{min-width:0!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow:hidden!important;padding:0 0 7px!important;border:1px solid #a9dfff35!important;border-radius:13px!important;background:linear-gradient(145deg,#ffffff12,#ffffff05)!important;box-shadow:0 5px 14px #0002!important}
-#homeFeed .feed-card .thumb{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;border-radius:0!important;box-shadow:none!important}
-#homeFeed .feed-card .thumb-icon{font-size:clamp(28px,7vw,46px)!important}
-#homeFeed .feed-card .kind{left:6px!important;top:6px!important;padding:3px 6px!important;font-size:8px!important;letter-spacing:.2px!important}
-#homeFeed .feed-card .feed-video{display:none!important}
-#homeFeed .feed-card .card-info{min-width:0!important;padding:7px 8px 4px!important}
-#homeFeed .feed-card .card-title{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;font-size:12px!important;line-height:1.25!important;margin:0 0 3px!important}
-#homeFeed .feed-card .card-desc{display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical!important;overflow:hidden!important;font-size:10px!important;line-height:1.3!important;margin:0 0 4px!important}
-#homeFeed .feed-card .meta{display:block!important;font-size:9px!important;line-height:1.3!important;overflow-wrap:anywhere!important}
-#homeFeed .feed-card .social-owner{display:flex!important;align-items:center!important;min-width:0!important;margin:4px 7px 0!important;font-size:9px!important;line-height:1.2!important}
-#homeFeed .feed-card .social-owner img{width:22px!important;height:22px!important;margin-right:5px!important}
-#homeFeed .feed-card .social-owner a{min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:9px!important}
-#homeFeed .feed-card .social-owner small{font-size:8px!important;margin-left:27px!important;line-height:1.2!important}
-#homeFeed .feed-card .social-bar{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto!important;scrollbar-width:none!important;margin:5px 6px 0!important;padding:5px 0 1px!important;border-top:1px solid #a9dfff25!important}
-#homeFeed .feed-card .social-bar::-webkit-scrollbar{display:none!important}
-#homeFeed .feed-card .social-bar button{flex:0 0 auto!important;min-height:25px!important;padding:4px 6px!important;font-size:8px!important;line-height:1.1!important;gap:3px!important}
-#homeFeed .feed-card .owner-delete{font-size:8px!important}
-#homeFeed .feed-card .social-comments{margin:4px 7px 0!important;font-size:9px!important}
-#homeFeed .feed-card .social-comment{padding:4px 0!important}
-.empty-note{margin:10px 0!important;padding:10px!important;font-size:11px!important}
-@media(min-width:760px){
- #homeFeed.feed{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
- #featureDiscovery .feature-discovery-grid{grid-auto-flow:row!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:none!important;overflow:visible!important}
- #featureDiscovery .feature-tile{min-height:64px!important;height:auto!important}
- #featureDiscovery .feature-tile small{display:block!important;font-size:9px!important}
- #featureDiscovery .feature-discovery-hint{display:block!important;font-size:9px!important;margin-top:6px!important}
-}
-@media(min-width:1200px){
- #homeFeed.feed{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px!important}
-}
-@media(max-width:359px){
- #homeFeed.feed{gap:9px 7px!important}
- #homeFeed .feed-card .card-info{padding:6px!important}
- #homeFeed .feed-card .card-title{font-size:11px!important}
- #homeFeed .feed-card .social-bar button{padding:4px 5px!important;font-size:7px!important}
-}
-@media(prefers-reduced-motion:reduce){#homeFeed .feed-card{transition:none!important}}
-</style>
 
 </body>
 </html>
