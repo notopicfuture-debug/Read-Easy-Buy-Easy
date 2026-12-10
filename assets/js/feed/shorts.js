@@ -25,7 +25,7 @@ async function openShortsViewer(){
   shortFeedRows.sort((a,b)=>{const ap=connectedIds.has(a.user_id)?1:0,bp=connectedIds.has(b.user_id)?1:0;return bp-ap||new Date(b.created_at||0)-new Date(a.created_at||0);});
   const shortCards=await Promise.all(shortFeedRows.map(post=>renderShortItem(post,connectedIds.has(post.user_id))));
   shortsScroll.append(...shortCards);
-  if(requestedPostId){const target=[...shortsScroll.querySelectorAll(".short-item")].find(card=>card.dataset.shortId===requestedPostId);target?.scrollIntoView({block:"start",behavior:"instant"});}
+  if(requestedPostId){const target=[...shortsScroll.querySelectorAll(".short-item")].find(card=>card.dataset.shortId===requestedPostId);target?.scrollIntoView({block:"start",behavior:"auto"});}
   observeShortVideos();
  }catch(error){shortsScroll.replaceChildren();const fail=document.createElement("div");fail.className="short-empty";fail.textContent="Could not load Shorts: "+error.message;shortsScroll.append(fail);}
 }
