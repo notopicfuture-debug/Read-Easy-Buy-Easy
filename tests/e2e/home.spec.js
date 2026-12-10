@@ -87,7 +87,7 @@ test('upload forms require only their own core content and paid pricing currency
   const cases = [
     { kind: 'short', section: '#videoFields', requiredCore: ['#videoTitle', '#videoFile'], optional: ['#videoDesc', '#videoCategory', '#videoThumb'], currencyHidden: true },
     { kind: 'video', section: '#videoFields', requiredCore: ['#videoTitle', '#videoFile'], optional: ['#videoDesc', '#videoCategory', '#videoThumb'], currencyHidden: true },
-    { kind: 'book', section: '#bookFields', requiredCore: ['#bookTitle', '#bookPdf'], optional: ['#bookDesc', '#bookLanguage', '#bookCategory', '#bookThumb'], currencyHidden: true },
+    { kind: 'book', section: '#bookFields', requiredCore: ['#bookTitle', '#bookPdf'], optional: ['#bookDesc', '#bookLanguage', '#bookCategory', '#bookThumb', '#bookAuthor'], currencyHidden: true },
     { kind: 'course', section: '#courseFields', requiredCore: ['#courseTitle', '#courseVideo'], optional: ['#courseDesc', '#courseCategory', '#courseThumb'], currencyHidden: true },
     { kind: 'digital', section: '#digitalFields', requiredCore: ['#digitalTitle', '#digitalFile', '#digitalAmount'], optional: ['#digitalDesc', '#digitalCategory', '#digitalThumb', '#digitalPreview', '#digitalVideo'], currencyHidden: false }
   ];
@@ -127,6 +127,71 @@ test('the profile and search header stays pinned while scrolling', async ({ page
   await expect(header).toHaveCSS('position', 'fixed');
   await page.evaluate(() => window.scrollTo(0, 700));
   await expect.poll(async () => header.evaluate(node => Math.round(node.getBoundingClientRect().top))).toBe(0);
+});
+
+test('content-specific feed cards use the requested responsive grid', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const layout = await page.evaluate(() => {
+    const feed = document.getElementById('homeFeed');
+    feed.replaceChildren();
+    const classes = ['feed-card--compact', 'feed-card--short', 'feed-card--wide-mobile', 'feed-card--composite'];
+    const cards = classes.map(className => {
+      const card = document.createElement('article');
+      card.className = 'feed-card ' + className;
+      feed.append(card);
+      return { className, columnStart: getComputedStyle(card).gridColumnStart, columnEnd: getComputedStyle(card).gridColumnEnd };
+    });
+    const columns = getComputedStyle(feed).gridTemplateColumns.split(' ').length;
+    const composite = document.createElement('div');
+    composite.className = 'feed-composite';
+    feed.append(composite);
+    return { cards, columns, width: window.innerWidth };
+  });
+  expect(layout.columns).toBe(2);
+  const fullWidth = layout.width < 760;
+  for (const card of layout.cards) {
+    const shouldSpan = fullWidth && ['feed-card--wide-mobile', 'feed-card--composite'].includes(card.className);
+    expect(card.columnStart).toBe(shouldSpan ? '1' : 'auto');
+    expect(card.columnEnd).toBe(shouldSpan ? '-1' : 'auto');
+  }
+});
+
+test('Home demo cards use the correct content-specific layouts', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#homeFeed .feed-card').first()).toBeVisible();
+  const result = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('#homeFeed .feed-card')];
+    const find = title => cards.find(card => card.querySelector('.card-title')?.textContent.includes(title));
+    const bundle = find('Build Your First Website');
+    const product = find('Creator Starter Toolkit');
+    const course = find('Learn Digital Skills');
+    const video = find('A Little Nature Break');
+    const short = find('Quick Nature Moment');
+    return {
+      bundleClass: bundle?.className, bundleParts: bundle?.querySelectorAll('.feed-composite > .composite-part').length,
+      productClass: product?.className, productParts: product?.querySelectorAll('.feed-composite > .composite-part').length,
+      courseClass: course?.className, videoClass: video?.className, shortClass: short?.className
+    };
+  });
+  expect(result.bundleClass).toContain('feed-card--composite');
+  expect(result.bundleParts).toBe(2);
+  expect(result.productClass).toContain('feed-card--composite');
+  expect(result.productParts).toBe(2);
+  expect(result.courseClass).toContain('feed-card--wide-mobile');
+  expect(result.videoClass).toContain('feed-card--wide-mobile');
+  expect(result.shortClass).toContain('feed-card--short');
+});
+
+test('book author field stays visible for Book-only and Book + Course uploads', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await openUploadCategoriesForUiTest(page);
+  for (const kind of ['book', 'both']) {
+    await page.locator('#uploadOptions [data-kind="' + kind + '"]').click();
+    await expect(page.locator('#bookAuthor')).toBeVisible();
+    await expect(page.locator('#bookAuthor')).toBeEnabled();
+    await expect(page.locator('#bookAuthor')).not.toHaveJSProperty('required', true);
+    await page.locator('#backUploadOptions').click();
+  }
 });
 
 test('combined book and course uses one shared thumbnail and both upload tiles', async ({ page }) => {

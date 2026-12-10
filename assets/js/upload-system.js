@@ -75,7 +75,8 @@ function prepareCompactUploadLayout(kind){
   if(!section)return;
   const findField=id=>{const control=document.getElementById(id);return control?.closest(".upload-field")||null;};
   const titleField=findField(titleBySection[key]),descField=findField(descBySection[key]),mediaField=findField(mediaBySection[key]),thumbField=findField(thumbBySection[key]);
-  const promoField=key==="digital"?findField("digitalVideo"):null;
+  const authorField=key==="book"?findField("bookAuthor"):null;
+   const promoField=key==="digital"?findField("digitalVideo"):null;
   const thumbInput=document.getElementById(thumbBySection[key]);
   if(thumbField){
    const sharedBundleThumb=kind==="both"&&key==="course";
@@ -100,11 +101,13 @@ function prepareCompactUploadLayout(kind){
   const extras=document.createElement("details");extras.className="upload-extra-details";
   const summary=document.createElement("summary");summary.textContent="Additional Details";
   const content=document.createElement("div");content.className="upload-extra-content";
-  const excluded=new Set([grid,descField,thumbField,promoField]);
+  const excluded=new Set([grid,descField,thumbField,promoField,authorField]);
   const remaining=Array.from(section.children).filter(node=>!excluded.has(node)&&node.tagName!=="H3");
   remaining.forEach(node=>content.append(node));
   extras.append(summary,content);
-  section.append(grid,thumbField);if(promoField)section.append(promoField);section.append(descField,extras);
+  section.append(grid,thumbField);if(promoField)section.append(promoField);section.append(descField);
+  if(authorField){authorField.classList.add("upload-author-field");section.append(authorField);}
+  section.append(extras);
   section.dataset.compactBuilt="true";
  });
 }

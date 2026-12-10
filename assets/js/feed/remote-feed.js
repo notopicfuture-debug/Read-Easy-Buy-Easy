@@ -17,15 +17,27 @@ async function loadRemotePosts(){
  try{
   let connectedIds=[];
   if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)console.warn("Could not load connection priorities:",connectionError.message);else connectedIds=(connections||[]).map(x=>x.creator_id);}
+  // Keep each category query bounded to its own content types while fetching
+  // both rows needed to assemble a Book + Course bundle into one card.
   let query=supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(100);
-  if(activeFeedFilter==="Video")query=query.eq("content_type","Video");
-  else if(activeFeedFilter==="Shorts")query=query.eq("content_type","Short");
+  if(activeFeedFilter==="Book")query=query.in("content_type",["Book","Course"]);
+  else if(activeFeedFilter==="Course")query=query.eq("content_type","Course");
   else if(activeFeedFilter==="Book + Course")query=query.not("bundle_id","is",null);
-  else if(["Book","Course","Digital Product"].includes(activeFeedFilter))query=query.eq("content_type",activeFeedFilter);
-  const {data,error}=await query;if(error)throw error;
+  else if(activeFeedFilter==="Digital Product")query=query.eq("content_type","Digital Product");
+  else if(activeFeedFilter==="Video")query=query.in("content_type",["Video","Course"]);
+  else if(activeFeedFilter==="Shorts")query=query.eq("content_type","Short");
+  const {data,error}=await query;
+  if(error)throw error;
   const sharedPostId=new URLSearchParams(location.search).get("post");
   let postRows=data||[];
   if(sharedPostId&&!postRows.some(post=>post.id===sharedPostId)){const {data:sharedPost,error:sharedError}=await supabase.from("content_posts").select("*").eq("id",sharedPostId).maybeSingle();if(sharedError)console.warn("Could not load shared post:",sharedError.message);else if(sharedPost)postRows=[...postRows,sharedPost];}
+  const bookPostIds=[...new Set(postRows.filter(post=>post.content_type==="Book").map(post=>post.id))];
+  const authorByPost=new Map();
+  if(bookPostIds.length){
+   const {data:bookAuthorRows,error:bookAuthorError}=await supabase.from("contents").select("legacy_post_id,author_name").in("legacy_post_id",bookPostIds);
+   if(bookAuthorError)console.warn("Could not load book author names for search:",bookAuthorError.message);
+   (bookAuthorRows||[]).forEach(row=>{if(row.author_name)authorByPost.set(row.legacy_post_id,row.author_name);});
+  }
   const connectedSet=new Set(connectedIds);
   const filterMap={
    Book:{category:activeBookCategory,all:"All Books",term:bookSearchTerm},
@@ -35,14 +47,34 @@ async function loadRemotePosts(){
    Shorts:{category:activeShortCategory,all:"All Shorts",term:shortSearchTerm}
   };
   const filter=filterMap[activeFeedFilter];
+  const pairedBooks=new Map(postRows.filter(post=>post.bundle_id&&post.bundle_role==="book").map(post=>[post.bundle_id,{...post,author_name:authorByPost.get(post.id)||""}]));
   remotePosts=postRows.filter(post=>{
    if(post.is_published===false)return false;
    if(post.id===sharedPostId)return true;
-   if(filter&&filter.category!==filter.all&&(post.category||"Other")!==filter.category)return false;
-   if(filter?.term&&! [post.title,post.category,post.description,post.creator_name].some(value=>String(value||"").toLocaleLowerCase().includes(filter.term)))return false;
+   const isBundleCourse=!!(post.bundle_id&&post.bundle_role==="course");
+   const isBundleBook=!!(post.bundle_id&&post.bundle_role==="book");
+   if(activeFeedFilter==="Book"){
+    // A Book + Course bundle is one combined card, represented by its course row.
+    if(post.content_type!=="Book"&&!isBundleCourse)return false;
+    if(isBundleBook)return false;
+   }else if(activeFeedFilter==="Course"){
+    if(post.content_type!=="Course")return false;
+   }else if(activeFeedFilter==="Book + Course"){
+    if(!isBundleCourse)return false;
+   }else if(activeFeedFilter==="Digital Product"){
+    if(post.content_type!=="Digital Product")return false;
+   }else if(activeFeedFilter==="Video"){
+    // Course lesson videos are also discoverable in the Videos section.
+    if(!["Video","Course"].includes(post.content_type))return false;
+   }else if(activeFeedFilter==="Shorts"){
+    if(post.content_type!=="Short")return false;
+   }
+   const filterPost=activeFeedFilter==="Book"?(isBundleCourse?(pairedBooks.get(post.bundle_id)||post):{...post,author_name:authorByPost.get(post.id)||""}):post;
+   if(filter&&filter.category!==filter.all&&(filterPost.category||"Other")!==filter.category)return false;
+   if(filter?.term&&! [filterPost.title,filterPost.author_name,filterPost.category,filterPost.description,filterPost.creator_name].some(value=>String(value||"").toLocaleLowerCase().includes(filter.term)))return false;
    return true;
   });
-  if(activeFeedFilter==="All"||activeFeedFilter==="Book + Course"){
+  if(activeFeedFilter==="All"){
    const pairedCourseBundles=new Set(postRows.filter(post=>post.bundle_id&&post.bundle_role==="course").map(post=>post.bundle_id));
    remotePosts=remotePosts.filter(post=>post.id===sharedPostId||!(post.bundle_id&&post.bundle_role==="book"&&pairedCourseBundles.has(post.bundle_id)));
   }
