@@ -65,3 +65,55 @@ html body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
  html body nav#mainRadialNav .radial-item .icon{font-size:16px!important}
  html body nav#mainRadialNav .radial-item .label{font-size:6px!important}
 }
+
+
+/* Match the bottom navigation shell to the header pill's inset and centered width. */
+html body nav#mainRadialNav{
+ left:9px!important;right:9px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
+ width:calc(100% - 18px)!important;max-width:720px!important;
+ height:76px!important;min-height:76px!important;margin-left:auto!important;margin-right:auto!important;
+ padding:6px 10px!important;display:block!important;overflow:visible!important;
+ border:1px solid #9fcfff65!important;border-radius:999px!important;
+ background:rgba(8,19,37,.82)!important;
+ box-shadow:0 0 10px #36d9ff35,0 0 22px #5c8dff24,0 6px 22px #0005,inset 0 1px 0 #ffffff28!important;
+ -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
+ backdrop-filter:blur(18px) saturate(155%)!important;
+}
+html body nav#mainRadialNav .radial-items{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ width:100%!important;height:100%!important;gap:clamp(2px,1vw,7px)!important;overflow:visible!important;
+}
+html body nav#mainRadialNav .radial-item,
+html body nav#mainRadialNav.open .radial-item,
+html body.is-scrolling nav#mainRadialNav .radial-item,
+html body:not(.is-scrolling) nav#mainRadialNav .radial-item{
+ display:flex!important;flex:0 0 clamp(48px,8.4vw,60px)!important;
+ width:clamp(48px,8.4vw,60px)!important;min-width:clamp(48px,8.4vw,60px)!important;
+ max-width:clamp(48px,8.4vw,60px)!important;
+ height:clamp(48px,8.4vw,60px)!important;min-height:clamp(48px,8.4vw,60px)!important;
+ max-height:clamp(48px,8.4vw,60px)!important;
+ margin:0!important;padding:4px 2px!important;gap:2px!important;
+ align-items:center!important;justify-content:center!important;flex-direction:column!important;
+ border:1px solid #7edfff65!important;border-radius:50%!important;
+ background:linear-gradient(145deg,rgba(28,59,91,.72),rgba(17,31,61,.68))!important;
+ box-shadow:0 0 7px #48cfff2b,inset 0 1px 0 #ffffff22!important;
+}
+html body nav#mainRadialNav .radial-item .icon{font-size:clamp(15px,2.8vw,19px)!important;line-height:1!important}
+html body nav#mainRadialNav .radial-item .label{
+ display:block!important;max-width:100%!important;font-size:clamp(6px,1.15vw,8px)!important;
+ font-weight:750!important;line-height:1!important;white-space:nowrap!important;text-align:center!important;
+}
+@media(max-width:380px){
+ html body nav#mainRadialNav{padding-left:6px!important;padding-right:6px!important}
+ html body nav#mainRadialNav .radial-items{gap:2px!important}
+ html body nav#mainRadialNav .radial-item,
+ html body nav#mainRadialNav.open .radial-item,
+ html body.is-scrolling nav#mainRadialNav .radial-item,
+ html body:not(.is-scrolling) nav#mainRadialNav .radial-item{
+  flex-basis:46px!important;width:46px!important;min-width:46px!important;max-width:46px!important;
+  height:46px!important;min-height:46px!important;max-height:46px!important;
+ }
+}
+
+/* Keep only the six primary destinations in the compact bottom bar. */
+html body nav#mainRadialNav .radial-items>.radial-item:nth-child(n+7){display:none!important}

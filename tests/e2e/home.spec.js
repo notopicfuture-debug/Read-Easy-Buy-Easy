@@ -26,6 +26,27 @@ test('homepage loads and global search opens', async ({ page }) => {
   expect(pageErrors, 'uncaught browser JavaScript errors').toEqual([]);
 });
 
+test('bottom navigation matches the header width and uses circular buttons', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The requested navigation treatment is mobile-first.');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const metrics = await page.evaluate(() => {
+    const headerPill = document.querySelector('#rebSiteHeader .logo').getBoundingClientRect();
+    const nav = document.querySelector('#mainRadialNav').getBoundingClientRect();
+    const buttons = [...document.querySelectorAll('#mainRadialNav .radial-item')].filter(node => getComputedStyle(node).display !== 'none').map(node => {
+      const rect = node.getBoundingClientRect();
+      return { width: rect.width, height: rect.height, radius: getComputedStyle(node).borderRadius };
+    });
+    return { header: { left: headerPill.left, right: headerPill.right }, nav: { left: nav.left, right: nav.right }, buttons };
+  });
+  expect(Math.abs(metrics.nav.left - metrics.header.left)).toBeLessThanOrEqual(3);
+  expect(Math.abs(metrics.nav.right - metrics.header.right)).toBeLessThanOrEqual(3);
+  expect(metrics.buttons).toHaveLength(6);
+  for (const button of metrics.buttons) {
+    expect(Math.abs(button.width - button.height)).toBeLessThanOrEqual(2);
+    expect(button.radius).toBe('50%');
+  }
+});
+
 test('mobile bottom navigation exposes the six requested destinations', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The bottom navigation is a mobile layout.');
 
@@ -246,14 +267,21 @@ test('feed card layout keeps wide videos and compact books/products in the corre
 test('content details open as a full-screen viewer with a close control instead of Back', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => window.rebShowDetails({
-    type: 'Video', title: 'Full-screen sample video', desc: 'Video detail page',
-    creator: 'Test creator', price: 'Free',
+    type: 'Course', title: 'Full-screen sample course', desc: 'Course detail page',
+    creator: 'Test creator', price: 'Free', bundleBookTitle: 'Sample Book',
+    pdfUrl: 'https://example.com/sample-book.pdf',
     videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
   }));
   await expect(page.locator('#detailOverlay')).toHaveClass(/content-viewer-open/);
-  await expect(page.locator('#detailOverlay .close-detail')).toContainText('×');
+  await expect(page.locator('#detailOverlay .close-detail')).toBeHidden();
+  await expect(page.locator('#detailMediaStage iframe')).toBeVisible();
+  await expect(page.locator('#detailContentChoices button')).toHaveCount(2);
+  await page.locator('#detailContentChoices button[data-choice="course"]').click();
   await expect(page.locator('#detailMediaStage video')).toBeVisible();
-  await page.locator('#closeDetail').click();
+  const mediaBottom = await page.locator('#detailMediaStage').evaluate(node => node.getBoundingClientRect().bottom);
+  const choicesTop = await page.locator('#detailContentChoices').evaluate(node => node.getBoundingClientRect().top);
+  expect(choicesTop).toBeGreaterThanOrEqual(mediaBottom);
+  await page.keyboard.press('Escape');
   await expect(page.locator('#detailOverlay')).not.toHaveClass(/open/);
 });
 
