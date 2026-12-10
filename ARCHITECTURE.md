@@ -26,7 +26,7 @@
 - `assets/js/feed/shorts.js`: Shorts viewer, video observation, and Shorts social actions.
 - `assets/js/feed/remote-feed.js`: remote feed loading, filtering, prioritization, and refresh orchestration.
 - Classic Home scripts expose narrow bridges (`rebGetHomeFeedState`, `rebShowDetails`, `rebOpenUpload`) rather than relying on inaccessible lexical globals.
-- `assets/js/supabase-client.js`: saved-content and upload integration; imports the shared Supabase client and TUS uploader.
+- `assets/js/saved-content.js`: saved items and watch-history integration; imports the shared Supabase client.
 - `assets/js/auth.js`: sign-in/session UI.
 - `assets/js/global-search.js`: global search.
 - `assets/js/activity-tracking.js`: viewing/activity tracking.
