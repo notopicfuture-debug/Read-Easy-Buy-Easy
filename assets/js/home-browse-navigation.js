@@ -66,7 +66,7 @@ function renderHomeFeed(){
  let visibleItems=activeFeedFilter==="All"
   ?items.filter(item=>!(item.type==="Book"&&item.bundleId))
   :activeFeedFilter==="Book + Course"
-   ?items.filter(item=>item.bundleId&&item.type==="Course")
+   ?items.filter(item=>item.bundleId&&(item.type==="Course"||item.type==="Book + Course"))
    :activeFeedFilter==="Course"
     ?items.filter(item=>["Course","Book + Course"].includes(item.type))
     :items.filter(item=>activeFeedFilter==="Shorts"?["Short","Shorts"].includes(item.type):item.type===activeFeedFilter);
