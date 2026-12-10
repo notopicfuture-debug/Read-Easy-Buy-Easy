@@ -84,7 +84,7 @@ A file is removable only when all of the following are true:
 - The replacement is loaded in the correct order and all mobile/desktop browser tests pass.
 - The deletion is isolated in its own reviewable commit.
 
-A similarly named file is not proof of duplication. In particular, `assets/js/supabase-client.js` is currently the saved-content/watch-history feature module; `assets/js/shared/supabase.js` is the shared client initializer. They are different responsibilities and must not be confused or deleted as duplicates.
+A similarly named file is not proof of duplication. In particular, `assets/js/saved-content.js` owns saved items/watch history; `assets/js/shared/supabase.js` is the shared client initializer. They are different responsibilities and must not be confused or deleted as duplicates.
 
 ## Current refactor checkpoint
 
