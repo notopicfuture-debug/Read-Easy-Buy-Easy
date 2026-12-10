@@ -191,6 +191,29 @@ test('book author field is directly visible for book-only and book-plus-course u
   await expect(page.locator('#bookAuthor')).toBeVisible();
 });
 
+test('demo feed cards receive the same content-specific layout classes as live cards', async ({ page, isMobile }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const demo = page.locator('#homeFeed .feed-card[data-demo="true"]');
+  const video = demo.filter({ hasText: 'A Little Nature Break' });
+  const course = demo.filter({ hasText: 'Learn Digital Skills' });
+  const bundle = demo.filter({ hasText: 'Build Your First Website' });
+  const book = demo.filter({ hasText: "The Beginner's Reading Guide" });
+  const short = demo.filter({ hasText: 'Quick Nature Moment' });
+
+  await expect(video).toHaveClass(/feed-card--wide/);
+  await expect(course).toHaveClass(/feed-card--wide/);
+  await expect(bundle).toHaveClass(/feed-card--wide/);
+  await expect(bundle).toHaveClass(/feed-card--bundle/);
+  await expect(bundle.locator('.card-dual-preview .card-dual-part')).toHaveCount(2);
+  await expect(book).toHaveClass(/feed-card--compact/);
+  await expect(short).toHaveClass(/feed-card--short/);
+
+  const feedWidth = await page.locator('#homeFeed').evaluate(node => node.getBoundingClientRect().width);
+  const videoWidth = await video.evaluate(node => node.getBoundingClientRect().width);
+  if (isMobile) expect(videoWidth).toBeGreaterThan(feedWidth * 0.95);
+  else expect(videoWidth).toBeLessThan(feedWidth * 0.7);
+});
+
 test('feed card layout keeps wide videos and compact books/products in the correct grid', async ({ page, isMobile }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const layout = await page.evaluate(() => {

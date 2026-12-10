@@ -96,10 +96,15 @@ function renderHomeFeed(){
  empty.style.display=mixed.length?"none":"block";
  empty.textContent=activeFeedFilter==="Book + Course"?"No Book + Course bundles are available yet.":"No "+(activeFeedFilter==="All"?"content":activeFeedFilter.toLowerCase()+"s")+" are available yet.";
  mixed.forEach(item=>{
-  const card=document.createElement("article");card.className="feed-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
-  card.innerHTML=makeThumb(item)+'<div class="card-info"><h2 class="card-title"></h2><p class="card-desc"></p><div class="meta"><span></span><span class="popularity">★ '+Number(item.views||0).toLocaleString()+" views</span></div></div>";
-  if(item.thumbnail){const thumb=card.querySelector(".thumb");thumb.style.background="center/cover no-repeat url("+JSON.stringify(item.thumbnail)+")";thumb.querySelector(".thumb-icon").style.display="none";}
-  if(item.videoUrl){const video=document.createElement("video");video.className="feed-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";video.addEventListener("click",e=>e.stopPropagation());video.addEventListener("keydown",e=>e.stopPropagation());card.insertBefore(video,card.querySelector(".card-info"));}
+  const isShort=item.type==="Shorts"||item.type==="Short";
+  const isBundle=item.type==="Book + Course"||!!item.bookBundle||!!item.bundleBookTitle;
+  const isProductVideo=item.type==="Digital Product"&&!!item.videoUrl;
+  const isWide=isBundle||isProductVideo||(!isShort&&(item.type==="Video"||item.type==="Course"));
+  const card=document.createElement("article");card.className="feed-card "+(isWide?"feed-card--wide":isShort?"feed-card--short":"feed-card--compact")+(isBundle?" feed-card--bundle":"")+(isProductVideo?" feed-card--product-video":"");card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open "+item.title);
+  const dualPreview=isBundle?'<div class="card-dual-preview"><div class="card-dual-part"><span class="card-dual-label">BOOK</span><span class="card-dual-icon">📘</span></div><div class="card-dual-part is-video"><span class="card-dual-label">COURSE</span><span class="card-dual-icon">▶️</span></div></div>':isProductVideo?'<div class="card-dual-preview"><div class="card-dual-part"><span class="card-dual-label">PRODUCT</span><span class="card-dual-icon">💎</span></div><div class="card-dual-part is-video"><span class="card-dual-label">VIDEO</span><span class="card-dual-icon">▶️</span></div></div>':makeThumb(item);
+  card.innerHTML=dualPreview+'<div class="card-info"><h2 class="card-title"></h2><p class="card-desc"></p><div class="meta"><span></span><span class="popularity">★ '+Number(item.views||0).toLocaleString()+" views</span></div></div>";
+  if(item.thumbnail&&!isBundle&&!isProductVideo){const thumb=card.querySelector(".thumb");if(thumb){thumb.style.background="center/cover no-repeat url("+JSON.stringify(item.thumbnail)+")";thumb.querySelector(".thumb-icon").style.display="none";}}
+  if(item.videoUrl&&!isBundle&&!isProductVideo){const video=document.createElement("video");video.className="feed-video";video.src=item.videoUrl;video.controls=true;video.playsInline=true;video.preload="metadata";video.addEventListener("click",e=>e.stopPropagation());video.addEventListener("keydown",e=>e.stopPropagation());card.insertBefore(video,card.querySelector(".card-info"));}
   card.dataset.demo=item.isDemo?"true":"false";
   card.querySelector(".card-title").textContent=item.title;card.querySelector(".card-desc").textContent=item.desc;card.querySelector(".meta span").textContent=(item.author?item.author+" · ":"")+(item.creator||"Creator")+" · "+item.price;
   const open=()=>showDetails(item);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});feed.append(card);
