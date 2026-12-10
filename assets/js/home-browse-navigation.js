@@ -71,12 +71,12 @@ function renderHomeFeed(){
   else if(activeFeedFilter==="Shorts")visibleItems=normalizedItems.filter(item=>["Short","Shorts"].includes(item.type));
   else visibleItems=normalizedItems.filter(item=>item.type===activeFeedFilter);
   if(activeFeedFilter==="Book"){
-  if(activeBookCategory!=="All Books")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeBookCategory);
-  if(bookSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.author,item.category,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(bookSearchTerm)));
+  if(activeBookCategory!=="All Books")visibleItems=visibleItems.filter(item=>(item.bookCategory||item.category||"Other")===activeBookCategory);
+  if(bookSearchTerm)visibleItems=visibleItems.filter(item=>[item.bookTitle,item.title,item.bookAuthor,item.author,item.bookCategory,item.category,item.bookDesc,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(bookSearchTerm)));
  }
  if(activeFeedFilter==="Course"){
-  if(activeCourseCategory!=="All Courses")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeCourseCategory);
-  if(courseSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.category,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(courseSearchTerm)));
+  if(activeCourseCategory!=="All Courses")visibleItems=visibleItems.filter(item=>(item.courseCategory||item.category||"Other")===activeCourseCategory);
+  if(courseSearchTerm)visibleItems=visibleItems.filter(item=>[item.courseTitle,item.title,item.courseCategory,item.category,item.courseDesc,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(courseSearchTerm)));
  }
  if(activeFeedFilter==="Digital Product"){if(activeDigitalCategory!=="All Digital Products")visibleItems=visibleItems.filter(item=>(item.category||"Other Digital Products")===activeDigitalCategory);if(digitalSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.category,item.desc,item.creator].some(value=>String(value||"").toLocaleLowerCase().includes(digitalSearchTerm)));}
  if(activeFeedFilter==="Video"){if(activeVideoCategory!=="All Videos")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeVideoCategory);if(videoSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.category,item.desc,item.creator].some(value=>String(value||"").toLocaleLowerCase().includes(videoSearchTerm)));}
