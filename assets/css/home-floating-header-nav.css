@@ -114,3 +114,6 @@ html body nav#mainRadialNav .radial-item .label{
   height:46px!important;min-height:46px!important;max-height:46px!important;
  }
 }
+
+/* Keep only the six primary destinations in the compact bottom bar. */
+html body nav#mainRadialNav .radial-items>.radial-item:nth-child(n+7){display:none!important}
