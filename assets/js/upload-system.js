@@ -106,8 +106,8 @@ function prepareCompactUploadLayout(kind){
   remaining.forEach(node=>content.append(node));
   extras.append(summary,content);
   section.append(grid,thumbField);if(promoField)section.append(promoField);section.append(descField);
-   if(authorField){authorField.classList.add("upload-author-field");section.append(authorField);}
-   section.append(extras);
+  if(authorField){authorField.classList.add("upload-author-field");section.append(authorField);}
+  section.append(extras);
   section.dataset.compactBuilt="true";
  });
 }
