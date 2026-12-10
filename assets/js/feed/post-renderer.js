@@ -85,7 +85,7 @@ async function renderPost(post,feedFilter="All"){
  const isBundle=!!(post.bundle_id&&post.bundle_role==="course"&&bundleBookPost);
  const isProductWithVideo=post.content_type==="Digital Product"&&!!playableVideoUrl;
  const isShort=post.content_type==="Short";
- const isWide=!isShort&&!isBundle&&!isProductWithVideo&&(post.content_type==="Video"||(post.content_type==="Course"&&feedFilter!=="Book"));
+ const isWide=isBundle||isProductWithVideo||(!isShort&&(post.content_type==="Video"||post.content_type==="Course"));
  const card=document.createElement("article");card.className="feed-card "+(isWide?"feed-card--wide":isShort?"feed-card--short":"feed-card--compact")+(isBundle?" feed-card--bundle":"")+(isProductWithVideo?" feed-card--product-video":"");card.dataset.remotePostId=post.id;
  const thumb=document.createElement("div");thumb.className="thumb";thumb.style.cssText="--c1:#174d68;--c2:#273a78";
  const cardThumbnail=bundleBookPost?.thumbnail_data_url||post.thumbnail_data_url;
