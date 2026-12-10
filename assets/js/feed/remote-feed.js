@@ -17,9 +17,16 @@ async function loadRemotePosts(){
  try{
   let connectedIds=[];
   if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)console.warn("Could not load connection priorities:",connectionError.message);else connectedIds=(connections||[]).map(x=>x.creator_id);}
-  // Load one shared content set so paired Book + Course items can be grouped
-  // consistently in Home and in either related category.
-  const {data,error}=await supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(100);
+  // Keep each category query bounded to its own content types while fetching
+  // both rows needed to assemble a Book + Course bundle into one card.
+  let query=supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(100);
+  if(activeFeedFilter==="Book")query=query.in("content_type",["Book","Course"]);
+  else if(activeFeedFilter==="Course")query=query.eq("content_type","Course");
+  else if(activeFeedFilter==="Book + Course")query=query.not("bundle_id","is",null);
+  else if(activeFeedFilter==="Digital Product")query=query.eq("content_type","Digital Product");
+  else if(activeFeedFilter==="Video")query=query.in("content_type",["Video","Course"]);
+  else if(activeFeedFilter==="Shorts")query=query.eq("content_type","Short");
+  const {data,error}=await query;
   if(error)throw error;
   const sharedPostId=new URLSearchParams(location.search).get("post");
   let postRows=data||[];
