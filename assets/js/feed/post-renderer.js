@@ -56,7 +56,7 @@ async function renderPost(post){
   }
  }
  // For a bundled course, load its paired book and reuse its single thumbnail.
- let bundleBookPost=null;
+ let bundleBookPost=null,bundleBookAuthor="";
  if(post.bundle_id&&post.bundle_role==="course"){
   const {data:bundleBook,error:bundleBookError}=await supabase.from("content_posts").select("id,title,description,category,price,visibility,user_id,thumbnail_data_url,seller_country_code,seller_currency,seller_price_amount").eq("bundle_id",post.bundle_id).eq("bundle_role","book").maybeSingle();
   if(bundleBookError)console.warn("Could not load bundled book:",bundleBookError.message);
@@ -131,7 +131,7 @@ async function renderPost(post){
  const stockRemaining=post.content_type==="Digital Product"&&post.inventory_mode!=="unlimited"?Math.max(0,Number(post.inventory_quantity||0)-Number(post.inventory_sold||0)-Number(post.inventory_reserved||0)):null;
  const stockText=stockRemaining===null?"":stockRemaining===0?" · Sold Out":" · "+stockRemaining+" left";
  const authorName=(showBundleCard?bundleBookAuthor:contentRecord?.author_name)||"";
- meta.textContent=(owner?.display_name||post.creator_name||"Creator")+(authorName?" · Author: "+authorName:"")+" · "+(post.bundle_id?(post.bundle_role==="book"?"Book + Course":"Book + Course · Book included")+" · ":"")+(post.price||"")+stockText+(post.location_name?" · 📍 "+post.location_name:"");
+ meta.textContent=(owner?.display_name||post.creator_name||"Creator")+(authorName?" · Author: "+authorName:"")+" · "+(showBundleCard?"Book + Course · Book included · ":"")+(post.price||"")+stockText+(post.location_name?" · 📍 "+post.location_name:"");
  info.append(title,desc,meta);card.append(info);
  const line=document.createElement("div");line.className="social-owner";
  const ownerAvatar=document.createElement("img");ownerAvatar.src=ownerProfile?.avatar_url||"";ownerAvatar.alt="";ownerAvatar.style.cssText="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px;cursor:pointer";ownerAvatar.addEventListener("click",e=>{e.stopPropagation();location.href="user.html?id="+encodeURIComponent(post.user_id);});
