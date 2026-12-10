@@ -106,12 +106,12 @@ async function renderPost(post){
   };
   if(isBundleCard){
    const bookPart=makePart("BOOK",bundleBookPost.title||"Included book",bundleBookPost.thumbnail_data_url||cardThumbnail,"📘");
-   const coursePart=makePart("COURSE",post.title||"Course video",post.thumbnail_data_url||cardThumbnail,"▶️");
+   const coursePart=makePart("COURSE · FREE",post.title||"Course video",post.thumbnail_data_url||cardThumbnail,"▶️");
    composite.append(bookPart,coursePart);
   }else{
    const productPart=makePart("PRODUCT",post.title||"Digital product",post.thumbnail_data_url,"💎");
    const videoPart=document.createElement("div");videoPart.className="composite-part";
-   const badge=document.createElement("span");badge.className="composite-part-label";badge.textContent="VIDEO";
+   const badge=document.createElement("span");badge.className="composite-part-label";badge.textContent="FREE VIDEO";
    const player=document.createElement("video");player.className="composite-video";player.src=playableVideoUrl;player.controls=true;player.playsInline=true;player.preload="metadata";player.muted=true;
    player.addEventListener("click",event=>event.stopPropagation());
    const caption=document.createElement("strong");caption.className="composite-part-title";caption.textContent="Watch product video";
