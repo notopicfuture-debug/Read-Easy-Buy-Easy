@@ -24,6 +24,13 @@ async function loadRemotePosts(){
   const sharedPostId=new URLSearchParams(location.search).get("post");
   let postRows=data||[];
   if(sharedPostId&&!postRows.some(post=>post.id===sharedPostId)){const {data:sharedPost,error:sharedError}=await supabase.from("content_posts").select("*").eq("id",sharedPostId).maybeSingle();if(sharedError)console.warn("Could not load shared post:",sharedError.message);else if(sharedPost)postRows=[...postRows,sharedPost];}
+  const bookPostIds=[...new Set(postRows.filter(post=>post.content_type==="Book").map(post=>post.id))];
+  const authorByPost=new Map();
+  if(bookPostIds.length){
+   const {data:bookAuthorRows,error:bookAuthorError}=await supabase.from("contents").select("legacy_post_id,author_name").in("legacy_post_id",bookPostIds);
+   if(bookAuthorError)console.warn("Could not load book author names for search:",bookAuthorError.message);
+   (bookAuthorRows||[]).forEach(row=>{if(row.author_name)authorByPost.set(row.legacy_post_id,row.author_name);});
+  }
   const connectedSet=new Set(connectedIds);
   const filterMap={
    Book:{category:activeBookCategory,all:"All Books",term:bookSearchTerm},
@@ -33,7 +40,7 @@ async function loadRemotePosts(){
    Shorts:{category:activeShortCategory,all:"All Shorts",term:shortSearchTerm}
   };
   const filter=filterMap[activeFeedFilter];
-  const pairedBooks=new Map(postRows.filter(post=>post.bundle_id&&post.bundle_role==="book").map(post=>[post.bundle_id,post]));
+  const pairedBooks=new Map(postRows.filter(post=>post.bundle_id&&post.bundle_role==="book").map(post=>[post.bundle_id,{...post,author_name:authorByPost.get(post.id)||""}]));
   remotePosts=postRows.filter(post=>{
    if(post.is_published===false)return false;
    if(post.id===sharedPostId)return true;
@@ -55,7 +62,7 @@ async function loadRemotePosts(){
    }else if(activeFeedFilter==="Shorts"){
     if(post.content_type!=="Short")return false;
    }
-   const filterPost=activeFeedFilter==="Book"&&isBundleCourse?(pairedBooks.get(post.bundle_id)||post):post;
+   const filterPost=activeFeedFilter==="Book"?(isBundleCourse?(pairedBooks.get(post.bundle_id)||post):{...post,author_name:authorByPost.get(post.id)||""}):post;
    if(filter&&filter.category!==filter.all&&(filterPost.category||"Other")!==filter.category)return false;
    if(filter?.term&&! [filterPost.title,filterPost.author_name,filterPost.category,filterPost.description,filterPost.creator_name].some(value=>String(value||"").toLocaleLowerCase().includes(filter.term)))return false;
    return true;
