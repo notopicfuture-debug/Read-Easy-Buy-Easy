@@ -50,15 +50,26 @@ document.getElementById("bookSearchInput").addEventListener("input",e=>{bookSear
 function renderHomeFeed(){
  feed.innerHTML="";
  // Home shows all content; Book page adds category and title/author search.
- let visibleItems=activeFeedFilter==="All"?items:activeFeedFilter==="Book + Course"?items.filter(item=>item.bundleId):activeFeedFilter==="Course"?items.filter(item=>["Course","Book + Course"].includes(item.type)):items.filter(item=>activeFeedFilter==="Shorts"?["Short","Shorts"].includes(item.type):item.type===activeFeedFilter);
- // Attach the paired local PDF to its course card so both parts open together.
- if(activeFeedFilter==="Course"){
-  visibleItems.forEach(course=>{
-   if(!course.bundleId)return;
-   const book=items.find(candidate=>candidate.bundleId===course.bundleId&&candidate.type==="Book");
-   if(book){course.pdfUrl=book.pdfUrl||course.pdfUrl;course.pdfName=book.pdfName||course.pdfName;course.bundleBookTitle=book.title||"Included book";course.bundleLabel="Book + Course · Includes book PDF";}
-  });
- }
+ // Pair Book + Course uploads before applying section filters.
+ items.filter(course=>course.type==="Course"&&course.bundleId).forEach(course=>{
+  const book=items.find(candidate=>candidate.bundleId===course.bundleId&&candidate.type==="Book");
+  if(!book)return;
+  course.pdfUrl=book.pdfUrl||course.pdfUrl;course.pdfName=book.pdfName||course.pdfName;
+  course.bundleBookTitle=book.title||"Included book";course.bundleBookPrice=book.price||"Free";
+  course.bundleBookPostId=book.postId||null;course.bundleBookSellerCountryCode=book.seller_country_code||null;
+  course.bundleBookSellerCurrency=book.seller_currency||null;course.bundleBookSellerPriceAmount=Number(book.seller_price_amount||0);
+  course.bundleLabel="Book + Course · Includes book PDF";
+  book.videoUrl=course.videoUrl||"";book.bundleBookTitle=book.title||"Included book";
+  book.bundleBookPrice=book.price||"Free";book.bundleCourseTitle=course.title||"Course";
+  book.bundleLabel="Book + Course · Includes course video";
+ });
+ let visibleItems=activeFeedFilter==="All"
+  ?items.filter(item=>!(item.type==="Book"&&item.bundleId))
+  :activeFeedFilter==="Book + Course"
+   ?items.filter(item=>item.bundleId&&item.type==="Course")
+   :activeFeedFilter==="Course"
+    ?items.filter(item=>["Course","Book + Course"].includes(item.type))
+    :items.filter(item=>activeFeedFilter==="Shorts"?["Short","Shorts"].includes(item.type):item.type===activeFeedFilter);
  if(activeFeedFilter==="Book"){
   if(activeBookCategory!=="All Books")visibleItems=visibleItems.filter(item=>(item.category||"Other")===activeBookCategory);
   if(bookSearchTerm)visibleItems=visibleItems.filter(item=>[item.title,item.author,item.category,item.desc].some(value=>String(value||"").toLocaleLowerCase().includes(bookSearchTerm)));
