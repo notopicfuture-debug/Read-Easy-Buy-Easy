@@ -87,7 +87,7 @@ test('upload forms require only their own core content and paid pricing currency
   const cases = [
     { kind: 'short', section: '#videoFields', requiredCore: ['#videoTitle', '#videoFile'], optional: ['#videoDesc', '#videoCategory', '#videoThumb'], currencyHidden: true },
     { kind: 'video', section: '#videoFields', requiredCore: ['#videoTitle', '#videoFile'], optional: ['#videoDesc', '#videoCategory', '#videoThumb'], currencyHidden: true },
-    { kind: 'book', section: '#bookFields', requiredCore: ['#bookTitle', '#bookPdf'], optional: ['#bookDesc', '#bookLanguage', '#bookCategory', '#bookThumb'], currencyHidden: true },
+    { kind: 'book', section: '#bookFields', requiredCore: ['#bookTitle', '#bookPdf'], optional: ['#bookDesc', '#bookLanguage', '#bookCategory', '#bookThumb', '#bookAuthor'], currencyHidden: true },
     { kind: 'course', section: '#courseFields', requiredCore: ['#courseTitle', '#courseVideo'], optional: ['#courseDesc', '#courseCategory', '#courseThumb'], currencyHidden: true },
     { kind: 'digital', section: '#digitalFields', requiredCore: ['#digitalTitle', '#digitalFile', '#digitalAmount'], optional: ['#digitalDesc', '#digitalCategory', '#digitalThumb', '#digitalPreview', '#digitalVideo'], currencyHidden: false }
   ];
@@ -127,6 +127,18 @@ test('the profile and search header stays pinned while scrolling', async ({ page
   await expect(header).toHaveCSS('position', 'fixed');
   await page.evaluate(() => window.scrollTo(0, 700));
   await expect.poll(async () => header.evaluate(node => Math.round(node.getBoundingClientRect().top))).toBe(0);
+});
+
+test('book author field stays visible for Book-only and Book + Course uploads', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await openUploadCategoriesForUiTest(page);
+  for (const kind of ['book', 'both']) {
+    await page.locator('#uploadOptions [data-kind="' + kind + '"]').click();
+    await expect(page.locator('#bookAuthor')).toBeVisible();
+    await expect(page.locator('#bookAuthor')).toBeEnabled();
+    await expect(page.locator('#bookAuthor')).not.toHaveJSProperty('required', true);
+    await page.locator('#backUploadOptions').click();
+  }
 });
 
 test('combined book and course uses one shared thumbnail and both upload tiles', async ({ page }) => {
