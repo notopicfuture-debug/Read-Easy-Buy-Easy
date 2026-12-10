@@ -12,12 +12,12 @@ html body>header#rebSiteHeader{
 html body nav#mainRadialNav{
   position:fixed!important;
   left:12px!important;right:12px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;top:auto!important;
-  width:auto!important;height:72px!important;min-height:72px!important;
-  padding:7px 8px!important;
+  width:auto!important;height:62px!important;min-height:62px!important;
+  padding:5px 8px!important;
   display:block!important;overflow:visible!important;
   border:1px solid #9fcfff55!important;border-radius:999px!important;
   background:rgba(8,19,37,.78)!important;
-  box-shadow:0 8px 26px #0005, inset 0 1px 0 #ffffff20!important;
+  box-shadow:0 0 10px #36d9ff35,0 0 22px #5c8dff24,0 6px 22px #0005,inset 0 1px 0 #ffffff28!important;
   -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
   backdrop-filter:blur(18px) saturate(155%)!important;
 }
@@ -30,12 +30,12 @@ html body nav#mainRadialNav.open .radial-item,
 html body.is-scrolling nav#mainRadialNav .radial-item,
 html body:not(.is-scrolling) nav#mainRadialNav .radial-item{
   display:flex!important;flex:1 1 0!important;min-width:0!important;width:auto!important;
-  height:54px!important;min-height:54px!important;max-height:54px!important;
+  height:46px!important;min-height:46px!important;max-height:46px!important;
   margin:0!important;padding:4px 1px!important;gap:2px!important;
   align-items:center!important;justify-content:center!important;flex-direction:column!important;
-  border:1px solid #9fcfff24!important;border-radius:50%!important;
-  background:rgba(20,39,66,.42)!important;
-  box-shadow:inset 0 1px 0 #ffffff12!important;
+  border:1px solid #7edfff55!important;border-radius:50%!important;
+  background:linear-gradient(145deg,rgba(28,59,91,.62),rgba(17,31,61,.58))!important;
+  box-shadow:0 0 7px #48cfff2b,inset 0 1px 0 #ffffff22!important;
   color:#d4e5f8!important;transform:none!important;transition:background .18s ease,border-color .18s ease,color .18s ease!important;
 }
 html body nav#mainRadialNav .radial-item .icon{font-size:18px!important;line-height:1!important}
@@ -48,7 +48,7 @@ html body nav#mainRadialNav .radial-item.active{
   border-color:#83e9f4b8!important;
   background:linear-gradient(145deg,rgba(65,207,222,.35),rgba(119,106,224,.34))!important;
   color:#a9fff2!important;
-  box-shadow:inset 0 1px 0 #ffffff55,0 0 13px #42d9e944!important;
+  box-shadow:inset 0 1px 0 #ffffff66,0 0 9px #42d9e977,0 0 18px #42d9e944!important;
 }
 html body nav#mainRadialNav .radial-item[data-label="Upload"],
 html body nav#mainRadialNav .radial-item[data-label="Profile"],
@@ -61,7 +61,7 @@ html body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 @media(max-width:360px){
  html body nav#mainRadialNav{left:7px!important;right:7px!important;padding-left:5px!important;padding-right:5px!important}
  html body nav#mainRadialNav .radial-items{gap:2px!important}
- html body nav#mainRadialNav .radial-item{height:50px!important;min-height:50px!important;max-height:50px!important}
+ html body nav#mainRadialNav .radial-item{height:44px!important;min-height:44px!important;max-height:44px!important}
  html body nav#mainRadialNav .radial-item .icon{font-size:16px!important}
  html body nav#mainRadialNav .radial-item .label{font-size:6px!important}
 }
