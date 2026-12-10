@@ -17,40 +17,62 @@ async function loadRemotePosts(){
  try{
   let connectedIds=[];
   if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)console.warn("Could not load connection priorities:",connectionError.message);else connectedIds=(connections||[]).map(x=>x.creator_id);}
-  let query=supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(100);
-  if(activeFeedFilter==="Video")query=query.eq("content_type","Video");
-  else if(activeFeedFilter==="Shorts")query=query.eq("content_type","Short");
-  else if(activeFeedFilter==="Book + Course")query=query.not("bundle_id","is",null);
-  else if(["Book","Course","Digital Product"].includes(activeFeedFilter))query=query.eq("content_type",activeFeedFilter);
-  const {data,error}=await query;if(error)throw error;
+  const {data,error}=await supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
   const sharedPostId=new URLSearchParams(location.search).get("post");
   let postRows=data||[];
   if(sharedPostId&&!postRows.some(post=>post.id===sharedPostId)){const {data:sharedPost,error:sharedError}=await supabase.from("content_posts").select("*").eq("id",sharedPostId).maybeSingle();if(sharedError)console.warn("Could not load shared post:",sharedError.message);else if(sharedPost)postRows=[...postRows,sharedPost];}
-  const connectedSet=new Set(connectedIds);
-  const filterMap={
-   Book:{category:activeBookCategory,all:"All Books",term:bookSearchTerm},
-   Course:{category:activeCourseCategory,all:"All Courses",term:courseSearchTerm},
-   "Digital Product":{category:activeDigitalCategory,all:"All Digital Products",term:digitalSearchTerm},
-   Video:{category:activeVideoCategory,all:"All Videos",term:videoSearchTerm},
-   Shorts:{category:activeShortCategory,all:"All Shorts",term:shortSearchTerm}
-  };
-  const filter=filterMap[activeFeedFilter];
-  remotePosts=postRows.filter(post=>{
-   if(post.is_published===false)return false;
-   if(post.id===sharedPostId)return true;
-   if(filter&&filter.category!==filter.all&&(post.category||"Other")!==filter.category)return false;
-   if(filter?.term&&! [post.title,post.category,post.description,post.creator_name].some(value=>String(value||"").toLocaleLowerCase().includes(filter.term)))return false;
-   return true;
-  });
-  if(activeFeedFilter==="All"||activeFeedFilter==="Book + Course"){
-   const pairedCourseBundles=new Set(postRows.filter(post=>post.bundle_id&&post.bundle_role==="course").map(post=>post.bundle_id));
-   remotePosts=remotePosts.filter(post=>post.id===sharedPostId||!(post.bundle_id&&post.bundle_role==="book"&&pairedCourseBundles.has(post.bundle_id)));
+  const bookRows=postRows.filter(post=>post.content_type==="Book");
+  const bookIds=bookRows.map(post=>post.id);
+  const authorByPost=new Map();
+  if(bookIds.length){
+   const {data:bookContents,error:bookContentError}=await supabase.from("contents").select("legacy_post_id,author_name").in("legacy_post_id",bookIds);
+   if(bookContentError)console.warn("Could not load book authors for feed search:",bookContentError.message);
+   (bookContents||[]).forEach(row=>authorByPost.set(row.legacy_post_id,row.author_name||""));
   }
-  remotePosts.sort((a,b)=>{
+  const published=postRows.filter(post=>post.is_published!==false);
+  const byBundle=new Map();
+  published.filter(post=>post.bundle_id).forEach(post=>{if(!byBundle.has(post.bundle_id))byBundle.set(post.bundle_id,{});byBundle.get(post.bundle_id)[post.bundle_role]=post;});
+  const matches=(post,category,all,term,author="")=>{
+   if(!post)return false;
+   if(category!==all&&(post.category||"Other")!==category)return false;
+   const q=String(term||"").toLocaleLowerCase();
+   return !q||[post.title,post.category,post.description,post.creator_name,author].some(value=>String(value||"").toLocaleLowerCase().includes(q));
+  };
+  let selected=[];
+  if(activeFeedFilter==="All"){
+   const pairedBookIds=new Set([...byBundle.values()].filter(pair=>pair.book&&pair.course).map(pair=>pair.book.id));
+   selected=published.filter(post=>!pairedBookIds.has(post.id));
+  }else if(activeFeedFilter==="Book"){
+   const matchedBooks=bookRows.filter(book=>published.some(p=>p.id===book.id)&&matches(book,activeBookCategory,"All Books",bookSearchTerm,authorByPost.get(book.id)));
+   selected=matchedBooks.map(book=>{
+    if(!book.bundle_id)return book;
+    const pair=byBundle.get(book.bundle_id);
+    if(!pair?.course)return book;
+    return {...pair.course,book_author_name:authorByPost.get(book.id)||""};
+   });
+  }else if(activeFeedFilter==="Course"){
+   selected=published.filter(post=>post.content_type==="Course"&&matches(post,activeCourseCategory,"All Courses",courseSearchTerm));
+  }else if(activeFeedFilter==="Book + Course"){
+   selected=published.filter(post=>post.content_type==="Course"&&post.bundle_id&&byBundle.get(post.bundle_id)?.book);
+  }else if(activeFeedFilter==="Digital Product"){
+   selected=published.filter(post=>post.content_type==="Digital Product"&&matches(post,activeDigitalCategory,"All Digital Products",digitalSearchTerm));
+  }else if(activeFeedFilter==="Video"){
+   selected=published.filter(post=>(post.content_type==="Video"||post.content_type==="Course")&&matches(post,activeVideoCategory,"All Videos",videoSearchTerm));
+  }else if(activeFeedFilter==="Shorts"){
+   selected=published.filter(post=>post.content_type==="Short"&&matches(post,activeShortCategory,"All Shorts",shortSearchTerm));
+  }
+  if(sharedPostId&&!selected.some(post=>post.id===sharedPostId)){
+   const shared=postRows.find(post=>post.id===sharedPostId);
+   if(shared)selected.push(shared);
+  }
+  const connectedSet=new Set(connectedIds);
+  selected.sort((a,b)=>{
    const aPriority=connectedSet.has(a.user_id)?1:0,bPriority=connectedSet.has(b.user_id)?1:0;
    return bPriority-aPriority||new Date(b.created_at||0)-new Date(a.created_at||0);
   });
-  const cards=await Promise.all(remotePosts.map(renderPost));
+  remotePosts=selected;
+  const cards=await Promise.all(remotePosts.map(post=>renderPost(post,activeFeedFilter)));
   feedRoot.querySelectorAll("[data-remote-post-id]").forEach(x=>x.remove());
   feedRoot.prepend(...cards);
   const emptyNote=document.querySelector("main > .empty-note");

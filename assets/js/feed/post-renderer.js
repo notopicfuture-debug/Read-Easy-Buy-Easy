@@ -4,7 +4,7 @@ import { deleteOwnPost } from "./publishing.js";
 
 const count=async(table,id)=>{const {count,error}=await supabase.from(table).select("id",{count:"exact",head:true}).eq("post_id",id);if(error)throw error;return count||0;};
 
-async function renderPost(post){
+async function renderPost(post,feedFilter="All"){
  const {data:owner}=await supabase.from("public_profiles").select("display_name").eq("id",post.user_id).maybeSingle();
  const {data:ownerProfile}=await supabase.from("profiles").select("avatar_url").eq("id",post.user_id).maybeSingle();
  const [likes,comments,shares]=await Promise.all([
@@ -81,12 +81,24 @@ async function renderPost(post){
   }
  }
  const isVideoPost=post.content_type==="Video"||post.content_type==="Short";
- const card=document.createElement("article");card.className="feed-card";card.dataset.remotePostId=post.id;
+ const isBundle=!!(post.bundle_id&&post.bundle_role==="course"&&bundleBookPost);
+ const isProductWithVideo=post.content_type==="Digital Product"&&!!playableVideoUrl;
+ const isShort=post.content_type==="Short";
+ const isWide=!isShort&&!isBundle&&!isProductWithVideo&&(post.content_type==="Video"||(post.content_type==="Course"&&feedFilter!=="Book"));
+ const card=document.createElement("article");card.className="feed-card "+(isWide?"feed-card--wide":isShort?"feed-card--short":"feed-card--compact")+(isBundle?" feed-card--bundle":"")+(isProductWithVideo?" feed-card--product-video":"");card.dataset.remotePostId=post.id;
  const thumb=document.createElement("div");thumb.className="thumb";thumb.style.cssText="--c1:#174d68;--c2:#273a78";
  const cardThumbnail=bundleBookPost?.thumbnail_data_url||post.thumbnail_data_url;
- if(cardThumbnail)thumb.style.background="center/cover no-repeat url("+JSON.stringify(cardThumbnail)+")";
- else{const ic=document.createElement("span");ic.className="thumb-icon";ic.textContent=post.content_type==="Book"?"📘":post.content_type==="Course"?"🎓":post.content_type==="Video"?"▶️":post.content_type==="Short"?"📱":"💎";thumb.append(ic);}
- const kind=document.createElement("span");kind.className="kind";kind.textContent=post.bundle_id&&post.bundle_role==="course"?"BOOK + COURSE":post.content_type.toUpperCase();thumb.append(kind);
+ if(isBundle||isProductWithVideo){
+  const dual=document.createElement("div");dual.className="card-dual-preview";
+  const addPart=(label,source,icon,video=false)=>{const part=document.createElement("div");part.className="card-dual-part"+(video?" is-video":"");if(source)part.style.backgroundImage="linear-gradient(180deg,#06142608,#06142655),url("+JSON.stringify(source)+")";else part.style.backgroundImage="linear-gradient(145deg,#174d68,#273a78)";const tag=document.createElement("span");tag.className="card-dual-label";tag.textContent=label;const glyph=document.createElement("span");glyph.className="card-dual-icon";glyph.textContent=icon;part.append(tag,glyph);dual.append(part);};
+  if(isBundle){addPart("BOOK",bundleBookPost.thumbnail_data_url||cardThumbnail,"📘");addPart("COURSE",post.thumbnail_data_url||cardThumbnail,"▶️",true);}
+  else{addPart("PRODUCT",cardThumbnail,"💎");addPart("VIDEO",cardThumbnail,"▶️",true);}
+  card.append(dual);
+ }else{
+  if(cardThumbnail)thumb.style.background="center/cover no-repeat url("+JSON.stringify(cardThumbnail)+")";
+  else{const ic=document.createElement("span");ic.className="thumb-icon";ic.textContent=post.content_type==="Book"?"📘":post.content_type==="Course"?"🎓":post.content_type==="Video"?"▶️":post.content_type==="Short"?"📱":"💎";thumb.append(ic);}
+  const kind=document.createElement("span");kind.className="kind";kind.textContent=post.content_type.toUpperCase();thumb.append(kind);card.append(thumb);
+ }
  const info=document.createElement("div");info.className="card-info";
  const title=document.createElement("h2");title.className="card-title";title.textContent=bundleBookPost?bundleBookPost.title+" + "+post.title:post.title;
  const desc=document.createElement("p");desc.className="card-desc";desc.textContent=post.description;
@@ -94,7 +106,7 @@ async function renderPost(post){
  const stockRemaining=post.content_type==="Digital Product"&&post.inventory_mode!=="unlimited"?Math.max(0,Number(post.inventory_quantity||0)-Number(post.inventory_sold||0)-Number(post.inventory_reserved||0)):null;
  const stockText=stockRemaining===null?"":stockRemaining===0?" · Sold Out":" · "+stockRemaining+" left";
  meta.textContent=(owner?.display_name||post.creator_name||"Creator")+(contentRecord?.author_name?" · Author: "+contentRecord.author_name:"")+" · "+(post.bundle_id?(post.bundle_role==="book"?"Book + Course":"Book + Course · Book included")+" · ":"")+(post.price||"")+stockText+(post.location_name?" · 📍 "+post.location_name:"");
- info.append(title,desc,meta);card.append(thumb,info);
+ info.append(title,desc,meta);card.append(info);
  const line=document.createElement("div");line.className="social-owner";
  const ownerAvatar=document.createElement("img");ownerAvatar.src=ownerProfile?.avatar_url||"";ownerAvatar.alt="";ownerAvatar.style.cssText="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px;cursor:pointer";ownerAvatar.addEventListener("click",e=>{e.stopPropagation();location.href="user.html?id="+encodeURIComponent(post.user_id);});
  const ownerLink=document.createElement("a");ownerLink.href="user.html?id="+encodeURIComponent(post.user_id);ownerLink.textContent=owner?.display_name||post.creator_name||"Creator";ownerLink.style.cssText="color:#a8f0e5;font-weight:700;text-decoration:none";

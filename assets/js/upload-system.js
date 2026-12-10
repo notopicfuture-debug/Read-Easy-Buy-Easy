@@ -74,7 +74,7 @@ function prepareCompactUploadLayout(kind){
   const section=document.getElementById(key+"Fields");
   if(!section)return;
   const findField=id=>{const control=document.getElementById(id);return control?.closest(".upload-field")||null;};
-  const titleField=findField(titleBySection[key]),descField=findField(descBySection[key]),mediaField=findField(mediaBySection[key]),thumbField=findField(thumbBySection[key]);
+  const titleField=findField(titleBySection[key]),descField=findField(descBySection[key]),mediaField=findField(mediaBySection[key]),thumbField=findField(thumbBySection[key]),authorField=key==="book"?findField("bookAuthor"):null;
   const promoField=key==="digital"?findField("digitalVideo"):null;
   const thumbInput=document.getElementById(thumbBySection[key]);
   if(thumbField){
@@ -94,13 +94,13 @@ function prepareCompactUploadLayout(kind){
   }
   const grid=document.createElement("div");grid.className="upload-compact-grid";
   const media=document.createElement("div");media.className="upload-compact-media";media.append(mediaField);
-  const copy=document.createElement("div");copy.className="upload-compact-copy";copy.append(titleField);
+  const copy=document.createElement("div");copy.className="upload-compact-copy";copy.append(titleField);if(authorField)copy.append(authorField);
   grid.append(media,copy);
   descField.classList.add("upload-compact-description");
   const extras=document.createElement("details");extras.className="upload-extra-details";
   const summary=document.createElement("summary");summary.textContent="Additional Details";
   const content=document.createElement("div");content.className="upload-extra-content";
-  const excluded=new Set([grid,descField,thumbField,promoField]);
+  const excluded=new Set([grid,descField,thumbField,promoField,authorField]);
   const remaining=Array.from(section.children).filter(node=>!excluded.has(node)&&node.tagName!=="H3");
   remaining.forEach(node=>content.append(node));
   extras.append(summary,content);
