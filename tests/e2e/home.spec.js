@@ -267,16 +267,20 @@ test('feed card layout keeps wide videos and compact books/products in the corre
 test('content details open as a full-screen viewer with a close control instead of Back', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => window.rebShowDetails({
-    type: 'Video', title: 'Full-screen sample video', desc: 'Video detail page',
-    creator: 'Test creator', price: 'Free',
+    type: 'Course', title: 'Full-screen sample course', desc: 'Course detail page',
+    creator: 'Test creator', price: 'Free', bundleBookTitle: 'Sample Book',
+    pdfUrl: 'https://example.com/sample-book.pdf',
     videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
   }));
   await expect(page.locator('#detailOverlay')).toHaveClass(/content-viewer-open/);
   await expect(page.locator('#detailOverlay .close-detail')).toBeHidden();
+  await expect(page.locator('#detailMediaStage iframe')).toBeVisible();
+  await expect(page.locator('#detailContentChoices button')).toHaveCount(2);
+  await page.locator('#detailContentChoices button[data-choice="course"]').click();
   await expect(page.locator('#detailMediaStage video')).toBeVisible();
-  const mediaTop = await page.locator('#detailMediaStage').evaluate(node => node.getBoundingClientRect().top);
+  const mediaBottom = await page.locator('#detailMediaStage').evaluate(node => node.getBoundingClientRect().bottom);
   const choicesTop = await page.locator('#detailContentChoices').evaluate(node => node.getBoundingClientRect().top);
-  expect(choicesTop).toBeGreaterThan(mediaTop);
+  expect(choicesTop).toBeGreaterThanOrEqual(mediaBottom);
   await page.keyboard.press('Escape');
   await expect(page.locator('#detailOverlay')).not.toHaveClass(/open/);
 });
