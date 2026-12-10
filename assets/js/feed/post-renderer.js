@@ -81,14 +81,16 @@ async function renderPost(post){
    }
   }
  }
+ const activeFeedFilter=window.rebGetHomeFeedState?.().activeFeedFilter||"All";
+ const showBundleCard=!!bundleBookPost&&activeFeedFilter!=="Video";
  const isVideoPost=["Video","Short","Course"].includes(post.content_type)||(post.content_type==="Digital Product"&&!!playableVideoUrl);
  const card=document.createElement("article");card.className="feed-card";card.dataset.remotePostId=post.id;card.dataset.contentType=post.content_type;
  const thumb=document.createElement("div");thumb.className="thumb";thumb.style.cssText="--c1:#174d68;--c2:#273a78";
- const cardThumbnail=bundleBookPost?.thumbnail_data_url||post.thumbnail_data_url;
+ const cardThumbnail=showBundleCard?(bundleBookPost?.thumbnail_data_url||post.thumbnail_data_url):post.thumbnail_data_url;
  if(cardThumbnail)thumb.style.background="center/cover no-repeat url("+JSON.stringify(cardThumbnail)+")";
  else{const ic=document.createElement("span");ic.className="thumb-icon";ic.textContent=post.content_type==="Book"?"📘":post.content_type==="Course"?"🎓":post.content_type==="Video"?"▶️":post.content_type==="Short"?"📱":"💎";thumb.append(ic);}
  const kind=document.createElement("span");kind.className="kind";kind.textContent=post.bundle_id&&post.bundle_role==="course"?"BOOK + COURSE":post.content_type.toUpperCase();thumb.append(kind);
- const isBundleCard=!!bundleBookPost;
+ const isBundleCard=showBundleCard;
  const isProductVideoCard=post.content_type==="Digital Product"&&!!playableVideoUrl;
  if(isBundleCard||isProductVideoCard){
   card.classList.add("feed-card--composite");
@@ -123,12 +125,12 @@ async function renderPost(post){
   card.append(thumb);
  }
  const info=document.createElement("div");info.className="card-info";
- const title=document.createElement("h2");title.className="card-title";title.textContent=bundleBookPost?bundleBookPost.title+" + "+post.title:post.title;
+ const title=document.createElement("h2");title.className="card-title";title.textContent=showBundleCard?bundleBookPost.title+" + "+post.title:post.title;
  const desc=document.createElement("p");desc.className="card-desc";desc.textContent=post.description;
  const meta=document.createElement("div");meta.className="meta";
  const stockRemaining=post.content_type==="Digital Product"&&post.inventory_mode!=="unlimited"?Math.max(0,Number(post.inventory_quantity||0)-Number(post.inventory_sold||0)-Number(post.inventory_reserved||0)):null;
  const stockText=stockRemaining===null?"":stockRemaining===0?" · Sold Out":" · "+stockRemaining+" left";
- const authorName=bundleBookAuthor||contentRecord?.author_name||"";
+ const authorName=(showBundleCard?bundleBookAuthor:contentRecord?.author_name)||"";
  meta.textContent=(owner?.display_name||post.creator_name||"Creator")+(authorName?" · Author: "+authorName:"")+" · "+(post.bundle_id?(post.bundle_role==="book"?"Book + Course":"Book + Course · Book included")+" · ":"")+(post.price||"")+stockText+(post.location_name?" · 📍 "+post.location_name:"");
  info.append(title,desc,meta);card.append(info);
  const line=document.createElement("div");line.className="social-owner";
