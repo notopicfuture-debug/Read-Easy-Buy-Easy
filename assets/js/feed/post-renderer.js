@@ -63,7 +63,8 @@ async function renderPost(post,feedFilter="All"){
   if(bundleBook){
    bundleBookPost=bundleBook;
    detailAssets.bundleBookTitle=bundleBook.title||"Included book";
-   const {data:bookContent}=await supabase.from("contents").select("id").eq("legacy_post_id",bundleBook.id).maybeSingle();
+   const {data:bookContent}=await supabase.from("contents").select("id,author_name").eq("legacy_post_id",bundleBook.id).maybeSingle();
+   detailAssets.bundleBookAuthor=bookContent?.author_name||post.book_author_name||"";
    if(bookContent?.id){
     const {data:bookFiles}=await supabase.from("content_files").select("bucket_id,storage_path,original_filename,file_role").eq("content_id",bookContent.id).eq("file_role","book_pdf").limit(1);
     const bookFile=bookFiles?.[0];
@@ -105,7 +106,7 @@ async function renderPost(post,feedFilter="All"){
  const meta=document.createElement("div");meta.className="meta";
  const stockRemaining=post.content_type==="Digital Product"&&post.inventory_mode!=="unlimited"?Math.max(0,Number(post.inventory_quantity||0)-Number(post.inventory_sold||0)-Number(post.inventory_reserved||0)):null;
  const stockText=stockRemaining===null?"":stockRemaining===0?" · Sold Out":" · "+stockRemaining+" left";
- meta.textContent=(owner?.display_name||post.creator_name||"Creator")+(contentRecord?.author_name?" · Author: "+contentRecord.author_name:"")+" · "+(post.bundle_id?(post.bundle_role==="book"?"Book + Course":"Book + Course · Book included")+" · ":"")+(post.price||"")+stockText+(post.location_name?" · 📍 "+post.location_name:"");
+ meta.textContent=(owner?.display_name||post.creator_name||"Creator")+(contentRecord?.author_name?" · Author: "+contentRecord.author_name:detailAssets.bundleBookAuthor?" · Author: "+detailAssets.bundleBookAuthor:"")+" · "+(post.bundle_id?(post.bundle_role==="book"?"Book + Course":"Book + Course · Book included")+" · ":"")+(post.price||"")+stockText+(post.location_name?" · 📍 "+post.location_name:"");
  info.append(title,desc,meta);card.append(info);
  const line=document.createElement("div");line.className="social-owner";
  const ownerAvatar=document.createElement("img");ownerAvatar.src=ownerProfile?.avatar_url||"";ownerAvatar.alt="";ownerAvatar.style.cssText="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px;cursor:pointer";ownerAvatar.addEventListener("click",e=>{e.stopPropagation();location.href="user.html?id="+encodeURIComponent(post.user_id);});
