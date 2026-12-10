@@ -14,7 +14,7 @@
 ## Page entry points and owned assets
 
 ### Home — `index.html`
-- Styles: `assets/css/home-*.css`
+- Styles: `assets/css/home-*.css` (with the inactive `home-discovery.css` override removed)
 - `assets/js/home-content-reader.js`: demo content seed, shared content-card/detail rendering, and book reader/speech controls.
 - `assets/js/upload-system.js`: upload category selection, per-type forms, file validation, pricing/ads rules, local file persistence, and publishing form orchestration.
 - `assets/js/home-browse-navigation.js`: Book/Course/Product/Video/Shorts category and search controls, local feed rendering, main navigation, scroll/swipe and history behavior.
