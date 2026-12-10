@@ -89,7 +89,7 @@ async function renderPost(post){
  const cardThumbnail=showBundleCard?(bundleBookPost?.thumbnail_data_url||post.thumbnail_data_url):post.thumbnail_data_url;
  if(cardThumbnail)thumb.style.background="center/cover no-repeat url("+JSON.stringify(cardThumbnail)+")";
  else{const ic=document.createElement("span");ic.className="thumb-icon";ic.textContent=post.content_type==="Book"?"📘":post.content_type==="Course"?"🎓":post.content_type==="Video"?"▶️":post.content_type==="Short"?"📱":"💎";thumb.append(ic);}
- const kind=document.createElement("span");kind.className="kind";kind.textContent=post.bundle_id&&post.bundle_role==="course"?"BOOK + COURSE":post.content_type.toUpperCase();thumb.append(kind);
+ const kind=document.createElement("span");kind.className="kind";kind.textContent=showBundleCard?"BOOK + COURSE":post.content_type.toUpperCase();thumb.append(kind);
  const isBundleCard=showBundleCard;
  const isProductVideoCard=post.content_type==="Digital Product"&&!!playableVideoUrl;
  if(isBundleCard||isProductVideoCard){
