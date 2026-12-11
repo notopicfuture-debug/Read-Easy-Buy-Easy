@@ -134,20 +134,22 @@ await showUser(session?.user||null);
 let creatorRouteBusy=false;
 async function routeSignedInUser(user,{afterSignIn=false}={}){
  if(!user||creatorRouteBusy)return;
- let pending=false;try{pending=sessionStorage.getItem("reb.pendingUpload")==="1";if(pending)sessionStorage.removeItem("reb.pendingUpload");}catch{}
- if(pending){creatorRouteBusy=true;location.assign("creator.html?return=upload");return;}
  try{
   const {data:role,error:roleError}=await supabase.rpc("get_my_admin_role");
   const adminLink=document.getElementById("adminDashboardShortcut");
-  if(adminLink)adminLink.hidden=!!roleError||role!=="owner";
-  if(!roleError&&role==="owner"){if(afterSignIn){creatorRouteBusy=true;location.replace("admin.html");}return;}
+  if(adminLink){adminLink.href="admin.html";adminLink.hidden=!!roleError||!role;}
+  if(roleError)throw roleError;
+  // Any verified admin role opens the role-limited Admin Dashboard, not the Creator Page.
+  if(role){creatorRouteBusy=true;location.replace("admin.html");return;}
+  let pending=false;
+  try{pending=sessionStorage.getItem("reb.pendingUpload")==="1";if(pending)sessionStorage.removeItem("reb.pendingUpload");}catch{}
+  if(pending){creatorRouteBusy=true;location.assign("creator.html?return=upload");return;}
   const {data:page,error}=await supabase.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
   if(error)throw error;
   if(page){creatorRouteBusy=true;location.replace("creator.html");}
  }catch(error){status.textContent="Signed in. Could not check your account access: "+error.message;}
 }
 if(session?.user)void routeSignedInUser(session.user,{afterSignIn:authCallback});
-// A fresh Owner sign-in opens the existing Admin Dashboard; an existing session keeps Profile available.
 supabase.auth.onAuthStateChange((event,nextSession)=>{
  void showUser(nextSession?.user||null);
  if(event==="SIGNED_IN"&&nextSession?.user)void routeSignedInUser(nextSession.user,{afterSignIn:true});
