@@ -38,7 +38,7 @@ async function start(){
  $("dashboard").classList.remove("hidden");$("adminEmail").textContent="Admin";
  $("adminRoleLabel").textContent=ADMIN_ROLE_LABELS[role]||role;
  applyRoleUI();
- if(role==="owner") await loadApplications();
+ if(role==="owner"){await loadApplications();await loadAnnouncementPosts();}
  $("securityEmail").textContent="Verified";
  activateTab(role==="owner"?"overview":({user_management_admin:"users",content_admin:"content",finance_admin:"finance",support_admin:"reports",analytics_admin:"overview"}[role]||"overview"));
 }
@@ -391,6 +391,33 @@ async function loadNotifications(){
   status("notificationsStatus",items.length+" recent alerts aggregated from database records.");
  }catch(e){status("notificationsStatus","Could not load alerts: "+e.message)}
 }
+async function loadAnnouncementPosts(){
+ if(currentAdminRole!=="owner"||!$("announcementPostId"))return;
+ const select=$("announcementPostId"),previous=select.value;status("announcementStatus","Loading your published content…");
+ try{
+  const {data,error}=await supabase.from("content_posts").select("id,title,content_type,created_at").eq("user_id",currentUser.id).eq("is_published",true).order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  select.replaceChildren(new Option("No linked content",""));
+  for(const post of data||[])select.add(new Option((post.content_type||"Content")+" · "+(post.title||"Untitled"),post.id));
+  if(previous&&[...select.options].some(option=>option.value===previous))select.value=previous;
+  status("announcementStatus",(data||[]).length+" published item(s) available to attach.");
+ }catch(error){status("announcementStatus","Could not load your published content: "+error.message);}
+}
+async function sendAnnouncement(){
+ if(currentAdminRole!=="owner")return;
+ const title=$("announcementTitle").value.trim(),message=$("announcementMessage").value.trim();
+ if(!title||!message){status("announcementStatus","Enter both a title and a message.");return;}
+ const button=$("sendAnnouncement");button.disabled=true;status("announcementStatus","Sending in-app notifications…");
+ try{
+  const {data,error}=await supabase.rpc("admin_broadcast_announcement",{p_title:title,p_message:message,p_post_id:$("announcementPostId").value||null});
+  if(error)throw error;
+  status("announcementStatus","Announcement sent to "+Number(data||0)+" user account(s).");
+  $("announcementTitle").value="";$("announcementMessage").value="";
+ }catch(error){status("announcementStatus","Announcement failed: "+error.message);}
+ finally{button.disabled=false;}
+}
+$("refreshAnnouncementPosts")?.addEventListener("click",loadAnnouncementPosts);
+$("sendAnnouncement")?.addEventListener("click",sendAnnouncement);
 async function loadRoles(){
  status("rolesStatus","Loading admin roles…");
  try{const {data,error}=await supabase.rpc("get_admin_directory");if(error)throw error;makeTable("rolesTable",data,["user_id","role","created_at"],(item,box)=>{
@@ -484,6 +511,7 @@ function applyRoleUI(){
  document.querySelectorAll("[data-admin-tab]").forEach(b=>{b.hidden=!tabs.includes(b.dataset.adminTab)});
  $("ownerUserSearchPanel").hidden=currentAdminRole!=="owner";
  $("ownerMonetizationPanel").hidden=currentAdminRole!=="owner";
+ if($("announcementComposer"))$("announcementComposer").hidden=currentAdminRole!=="owner";
 }
 function activateTab(name){const allowed={owner:["overview","users","content","reports","finance","analytics","copyright","activity","notifications","roles","system","health","test-mode","settings","security"],user_management_admin:["users","activity"],content_admin:["content","copyright"],finance_admin:["finance"],support_admin:["reports","notifications"],analytics_admin:["overview","analytics"]};if(!(allowed[currentAdminRole]||[]).includes(name))return;document.querySelectorAll("[data-admin-tab]").forEach(b=>b.classList.toggle("active",b.dataset.adminTab===name));document.querySelectorAll(".admin-section").forEach(p=>p.hidden=p.id!=="tab-"+name);if(name==="overview")loadOverview();if(name==="users"&&(currentAdminRole==="owner"||currentAdminRole==="user_management_admin"))loadUsers();if(name==="content"&&(currentAdminRole==="owner"||currentAdminRole==="content_admin"))loadContent();if(name==="reports"&&(currentAdminRole==="owner"||currentAdminRole==="support_admin"))loadReports();if(name==="finance"&&(currentAdminRole==="owner"||currentAdminRole==="finance_admin")){loadFinance();loadCountryPolicies();}if(name==="settings"&&currentAdminRole==="owner"){loadSettings();loadCategories()}if(name==="security"&&currentAdminRole==="owner"){ $("securityEmail").textContent="Verified";loadAdminRequests();loadAdminDirectory();loadAudit()}if(name==="analytics")loadAnalytics();if(name==="copyright")loadCopyright();if(name==="activity")loadActivity();if(name==="notifications")loadNotifications();if(name==="roles"&&currentAdminRole==="owner")loadRoles();if(name==="system")loadSystem();if(name==="health")loadHealth();if(name==="test-mode"&&currentAdminRole==="owner")runTestMode()}
 document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>activateTab(b.dataset.adminTab)));
