@@ -15,7 +15,7 @@ const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: fa
 
 const countryCurrency: Record<string,string> = {
  BD:"BDT", IN:"INR", PK:"PKR", LK:"LKR", NP:"NPR", US:"USD", GB:"GBP", CA:"CAD",
- AU:"AUD", EU:"EUR", AE:"AED", SA:"SAR", SG:"SGD", MY:"MYR", ID:"IDR", NG:"NGN",
+ AU:"AUD", EU:"EUR", DE:"EUR", FR:"EUR", ES:"EUR", IT:"EUR", NL:"EUR", AE:"AED", SA:"SAR", SG:"SGD", MY:"MYR", ID:"IDR", NG:"NGN",
  ZA:"ZAR", BR:"BRL", JP:"JPY", TR:"TRY"
 };
 
