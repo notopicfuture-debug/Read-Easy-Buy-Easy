@@ -141,7 +141,7 @@ test('upload forms require only their own core content and paid pricing currency
 });
 
 
-test('the profile and search header hides on upward scroll and returns on downward scroll', async ({ page }) => {
+test('the profile and search header hides on downward scroll and returns on upward scroll', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => { document.body.style.minHeight = '2400px'; window.scrollTo(0, 0); });
   const body = page.locator('body');
@@ -150,12 +150,12 @@ test('the profile and search header hides on upward scroll and returns on downwa
   await expect(header).toHaveCSS('position', 'fixed');
 
   await page.evaluate(() => window.scrollTo(0, 700));
-  await expect(body).not.toHaveClass(/reb-scroll-chrome-hidden/);
-  await expect(header).toBeVisible();
-
-  await page.evaluate(() => window.scrollTo(0, 500));
   await expect(body).toHaveClass(/reb-scroll-chrome-hidden/);
   await expect(header).toBeHidden();
+
+  await page.evaluate(() => window.scrollTo(0, 500));
+  await expect(body).not.toHaveClass(/reb-scroll-chrome-hidden/);
+  await expect(header).toBeVisible();
 });
 
 test('combined book and course uses one shared thumbnail and both upload tiles', async ({ page }) => {
