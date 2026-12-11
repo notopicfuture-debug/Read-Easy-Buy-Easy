@@ -46,7 +46,10 @@ values
 ('MY','MYR',true,true,false,false,true,true,false,null),('ID','IDR',true,true,false,false,true,true,false,null),
 ('NG','NGN',true,true,false,false,true,true,false,null),('ZA','ZAR',true,true,false,false,true,true,false,null),
 ('BR','BRL',true,true,false,false,true,true,false,null),('JP','JPY',true,true,false,false,true,true,false,null),
-('TR','TRY',true,true,false,false,true,true,false,null)
+('TR','TRY',true,true,false,false,true,true,false,null),
+('DE','EUR',true,true,false,false,true,true,false,null),('FR','EUR',true,true,false,false,true,true,false,null),
+('ES','EUR',true,true,false,false,true,true,false,null),('IT','EUR',true,true,false,false,true,true,false,null),
+('NL','EUR',true,true,false,false,true,true,false,null)
 on conflict (country_code) do nothing;
 
 alter table public.product_payout_requests drop constraint if exists product_payout_requests_amount_check;
