@@ -259,3 +259,4 @@ uploadForm.addEventListener("submit",async e=>{
 
 // Public bridge for the authenticated upload entry module.
 window.rebOpenUpload=()=>openUpload();
+window.addEventListener("reb:open-upload",()=>openUpload());
