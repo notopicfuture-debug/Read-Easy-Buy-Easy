@@ -53,6 +53,7 @@ alter table public.product_payout_requests drop constraint if exists product_pay
 alter table public.product_payout_requests add constraint product_payout_requests_amount_check check (amount > 0);
 alter table public.product_sales_wallets drop constraint if exists product_sales_wallets_currency_check;
 alter table public.product_sales_wallets add constraint product_sales_wallets_currency_check check (currency ~ '^[A-Z]{3}$');
+create unique index if not exists global_seller_wallets_user_currency_key on public.global_seller_wallets(user_id,currency);
 create unique index if not exists global_payout_max_one_per_day
 on public.global_payout_requests (user_id,currency,((created_at at time zone 'Asia/Dhaka')::date))
 where status not in ('cancelled','failed','rejected');
