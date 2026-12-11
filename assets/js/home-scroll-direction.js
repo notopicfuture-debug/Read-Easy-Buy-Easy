@@ -1,4 +1,4 @@
-/* Hide home chrome on downward page movement; restore it on upward page movement. */
+/* Hide home chrome on upward page movement; restore it on downward page movement. */
 (() => {
   'use strict';
   const body = document.body;
@@ -23,11 +23,12 @@
     if (currentY <= 4) {
       body.classList.remove('reb-scroll-chrome-hidden');
     } else if (!isOverlayOpen()) {
-      // Positive delta means the page moves down (finger swipes upward).
-      if (delta >= HIDE_AFTER) {
-        body.classList.add('reb-scroll-chrome-hidden');
-      } else if (delta <= -SHOW_AFTER) {
+      // Positive delta means the page moves down: show the chrome.
+      // Negative delta means the page moves up: hide the chrome.
+      if (delta >= SHOW_AFTER) {
         body.classList.remove('reb-scroll-chrome-hidden');
+      } else if (delta <= -HIDE_AFTER) {
+        body.classList.add('reb-scroll-chrome-hidden');
       }
     }
 
