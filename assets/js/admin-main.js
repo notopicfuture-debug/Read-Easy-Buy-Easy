@@ -95,7 +95,71 @@ async function loadContent(){status("contentStatus","Loading content…");try{co
 async function changeContent(item,next){if(!confirm("Set content status to "+next+" ?"))return;const {error}=await supabase.from("contents").update({status:next}).eq("id",item.id);if(error){status("contentStatus","Update failed: "+error.message);return}status("contentStatus","Content status set to "+next+" .");await loadContent()}
 async function loadReports(){status("reportsStatus","Loading reports…");try{const {data,error}=await supabase.from("reports").select("id,reason,details,reporter_id,reported_user_id,content_id,status,created_at").order("created_at",{ascending:false}).limit(100);if(error)throw error;makeTable("reportsTable",data,adminTables.reports,(item,box)=>{for(const [label,next] of [["Review","reviewing"],["Resolve","resolved"],["Dismiss","dismissed"]]){const b=safe("button",label);b.className="secondary";b.addEventListener("click",()=>changeReport(item,next));box.append(b)}});status("reportsStatus",(data?.length||0)+" reports shown.")}catch(e){status("reportsStatus","Could not load reports: "+e.message)}}
 async function changeReport(item,next){const {error}=await supabase.from("reports").update({status:next,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",item.id);if(error){status("reportsStatus","Could not update report: "+error.message);return}status("reportsStatus","Report updated: "+next);await loadReports()}
-async function loadFinance(){status("financeStatus","Loading finance data…");try{const [purchases,payouts,wallets,ads,refunds]=await Promise.all([supabase.from("purchases").select("id,buyer_id,seller_id,amount_gross,currency,status,created_at").order("created_at",{ascending:false}).limit(50),supabase.from("payouts").select("id,user_id,amount,currency,status,requested_at").order("requested_at",{ascending:false}).limit(50),supabase.from("wallet_accounts").select("user_id,currency,available_balance,pending_balance,updated_at").order("updated_at",{ascending:false}).limit(50),supabase.from("ad_earnings").select("creator_amount,currency").limit(1000),supabase.from("refunds").select("id,status,amount,currency").limit(100)]);for(const r of [purchases,payouts,wallets,ads,refunds])if(r.error)throw r.error;const metrics=[["Purchase records",purchases.data?.length||0],["Payout requests",payouts.data?.length||0],["Wallet accounts",wallets.data?.length||0],["Ad earning rows",ads.data?.length||0]];const host=$("financeMetrics");host.replaceChildren();for(const [l,v] of metrics){const c=document.createElement("div");c.className="stat";c.append(safe("small",l),safe("strong",String(v)));host.append(c)}makeTable("purchasesTable",purchases.data,adminTables.purchases);makeTable("payoutsTable",payouts.data,adminTables.payouts);makeTable("walletTable",wallets.data,adminTables.wallets);status("financeStatus","Loaded latest 50 purchase/payout/wallet records and up to 1,000 ad earning rows. Refund records: "+(refunds.data?.length||0));}catch(e){status("financeStatus","Could not load finance data: "+e.message)}}
+
+let countryPolicyRows=[];
+const policyCurrencyDefaults={BD:"BDT",IN:"INR",PK:"PKR",LK:"LKR",NP:"NPR",US:"USD",GB:"GBP",CA:"CAD",AU:"AUD",EU:"EUR",AE:"AED",SA:"SAR",SG:"SGD",MY:"MYR",ID:"IDR",NG:"NGN",ZA:"ZAR",BR:"BRL",JP:"JPY",TR:"TRY"};
+function fillCountryPolicyForm(row){
+ const country=$("countryPolicyCountry").value;
+ const p=row||countryPolicyRows.find(x=>x.country_code===country)||{};
+ $("countryPolicyCurrency").value=p.currency||policyCurrencyDefaults[country]||"";
+ $("countryPolicyMinimum").value=p.minimum_withdrawal==null?"":String(p.minimum_withdrawal);
+ $("countryCheckoutEnabled").checked=!!p.checkout_enabled;
+ $("countryCheckoutCard").checked=!!p.checkout_card_enabled;
+ $("countryCheckoutBank").checked=!!p.checkout_bank_enabled;
+ $("countryCheckoutLocal").checked=!!p.checkout_local_enabled;
+ $("countryPayoutEnabled").checked=!!p.payout_enabled;
+ $("countryPayoutBank").checked=!!p.payout_bank_enabled;
+ $("countryPayoutLocal").checked=!!p.payout_local_enabled;
+}
+async function loadCountryPolicies(){
+ status("countryPolicyStatus","Loading country rules…");
+ try{
+  const {data,error}=await supabase.from("country_finance_policies").select("*").order("country_code");
+  if(error)throw error;
+  countryPolicyRows=data||[];
+  makeTable("countryPolicyTable",countryPolicyRows,["country_code","currency","minimum_withdrawal","checkout_card_enabled","checkout_bank_enabled","checkout_local_enabled","payout_bank_enabled","payout_local_enabled"],(item,box)=>{
+   const b=safe("button","Edit");b.className="secondary";b.addEventListener("click",()=>{$("countryPolicyCountry").value=item.country_code;fillCountryPolicyForm(item)});box.append(b);
+  });
+  fillCountryPolicyForm();
+  status("countryPolicyStatus",countryPolicyRows.length+" country rules loaded. Foreign minimums left blank are intentionally blocked until configured.");
+ }catch(e){status("countryPolicyStatus","Could not load country rules: "+e.message)}
+}
+async function saveCountryPolicy(){
+ status("countryPolicyStatus","Saving country rules…");
+ const country=$("countryPolicyCountry").value;
+ const currency=$("countryPolicyCurrency").value.trim().toUpperCase();
+ const minRaw=$("countryPolicyMinimum").value.trim();
+ const minimum=minRaw===""?null:Number(minRaw);
+ if(!/^[A-Z]{3}$/.test(currency)){status("countryPolicyStatus","Enter a valid three-letter currency code.");return}
+ if(minimum!==null&&(!Number.isFinite(minimum)||minimum<0)){status("countryPolicyStatus","Minimum withdrawal must be zero or greater.");return}
+ const row={
+  country_code:country,currency,minimum_withdrawal:minimum,
+  checkout_enabled:$("countryCheckoutEnabled").checked,
+  checkout_card_enabled:$("countryCheckoutCard").checked,
+  checkout_bank_enabled:$("countryCheckoutBank").checked,
+  checkout_local_enabled:$("countryCheckoutLocal").checked,
+  payout_enabled:$("countryPayoutEnabled").checked,
+  payout_bank_enabled:$("countryPayoutBank").checked,
+  payout_local_enabled:$("countryPayoutLocal").checked,
+  updated_by:currentUser.id,updated_at:new Date().toISOString()
+ };
+ if(row.payout_enabled&&minimum===null){status("countryPolicyStatus","Set a minimum withdrawal amount before enabling withdrawals.");return}
+ if(country!=="BD"&&(row.checkout_bank_enabled||row.checkout_local_enabled||row.payout_local_enabled)){
+  status("countryPolicyStatus","Outside Bangladesh, only card checkout and bank-account withdrawals are allowed.");return;
+ }
+ if(country==="BD"&&currency!=="BDT"){status("countryPolicyStatus","Bangladesh must use BDT.");return}
+ try{
+  const {error}=await supabase.from("country_finance_policies").upsert(row,{onConflict:"country_code"});
+  if(error)throw error;
+  status("countryPolicyStatus","Country rules saved securely.");
+  await loadCountryPolicies();
+ }catch(e){status("countryPolicyStatus","Save failed: "+e.message)}
+}
+$("countryPolicyCountry")?.addEventListener("change",()=>fillCountryPolicyForm());
+$("saveCountryPolicy")?.addEventListener("click",saveCountryPolicy);
+$("refreshCountryPolicies")?.addEventListener("click",loadCountryPolicies);
+
+async function loadFinance(){status("financeStatus","Loading finance data…");try{const [purchases,payouts,wallets,ads,refunds]=await Promise.all([supabase.from("purchases").select("id,buyer_id,seller_id,amount_gross,currency,status,created_at").order("created_at",{ascending:false}).limit(50),supabase.from("payouts").select("id,user_id,amount,currency,status,requested_at").order("requested_at",{ascending:false}).limit(50),supabase.from("wallet_accounts").select("user_id,currency,available_balance,pending_balance,updated_at").order("updated_at",{ascending:false}).limit(50),supabase.from("ad_earnings").select("creator_amount,currency").limit(1000),supabase.from("refunds").select("id,status,amount,currency").limit(100)]);for(const r of [purchases,payouts,wallets,ads,refunds])if(r.error)throw r.error;const metrics=[["Purchase records",purchases.data?.length||0],["Payout requests",payouts.data?.length||0],["Wallet accounts",wallets.data?.length||0],["Ad earning rows",ads.data?.length||0]];const host=$("financeMetrics");host.replaceChildren();for(const [l,v] of metrics){const c=document.createElement("div");c.className="stat";c.append(safe("small",l),safe("strong",String(v)));host.append(c)}makeTable("purchasesTable",purchases.data,adminTables.purchases);makeTable("payoutsTable",payouts.data,adminTables.payouts);makeTable("walletTable",wallets.data,adminTables.wallets);status("financeStatus","Loaded latest 50 purchase/payout/wallet records and up to 1,000 ad earning rows. Refund records: "+(refunds.data?.length||0));await loadCountryPolicies();}catch(e){status("financeStatus","Could not load finance data: "+e.message)}}
 let loadedSettings=[];
 async function loadSettings(){
  status("settingsStatus","Loading settings…");
