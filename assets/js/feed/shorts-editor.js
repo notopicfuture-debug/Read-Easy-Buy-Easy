@@ -103,9 +103,8 @@ async function renderEditedVideo(){
      lines.forEach((ln,i)=>{ctx.lineWidth=5;ctx.strokeStyle="#000";ctx.strokeText(ln,w/2,start+i*62,maxWidth);ctx.fillStyle="#fff";ctx.fillText(ln,w/2,start+i*62,maxWidth);});ctx.restore();
     }
    }
-   if(!video.paused&&!video.ended)raf=requestAnimationFrame(draw);
+   if(!video.ended&&recorder?.state==="recording")raf=requestAnimationFrame(draw);
   };
-  draw();
   const tracks=[...canvasStream.getVideoTracks()];
   const selectedAudio=$("rebEditorAudioFile").files?.[0];
   const chosenAudio=selectedAudio?URL.createObjectURL(selectedAudio):soundUrl;
@@ -123,8 +122,8 @@ async function renderEditedVideo(){
   recorder=new MediaRecorder(stream,{mimeType:mime});const stopped=new Promise(resolve=>{recorder.onstop=resolve;});
   recorder.onerror=()=>{throw new Error("The browser stopped recording unexpectedly.");};
   recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
-  video.currentTime=0;await waitForEvent(video,"seeked");
-  recorder.start(250);await video.play();
+  if(video.currentTime>0)await new Promise(resolve=>{video.addEventListener("seeked",resolve,{once:true});video.currentTime=0;});
+  recorder.start(250);await video.play();draw();
   const finish=()=>{if(recorder?.state==="recording")recorder.stop();};
   video.addEventListener("ended",finish,{once:true});
   await stopped;
