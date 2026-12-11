@@ -8,6 +8,12 @@ window.addEventListener("reb:item-opened",event=>{
  countrySelect.hidden=!paid||!!checkoutItem.hasPaidAccess;
  checkoutStatus.textContent="";
 });
+countrySelect?.addEventListener("change",()=>{
+ const country=String(countrySelect.value||"").toUpperCase();
+ checkoutStatus.textContent=country==="BD"
+  ?"Bangladesh checkout: bank/internet banking and supported local payment methods are available through the configured sandbox gateway."
+  :"Outside Bangladesh: bank cards only. The international card processor is not active yet, so no payment can be taken.";
+});
 buyButton.addEventListener("click",async()=>{
  if(!checkoutItem?.postId){checkoutStatus.textContent="This listing is not yet linked to secure checkout.";return;}
  buyButton.disabled=true;checkoutStatus.textContent="Preparing secure checkout…";
