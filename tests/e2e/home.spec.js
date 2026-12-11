@@ -316,3 +316,68 @@ test('Shorts Use This Sound opens the editor with video, sound, filter and text 
   await expect(page.locator('#rebEditorText')).toBeVisible();
   await expect(page.locator('#rebEditorAudioPreview')).toBeVisible();
 });
+
+
+test('mobile Shorts editor fits the viewport and renders an edited video', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'This export check targets the mobile Chromium project.');
+
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent('reb:use-short-sound', {
+      detail: { post: { id: 'mobile-editor-test', title: 'Mobile sample', creator_name: 'Creator', video_url: '' } }
+    }));
+  });
+
+  const editor = page.locator('#rebShortEditor');
+  await expect(editor).toHaveClass(/open/);
+  const fits = await page.evaluate(() => {
+    const panel = document.querySelector('#rebShortEditor .reb-editor-panel').getBoundingClientRect();
+    return panel.left >= 0 && panel.right <= innerWidth + 1 && panel.bottom <= innerHeight + 1 &&
+      document.documentElement.scrollWidth <= innerWidth + 1;
+  });
+  expect(fits, 'editor should fit the mobile viewport without horizontal overflow').toBe(true);
+
+  const fixtureBase64 = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 180; canvas.height = 320;
+    const ctx = canvas.getContext('2d');
+    const stream = canvas.captureStream(15);
+    const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    const chunks = [];
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    const stopped = new Promise(resolve => { recorder.onstop = resolve; });
+    recorder.start();
+    const started = performance.now();
+    await new Promise(resolve => {
+      const draw = now => {
+        ctx.fillStyle = now - started < 600 ? '#175b9b' : '#16865c';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (now - started < 1200) requestAnimationFrame(draw);
+        else resolve();
+      };
+      requestAnimationFrame(draw);
+    });
+    recorder.stop();
+    await stopped;
+    stream.getTracks().forEach(track => track.stop());
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary);
+  });
+
+  await page.locator('#rebEditorVideoFile').setInputFiles({
+    name: 'mobile-editor-fixture.webm',
+    mimeType: 'video/webm',
+    buffer: Buffer.from(fixtureBase64, 'base64')
+  });
+  await expect.poll(() => page.locator('#rebEditorVideo').evaluate(video => video.videoWidth)).toBeGreaterThan(0);
+  await page.locator('#rebEditorFilter').selectOption('warm');
+  await page.locator('#rebEditorText').fill('Mobile test text');
+  await expect(page.locator('#rebEditorTextPreview')).toHaveText('Mobile test text');
+
+  await page.locator('#rebEditorRender').click();
+  await expect(page.locator('#rebEditorStatus')).toContainText('Edited video is ready', { timeout: 30000 });
+  await expect(page.locator('#rebEditorPublish')).toBeEnabled();
+});
