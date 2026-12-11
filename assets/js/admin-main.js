@@ -35,7 +35,7 @@ async function start(){
  if(checkError){$("denied").classList.remove("hidden");$("myUid").textContent=currentUser.id;status("deniedStatus","Admin verification failed: "+checkError.message);return}
  if(!role){$("denied").classList.remove("hidden");$("myUid").textContent=currentUser.id;return}
  currentAdminRole=role;
- $("dashboard").classList.remove("hidden");$("adminEmail").textContent="Admin";
+ $("dashboard").classList.remove("hidden");$("adminEmail").textContent=currentUser.email||"Owner account";
  $("adminRoleLabel").textContent=ADMIN_ROLE_LABELS[role]||role;
  applyRoleUI();
  if(role==="owner"){await loadApplications();await loadAnnouncementPosts();}
