@@ -1,0 +1,24 @@
+/* Direction-aware home chrome: preserve all existing dimensions and visual styles. */
+html body>header#rebSiteHeader,
+html body nav#mainRadialNav,
+html body #rebQuickUpload{
+  transition:transform .24s cubic-bezier(.2,.75,.25,1),opacity .2s ease,visibility .2s ease!important;
+  will-change:transform;
+}
+html body.reb-scroll-chrome-hidden>header#rebSiteHeader{
+  transform:translate3d(0,-115%,0)!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+html body.reb-scroll-chrome-hidden nav#mainRadialNav{
+  transform:translate3d(0,calc(100% + 24px),0)!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+html body.reb-scroll-chrome-hidden #rebQuickUpload{
+  transform:translate3d(0,24px,0) scale(.92)!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html body>header#rebSiteHeader,
+  html body nav#mainRadialNav,
+  html body #rebQuickUpload{transition:none!important}
+}
