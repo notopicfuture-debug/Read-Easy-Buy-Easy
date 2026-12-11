@@ -13,73 +13,136 @@ el("creatorLogout")?.addEventListener("click",async()=>{
   location.replace("index.html");
  }catch(error){alert("Sign-out failed: "+error.message);button.disabled=false;button.textContent="↪ Log Out";}
 });
-// Product-sales withdrawals currently use the Bangladesh BDT wallet. Ad revenue remains separately reported in USD.
-const walletAmountsBDT={available:0,pending:null,withdrawn:null,productSales:0};
+
+const walletAmountsByCurrency={};
 const walletAmountsUSD={totalEarnings:null,adsIncome:0};
-const payoutCurrencyByCountry={BD:"BDT",IN:"INR",US:"USD",GB:"GBP",PK:"PKR",LK:"LKR",NP:"NPR",AE:"AED",SA:"SAR",MY:"MYR",SG:"SGD",CA:"CAD",AU:"AUD",NZ:"NZD",DE:"EUR",FR:"EUR",ES:"EUR",IT:"EUR",NL:"EUR",JP:"JPY",BR:"BRL",NG:"NGN",ZA:"ZAR",KE:"KES",GH:"GHS"};
-let payoutExchangeRates={BDT:1};
+const payoutCurrencyByCountry={BD:"BDT",IN:"INR",US:"USD",GB:"GBP",PK:"PKR",LK:"LKR",NP:"NPR",AE:"AED",SA:"SAR",MY:"MYR",SG:"SGD",CA:"CAD",AU:"AUD",EU:"EUR",JP:"JPY",BR:"BRL",NG:"NGN",ZA:"ZAR"};
 let selectedPayoutCountry="";
+let countryFinancePolicies=[];
 function formatUSD(amount){
  if(amount===null||amount===undefined)return "—";
  return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(Number(amount)||0);
 }
-function formatBDT(amount){
+function formatCurrency(amount,currency){
  if(amount===null||amount===undefined)return "—";
- return new Intl.NumberFormat("en-BD",{style:"currency",currency:"BDT",maximumFractionDigits:2}).format(Number(amount)||0);
+ try{return new Intl.NumberFormat(undefined,{style:"currency",currency:currency||"USD",maximumFractionDigits:2}).format(Number(amount)||0);}
+ catch{return Number(amount||0).toFixed(2)+" "+(currency||"");}
 }
-function formatLocalPayout(amount,currency){
- if(!Number.isFinite(amount)||!currency)return "—";
- try{return new Intl.NumberFormat(undefined,{style:"currency",currency,maximumFractionDigits:2}).format(amount);}
- catch{return amount.toFixed(2)+" "+currency;}
+function selectedFinancePolicy(){
+ const country=el("payoutCountry")?.value||selectedPayoutCountry||"BD";
+ return countryFinancePolicies.find(p=>p.country_code===country)||null;
+}
+function selectedPayoutCurrency(){
+ const policy=selectedFinancePolicy();
+ return policy?.currency||payoutCurrencyByCountry[el("payoutCountry")?.value||selectedPayoutCountry||"BD"]||"";
 }
 function renderWalletCurrency(){
+ const currency=selectedPayoutCurrency()||"BDT";
+ const wallet=walletAmountsByCurrency[currency]||{available_balance:0,pending_balance:0,withdrawn_total:null};
  const total=el("totalEarnings");if(total)total.textContent=formatUSD(walletAmountsUSD.totalEarnings);
- const available=el("walletAvailable");if(available)available.textContent=formatBDT(walletAmountsBDT.available);
- const pending=el("walletPending");if(pending)pending.textContent=formatBDT(walletAmountsBDT.pending);
- const withdrawn=el("walletWithdrawn");if(withdrawn)withdrawn.textContent=formatBDT(walletAmountsBDT.withdrawn);
- const sales=el("productSalesBalance");if(sales)sales.textContent=formatBDT(walletAmountsBDT.productSales);
+ const available=el("walletAvailable");if(available)available.textContent=formatCurrency(wallet.available_balance,currency);
+ const pending=el("walletPending");if(pending)pending.textContent=formatCurrency(wallet.pending_balance,currency);
+ const withdrawn=el("walletWithdrawn");if(withdrawn)withdrawn.textContent=wallet.withdrawn_total==null?"—":formatCurrency(wallet.withdrawn_total,currency);
+ const sales=el("productSalesBalance");if(sales)sales.textContent=formatCurrency(wallet.available_balance,currency);
  const ads=el("adsIncomeBalance");if(ads)ads.textContent=formatUSD(walletAmountsUSD.adsIncome);
- renderLocalPayoutEstimate();
-}
-async function loadWalletExchangeRates(){
- try{
-  const response=await fetch("https://open.er-api.com/v6/latest/BDT",{cache:"no-store"});
-  if(!response.ok)throw new Error("Exchange-rate service unavailable");
-  const data=await response.json();
-  if(data.result!=="success"||!data.rates)throw new Error("Invalid exchange-rate response");
-  payoutExchangeRates={...data.rates,BDT:1};
- }catch(error){console.warn("Could not load BDT payout exchange rates",error);payoutExchangeRates={BDT:1};}
+ const walletNote=document.querySelector(".wallet-main small:last-child");if(walletNote)walletNote.textContent="Product-sales wallet currency: "+currency+".";
+ const amountLabel=document.querySelector('label[for="productPayoutAmount"]');if(amountLabel)amountLabel.textContent="Withdrawal amount ("+currency+")";
  renderLocalPayoutEstimate();
 }
 function renderLocalPayoutEstimate(){
- const country=el("payoutCountry")?.value||selectedPayoutCountry;
- const currency=verifiedPayoutProfiles.find(m=>String(m.country_code||"").toUpperCase()===country)?.currency||payoutCurrencyByCountry[country];
- const amount=Number(el("productPayoutAmount")?.value);
- const rate=currency?payoutExchangeRates[currency]:null;
- const status=el("currencyRateStatus"),estimate=el("localPayoutEstimate");
- if(status)status.textContent=currency&&Number.isFinite(rate)?"Indicative rate: 1 BDT ≈ "+Number(rate).toFixed(6)+" "+currency+". Actual settlement rate and fees may differ.":(currency?"Exchange rate is temporarily unavailable.":"Select your payout country to view its local currency.");
+ const policy=selectedFinancePolicy(),currency=selectedPayoutCurrency();
+ const amount=Number(el("productPayoutAmount")?.value),statusNode=el("currencyRateStatus"),estimate=el("localPayoutEstimate");
+ if(statusNode)statusNode.textContent=policy?"Withdrawal currency: "+currency+". Admin-configured minimum applies.":"Select a country with an enabled withdrawal policy.";
  if(estimate){
-  if(!currency)estimate.textContent="Choose your country and enter an amount to see an estimated local payout.";
-  else if(!Number.isFinite(rate))estimate.textContent="Local conversion estimate is temporarily unavailable.";
-  else if(!Number.isFinite(amount)||amount<=0)estimate.textContent="Estimated local payout will appear after you enter an amount in BDT.";
-  else estimate.textContent="Estimated local payout: "+formatLocalPayout(amount*rate,currency)+" (before provider fees).";
+  if(!policy||policy.minimum_withdrawal==null)estimate.textContent="The Admin has not set the minimum withdrawal limit for this country yet.";
+  else if(!Number.isFinite(amount)||amount<=0)estimate.textContent="Enter an amount in "+currency+". Minimum: "+formatCurrency(policy.minimum_withdrawal,currency)+".";
+  else estimate.textContent="Requested amount: "+formatCurrency(amount,currency)+" · Minimum: "+formatCurrency(policy.minimum_withdrawal,currency)+".";
  }
 }
 function renderPayoutMethods(){
  const methodSelect=el("productPayoutMethod"),requestButton=el("requestProductPayout"),country=el("payoutCountry")?.value||"";
  if(!methodSelect)return;
+ const policy=selectedFinancePolicy(),currency=policy?.currency||payoutCurrencyByCountry[country]||"";
  methodSelect.replaceChildren();
- const matches=verifiedPayoutProfiles.filter(m=>String(m.country_code||"").toUpperCase()===country);
+ const matches=verifiedPayoutProfiles.filter(m=>{
+  const sameCountry=String(m.country_code||"").toUpperCase()===country;
+  const sameCurrency=String(m.currency||"").toUpperCase()===String(currency).toUpperCase();
+  const method=String(m.payout_method||"").toLowerCase().trim();
+  const bank=["bank","bank_transfer","bank_account"].includes(method);
+  const methodAllowed=country==="BD"?(bank?!!policy?.payout_bank_enabled:!!policy?.payout_local_enabled):(bank&&!!policy?.payout_bank_enabled);
+  return sameCountry&&sameCurrency&&methodAllowed;
+ });
  if(matches.length){
-  matches.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=(m.bank_or_wallet_name||m.payout_method)+" · "+(m.currency||payoutCurrencyByCountry[country]||"");methodSelect.append(o);});
+  matches.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=(m.bank_or_wallet_name||m.payout_method)+" · "+(m.currency||currency);methodSelect.append(o);});
  }else{
-  const o=document.createElement("option");o.value="";o.textContent=country?"No verified payout account for this country":"Select your country first";methodSelect.append(o);
+  const o=document.createElement("option");o.value="";o.textContent=country?"No verified eligible payout account for this country":"Select your country first";methodSelect.append(o);
  }
- const supported=country==="BD"&&matches.some(m=>String(m.currency||"").toUpperCase()==="BDT");
- if(requestButton)requestButton.disabled=!supported;
+ const min=policy?.minimum_withdrawal;
+ const amountInput=el("productPayoutAmount");
+ if(amountInput){amountInput.min=min==null?"0":String(min);amountInput.step="0.01";amountInput.placeholder=min==null?"Admin minimum not set":"Minimum "+formatCurrency(min,currency);}
+ if(requestButton)requestButton.disabled=!policy?.payout_enabled||min==null||!matches.length;
  const status=el("productPayoutStatus");
- if(status)status.textContent=country&&country!=="BD"?"International withdrawals are not enabled yet. Currently, only Bangladesh BDT withdrawals are supported.":supported?"Verified Bangladesh BDT payout account available. Minimum withdrawal: 5,000 BDT; one request per day.":"Add and verify a Bangladesh BDT bank or supported local-wallet account before requesting withdrawal.";
+ if(status){
+  if(!policy||!policy.payout_enabled)status.textContent="Withdrawals are not enabled for this country.";
+  else if(min==null)status.textContent="Admin must set the minimum withdrawal limit before requests can be submitted.";
+  else if(!matches.length)status.textContent=country==="BD"?"Add and verify a Bangladesh bank or local-payment account.":"Outside Bangladesh, only a verified bank account is accepted.";
+  else status.textContent=country==="BD"?"Verified bank/local payout account available. Minimum: "+formatCurrency(min,currency)+"; one request per day.":"Verified bank payout account available. Minimum: "+formatCurrency(min,currency)+"; one request per day.";
+ }
+ renderWalletCurrency();
 }
+let verifiedPayoutProfiles=[];
+async function loadWalletPolicies(user){
+ const status=el("monetizationStatus"),requestButton=el("requestProductPayout"),applyButton=el("applyMonetization");
+ const [methodsResult,connectionsResult,applicationsResult,bdWalletResult,globalWalletResult,policyResult,adsResult]=await Promise.all([
+  supabase.from("creator_payout_profiles").select("id,country_code,payout_method,bank_or_wallet_name,currency,verification_status").eq("user_id",user.id).eq("verification_status","verified"),
+  supabase.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",user.id),
+  supabase.from("monetization_applications").select("status,admin_note,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1),
+  supabase.from("product_sales_wallets").select("available_balance,pending_balance,withdrawn_total,currency").eq("user_id",user.id),
+  supabase.from("global_seller_wallets").select("available_balance,pending_balance,currency").eq("user_id",user.id),
+  supabase.from("country_finance_policies").select("country_code,currency,payout_enabled,payout_bank_enabled,payout_local_enabled,minimum_withdrawal"),
+  supabase.from("ad_earnings").select("creator_amount,currency").eq("creator_id",user.id)
+ ]);
+ const {data:methods,error:methodError}=methodsResult;
+ const {count:connectorCount,error:connectionError}=connectionsResult;
+ const {data:applications,error:applicationError}=applicationsResult;
+ verifiedPayoutProfiles=methods||[];
+ countryFinancePolicies=policyResult.data||[];
+ if(policyResult.error)console.warn("Could not load country withdrawal policies:",policyResult.error.message);
+ const countrySelect=el("payoutCountry");
+ countryFinancePolicies.forEach(policy=>{
+  const code=String(policy.country_code||"").toUpperCase();
+  if(code&&countrySelect&&!Array.from(countrySelect.options).some(option=>option.value===code)){
+   const option=document.createElement("option");option.value=code;option.textContent=code+" · "+policy.currency;countrySelect.append(option);
+  }
+ });
+ Object.keys(walletAmountsByCurrency).forEach(k=>delete walletAmountsByCurrency[k]);
+ for(const row of [...(bdWalletResult.data||[]),...(globalWalletResult.data||[])]){
+  const currency=String(row.currency||"").toUpperCase();
+  if(currency)walletAmountsByCurrency[currency]={...(walletAmountsByCurrency[currency]||{}),...row};
+ }
+ if(bdWalletResult.error)console.warn("Could not load Bangladesh product-sales wallet:",bdWalletResult.error.message);
+ if(globalWalletResult.error)console.warn("Could not load international product-sales wallets:",globalWalletResult.error.message);
+ if(adsResult.data)walletAmountsUSD.adsIncome=adsResult.data.filter(x=>String(x.currency||"USD").toUpperCase()==="USD").reduce((n,x)=>n+Number(x.creator_amount||0),0);
+ renderPayoutMethods();
+ const verifiedConnectorCount=connectionError?null:(connectorCount??0);
+ const latest=applications?.[0];
+ if(status){status.textContent=applicationError?"Could not load application status.":latest?("Application status: "+latest.status+(latest.admin_note?" · "+latest.admin_note:"")):(verifiedConnectorCount===null?"Could not verify Connector count.":verifiedConnectorCount+" / 1,000 Connectors. "+(verifiedPayoutProfiles.length?"Verified payout account found.":"Verified bank account required before applying."));}
+ if(applyButton)applyButton.disabled=!!applicationError||!!connectionError||!verifiedPayoutProfiles.length||!!latest&&["pending","under_review","approved"].includes(latest.status)||verifiedConnectorCount<1000;
+}
+el("payoutCountry")?.addEventListener("change",event=>{selectedPayoutCountry=event.target.value;renderPayoutMethods();});
+el("productPayoutAmount")?.addEventListener("input",renderLocalPayoutEstimate);
+el("requestProductPayout")?.addEventListener("click",async()=>{
+ const amount=Number(el("productPayoutAmount").value),profileId=el("productPayoutMethod").value,status=el("productPayoutStatus"),button=el("requestProductPayout");
+ const country=el("payoutCountry")?.value||"",policy=selectedFinancePolicy(),currency=String(policy?.currency||"").toUpperCase();
+ const profile=verifiedPayoutProfiles.find(m=>m.id===profileId&&String(m.country_code||"").toUpperCase()===country&&String(m.currency||"").toUpperCase()===currency);
+ const minimum=Number(policy?.minimum_withdrawal);
+ if(!policy?.payout_enabled||!profile||!Number.isFinite(minimum)){status.textContent="Select an enabled country and verified eligible payout account. Admin must set the minimum first.";return;}
+ if(!Number.isFinite(amount)||amount<minimum){status.textContent="Enter at least "+formatCurrency(minimum,currency)+".";return;}
+ button.disabled=true;status.textContent="Submitting "+currency+" withdrawal request…";
+ const {data,error}=await supabase.rpc("submit_product_payout_request",{p_amount:amount,p_payout_profile_id:profileId});
+ status.textContent=error?"Request failed: "+error.message:currency+" withdrawal request submitted. Reference: "+data+".";
+ if(!error)await loadWalletPolicies(currentCreatorUser);else button.disabled=false;
+});
 function card(title,meta){const d=document.createElement("div");d.className="live-card";const h=document.createElement("strong");h.textContent=title;const p=document.createElement("div");p.className="live-meta";p.textContent=meta;d.append(h,p);return d;}
 let verifiedPayoutProfiles=[];
 async function loadWalletPolicies(user){
@@ -430,4 +493,4 @@ el("creatorSetupForm").addEventListener("submit",async event=>{
   button.disabled=false;
  }
 });
-renderWalletCurrency();void loadWalletExchangeRates();load();supabase.auth.onAuthStateChange(()=>load());
+renderWalletCurrency();load();supabase.auth.onAuthStateChange(()=>load());
