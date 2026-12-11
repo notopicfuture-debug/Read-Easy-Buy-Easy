@@ -42,3 +42,6 @@
 @media(max-width:420px){#rebShortEditor{padding:5px}#rebShortEditor .reb-editor-panel{padding:10px;border-radius:14px}#rebShortEditor .reb-editor-preview{width:min(58vw,240px)}}
 
 #rebShortEditor #rebEditorAudioPreview{display:block;width:min(100%,300px);margin:0 auto 12px;height:34px;opacity:.92}
+
+#rebShortEditor .reb-editor-head h2{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;-webkit-background-clip:border-box!important;text-shadow:0 1px 8px #0008!important}
+#rebShortEditor .reb-editor-actions button{background:linear-gradient(110deg,#1a958d,#5268d9)!important;border:1px solid #8fd8e5!important;color:#fff!important;border-radius:12px!important}
