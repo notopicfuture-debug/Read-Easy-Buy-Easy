@@ -58,7 +58,7 @@ alter table public.product_sales_wallets drop constraint if exists product_sales
 alter table public.product_sales_wallets add constraint product_sales_wallets_currency_check check (currency ~ '^[A-Z]{3}$');
 create unique index if not exists global_payout_max_one_per_day
 on public.global_payout_requests (user_id,currency,((created_at at time zone 'Asia/Dhaka')::date))
-where status not in ('cancelled','failed','rejected');
+where status <> 'cancelled';
 
 create or replace function public.submit_product_payout_request(p_amount numeric,p_payout_profile_id uuid)
 returns uuid language plpgsql security definer set search_path = ''
@@ -96,7 +96,7 @@ begin
   if exists(select 1 from public.product_payout_requests where user_id=v_user and status<>'cancelled'
     and (requested_at at time zone 'Asia/Dhaka')::date=v_today)
     or exists(select 1 from public.global_payout_requests where user_id=v_user
-      and status not in ('cancelled','failed','rejected')
+      and status<>'cancelled'
       and (created_at at time zone 'Asia/Dhaka')::date=v_today) then
     raise exception 'Only one product-sales withdrawal request is allowed per day';
   end if;
