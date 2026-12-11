@@ -15,7 +15,7 @@ function ensureEditor(){
  root=document.createElement("div");root.id=editorId;root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label","Shorts video editor");
  root.innerHTML=`<section class="reb-editor-panel">
   <div class="reb-editor-head"><h2 id="rebEditorTitle">Create a Short</h2><button type="button" class="reb-editor-close" aria-label="Close editor">×</button></div>
-  <div class="reb-editor-preview"><video id="rebEditorVideo" playsinline muted controls></video><div class="reb-editor-preview-text" id="rebEditorTextPreview"></div></div>
+  <div class="reb-editor-preview"><video id="rebEditorVideo" playsinline muted controls></video><div class="reb-editor-preview-text" id="rebEditorTextPreview"></div></div><audio id="rebEditorAudioPreview" controls preload="none" aria-label="Preview selected sound"></audio>
   <div class="reb-editor-controls">
    <label class="reb-editor-wide">Choose your video<input id="rebEditorVideoFile" type="file" accept="video/*"></label>
    <label>Filter<select id="rebEditorFilter"><option value="none">Original</option><option value="vivid">Vivid</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Black &amp; White</option><option value="cinematic">Cinematic</option></select></label>
@@ -44,6 +44,7 @@ function ensureEditor(){
   const file=$("rebEditorAudioFile").files?.[0];if(!file)return;
   if(soundObjectUrl)URL.revokeObjectURL(soundObjectUrl);
   soundObjectUrl=URL.createObjectURL(file);soundUrl=soundObjectUrl;
+  $("rebEditorAudioPreview").src=soundUrl;$("rebEditorAudioPreview").load();
   $("rebEditorSoundNote").textContent="Custom sound selected: "+file.name;
  });
  $("rebEditorFilter").addEventListener("change",syncPreview);
@@ -70,13 +71,14 @@ function openEditor(post){
  $("rebEditorDescription").value=post?.creator_name?"Created with sound from "+post.creator_name:"";
  $("rebEditorAudioFile").value="";$("rebEditorVideoFile").value="";$("rebEditorText").value="";$("rebEditorFilter").value="none";
  $("rebEditorVideo").removeAttribute("src");$("rebEditorVideo").load();
+ $("rebEditorAudioPreview").pause();$("rebEditorAudioPreview").src=soundUrl||"";$("rebEditorAudioPreview").load();
  $("rebEditorRender").disabled=true;$("rebEditorPublish").disabled=true;$("rebEditorStatus").textContent="Choose a video from your device to begin.";
  root.classList.add("open");document.body.classList.add("reb-editor-open");
 }
 function closeEditor(){
  const root=document.getElementById(editorId);if(!root)return;
  root.classList.remove("open");document.body.classList.remove("reb-editor-open");
- const v=root.querySelector("#rebEditorVideo");v.pause();
+ const v=root.querySelector("#rebEditorVideo");v.pause();root.querySelector("#rebEditorAudioPreview")?.pause();
 }
 function waitForEvent(target,name){return new Promise((resolve,reject)=>{const done=()=>{cleanup();resolve();},fail=()=>{cleanup();reject(new Error("Could not load the selected video."));},cleanup=()=>{target.removeEventListener(name,done);target.removeEventListener("error",fail);};target.addEventListener(name,done,{once:true});target.addEventListener("error",fail,{once:true});});}
 async function renderEditedVideo(){
