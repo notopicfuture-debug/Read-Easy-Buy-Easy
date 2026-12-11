@@ -300,3 +300,19 @@ test('short video opens in the full-screen vertical Shorts viewer', async ({ pag
   await page.locator('#shortsClose').click();
   await expect(page.locator('#shortsViewer')).not.toHaveClass(/open/);
 });
+
+
+test('Shorts Use This Sound opens the editor with video, sound, filter and text tools', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent('reb:use-short-sound', {
+      detail: { post: { id: 'editor-smoke-test', title: 'Sample Short', creator_name: 'Creator', video_url: '' } }
+    }));
+  });
+  await expect(page.locator('#rebShortEditor')).toHaveClass(/open/);
+  await expect(page.locator('#rebEditorVideoFile')).toBeVisible();
+  await expect(page.locator('#rebEditorAudioFile')).toBeVisible();
+  await expect(page.locator('#rebEditorFilter option')).toHaveCount(6);
+  await expect(page.locator('#rebEditorText')).toBeVisible();
+  await expect(page.locator('#rebEditorAudioPreview')).toBeVisible();
+});
