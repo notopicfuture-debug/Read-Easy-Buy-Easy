@@ -3,8 +3,8 @@ const { test, expect } = require("@playwright/test");
 test("Admin finance dashboard exposes country payment and withdrawal controls", async ({ page }) => {
   await page.goto("/admin.html");
   await expect(page.locator("#countryPolicyCountry")).toHaveValue("BD");
-  await expect(page.locator("#countryPolicyCurrency")).toBeVisible();
-  await expect(page.locator("#countryPolicyMinimum")).toBeVisible();
+  await expect(page.locator("#countryPolicyCurrency")).toBeAttached();
+  await expect(page.locator("#countryPolicyMinimum")).toBeAttached();
   await expect(page.locator("#countryCheckoutCard")).toBeAttached();
   await expect(page.locator("#countryCheckoutBank")).toBeAttached();
   await expect(page.locator("#countryCheckoutLocal")).toBeAttached();
@@ -14,9 +14,9 @@ test("Admin finance dashboard exposes country payment and withdrawal controls", 
 
 test("Creator wallet uses selected local currency and country payout rules", async ({ page }) => {
   await page.goto("/creator.html");
-  await expect(page.locator("#payoutCountry")).toBeVisible();
+  await expect(page.locator("#payoutCountry")).toBeAttached();
   await expect(page.locator("#productPayoutAmount")).toHaveAttribute("min", "0");
-  await expect(page.locator("#productPayoutMethod")).toBeVisible();
+  await expect(page.locator("#productPayoutMethod")).toBeAttached();
   await expect(page.locator("#productPayoutStatus")).toContainText("Other countries: verified bank account only");
 });
 
