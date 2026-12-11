@@ -43,7 +43,28 @@
 <section class="panel admin-section" id="tab-users" hidden><div class="row"><h2>Users Management</h2><button class="secondary" id="refreshUsers">Refresh</button></div><p class="section-note">Public profile directory.</p><div class="search"><input id="directorySearch" placeholder="Search name or User ID"><button id="searchDirectory">Search</button></div><div class="status" id="usersStatus"></div><div class="table-wrap" id="usersTable"></div></section>
 <section class="panel admin-section" id="tab-content" hidden><div class="row"><h2>Books & Videos Management</h2><button class="secondary" id="refreshContent">Refresh</button></div><div class="search"><input id="contentSearch" placeholder="Content title or Creator ID"><button id="searchContent">Search</button></div><div class="status" id="contentStatus"></div><div class="table-wrap" id="contentTable"></div></section>
 <section class="panel admin-section" id="tab-reports" hidden><div class="row"><h2>Reports & Complaints</h2><button class="secondary" id="refreshReports">Refresh</button></div><div class="status" id="reportsStatus"></div><div class="table-wrap" id="reportsTable"></div></section>
-<section class="panel admin-section" id="tab-finance" hidden><div class="row"><h2>Payments, Earnings & Wallet</h2><button class="secondary" id="refreshFinance">Refresh</button></div><p class="section-note">Transactions, creator balances and payout requests.</p><div class="metric-grid" id="financeMetrics"></div><h3>Recent Purchases</h3><div class="table-wrap" id="purchasesTable"></div><h3>Withdrawal Requests</h3><div class="table-wrap" id="payoutsTable"></div><h3>Wallet Balances</h3><div class="table-wrap" id="walletTable"></div><div class="status" id="financeStatus"></div></section>
+<section class="panel admin-section" id="tab-finance" hidden><div class="row"><h2>Payments, Earnings & Wallet</h2><button class="secondary" id="refreshFinance">Refresh</button></div><p class="section-note">Transactions, creator balances and payout requests.</p><div class="metric-grid" id="financeMetrics"></div><section class="result" id="countryFinancePolicyPanel" style="margin:14px 0">
+<h3>Country Payment & Withdrawal Rules</h3>
+<p class="section-note">Bangladesh: bank + local checkout and bank + local withdrawals. Other countries: card-only checkout and bank-only withdrawals. Minimum withdrawal is set per country and currency here.</p>
+<div class="field-grid">
+<label>Country <select id="countryPolicyCountry"><option value="BD">Bangladesh (BD)</option><option value="IN">India (IN)</option><option value="PK">Pakistan (PK)</option><option value="LK">Sri Lanka (LK)</option><option value="NP">Nepal (NP)</option><option value="US">United States (US)</option><option value="GB">United Kingdom (GB)</option><option value="CA">Canada (CA)</option><option value="AU">Australia (AU)</option><option value="EU">Eurozone (EU)</option><option value="AE">UAE (AE)</option><option value="SA">Saudi Arabia (SA)</option><option value="SG">Singapore (SG)</option><option value="MY">Malaysia (MY)</option><option value="ID">Indonesia (ID)</option><option value="NG">Nigeria (NG)</option><option value="ZA">South Africa (ZA)</option><option value="BR">Brazil (BR)</option><option value="JP">Japan (JP)</option><option value="TR">Türkiye (TR)</option></select></label>
+<label>Currency <input id="countryPolicyCurrency" maxlength="3" placeholder="BDT"></label>
+<label>Minimum Withdraw <input id="countryPolicyMinimum" type="number" min="0" step="0.01" placeholder="Set required minimum"></label>
+</div>
+<div class="field-grid">
+<label><input type="checkbox" id="countryCheckoutEnabled"> Checkout enabled</label>
+<label><input type="checkbox" id="countryCheckoutCard"> Checkout: Bank cards</label>
+<label><input type="checkbox" id="countryCheckoutBank"> Checkout: Bank / Internet banking</label>
+<label><input type="checkbox" id="countryCheckoutLocal"> Checkout: Local payments</label>
+<label><input type="checkbox" id="countryPayoutEnabled"> Withdraw enabled</label>
+<label><input type="checkbox" id="countryPayoutBank"> Withdraw: Bank account</label>
+<label><input type="checkbox" id="countryPayoutLocal"> Withdraw: Local payment</label>
+</div>
+<div class="admin-actions"><button id="saveCountryPolicy" type="button">Save Country Rules</button><button id="refreshCountryPolicies" class="secondary" type="button">Refresh Countries</button></div>
+<div class="status" id="countryPolicyStatus" role="status" aria-live="polite"></div>
+<div class="table-wrap" id="countryPolicyTable"></div>
+</section>
+<h3>Recent Purchases</h3><div class="table-wrap" id="purchasesTable"></div><h3>Withdrawal Requests</h3><div class="table-wrap" id="payoutsTable"></div><h3>Wallet Balances</h3><div class="table-wrap" id="walletTable"></div><div class="status" id="financeStatus"></div></section>
 <section class="panel admin-section" id="tab-settings" hidden><div class="row"><h2>Platform Settings</h2><button class="secondary" id="refreshSettings">Refresh</button></div><p class="section-note">Edit platform thresholds, revenue shares and fees.</p><div class="field-grid" id="settingsFields"></div><div class="admin-actions" style="margin-top:12px"><button id="saveSettings">Save Settings</button></div><div class="status" id="settingsStatus"></div><h3>Content Categories</h3><div class="table-wrap" id="categoriesTable"></div><div class="status" id="categoriesStatus"></div></section>
 
 <section class="panel admin-section" id="tab-analytics" hidden>
