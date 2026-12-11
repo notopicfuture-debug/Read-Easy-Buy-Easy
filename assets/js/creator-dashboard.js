@@ -136,7 +136,7 @@ el("requestProductPayout")?.addEventListener("click",async()=>{
  const country=el("payoutCountry")?.value||"",policy=selectedFinancePolicy(),currency=String(policy?.currency||"").toUpperCase();
  const profile=verifiedPayoutProfiles.find(m=>m.id===profileId&&String(m.country_code||"").toUpperCase()===country&&String(m.currency||"").toUpperCase()===currency);
  const minimum=Number(policy?.minimum_withdrawal);
- if(!policy?.payout_enabled||!profile||!Number.isFinite(minimum)){status.textContent="Select an enabled country and verified eligible payout account. Admin must set the minimum first.";return;}
+ if(!policy?.payout_enabled||policy.minimum_withdrawal==null||!profile||!Number.isFinite(minimum)){status.textContent="Select an enabled country and verified eligible payout account. Admin must set the minimum first.";return;}
  if(!Number.isFinite(amount)||amount<minimum){status.textContent="Enter at least "+formatCurrency(minimum,currency)+".";return;}
  button.disabled=true;status.textContent="Submitting "+currency+" withdrawal request…";
  const {data,error}=await supabase.rpc("submit_product_payout_request",{p_amount:amount,p_payout_profile_id:profileId});
