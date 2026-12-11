@@ -127,6 +127,7 @@ document.getElementById("profileForm").addEventListener("submit",async e=>{
  finally{button.disabled=false;}
 });
 document.getElementById("logout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();status.textContent=error?"Sign-out failed: "+error.message:"You have signed out.";});
+const authCallback=new URLSearchParams(location.search).has("code")||location.hash.includes("access_token");
 const {data:{session},error}=await supabase.auth.getSession();
 if(error)status.textContent="Could not verify session: "+error.message;
 await showUser(session?.user||null);
@@ -145,7 +146,7 @@ async function routeSignedInUser(user,{afterSignIn=false}={}){
   if(page){creatorRouteBusy=true;location.replace("creator.html");}
  }catch(error){status.textContent="Signed in. Could not check your account access: "+error.message;}
 }
-if(session?.user)void routeSignedInUser(session.user);
+if(session?.user)void routeSignedInUser(session.user,{afterSignIn:authCallback});
 // A fresh Owner sign-in opens the existing Admin Dashboard; an existing session keeps Profile available.
 supabase.auth.onAuthStateChange((event,nextSession)=>{
  void showUser(nextSession?.user||null);
