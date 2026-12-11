@@ -1,7 +1,7 @@
 const authClient=window.rebSupabase;
 const authEl=id=>document.getElementById(id);
 const authOverlay=authEl("authOverlay"),authStatus=authEl("authStatus"),authOpen=authEl("authOpenButton");
-let authRedirectBusy=false,adminShortcutToken=0,adminUploadHandled=false;
+let authRedirectBusy=false,adminShortcutToken=0,adminUploadHandled=false,ownerAdminAccess=false;
 function showAuth(open=true){
  authOverlay.classList.toggle("open",open);
  if(open&&!authEl("authForm").hidden)authEl("authEmail").focus();
@@ -25,10 +25,31 @@ async function setAuthUser(user){
  if(!authStatus.textContent||authStatus.textContent.startsWith("Signed in as "))authStatus.textContent=user?"Signed in as "+(user.email||"your account"):"";
  }
  async function syncOwnerDashboardShortcut(user){
-  const link=document.getElementById("adminDashboardShortcut");if(!link)return;
-  const token=++adminShortcutToken;if(!user){link.style.display="none";return;}
-  try{const {data:role,error}=await authClient.rpc("get_my_admin_role");if(token!==adminShortcutToken)return;link.style.display=!error&&role==="owner"?"inline-flex":"none";}
-  catch{if(token===adminShortcutToken)link.style.display="none";}
+  const link=document.getElementById("adminDashboardShortcut");
+  const profileLink=document.getElementById("rebProfileShortcut");
+  const token=++adminShortcutToken;
+  ownerAdminAccess=false;
+  if(!user){
+   if(link)link.style.display="none";
+   if(profileLink){profileLink.href="profile.html";profileLink.title="Open profile";}
+   return;
+  }
+  try{
+   const {data:role,error}=await authClient.rpc("get_my_admin_role");
+   if(token!==adminShortcutToken)return;
+   ownerAdminAccess=!error&&role==="owner";
+   if(link)link.style.display=ownerAdminAccess?"inline-flex":"none";
+   if(profileLink){
+    profileLink.href=ownerAdminAccess?"admin.html":"profile.html";
+    profileLink.title=ownerAdminAccess?"Open Admin Dashboard":"Open profile";
+    profileLink.setAttribute("aria-label",profileLink.title);
+   }
+  }catch{
+   if(token!==adminShortcutToken)return;
+   ownerAdminAccess=false;
+   if(link)link.style.display="none";
+   if(profileLink){profileLink.href="profile.html";profileLink.title="Open profile";}
+  }
  }
  async function openOwnerUploadFromDeepLink(user){
   if(new URLSearchParams(location.search).get("adminUpload")!=="1"||adminUploadHandled)return;
@@ -55,7 +76,7 @@ async function setAuthUser(user){
  }
  // The top account button uses the exact same sign-in/profile page as the Profile tab.
 authOpen.addEventListener("click",()=>{
- location.assign(new URL("profile.html",location.href).href);
+ location.assign(new URL(ownerAdminAccess?"admin.html":"profile.html",location.href).href);
 });
 authEl("authCloseButton").addEventListener("click",()=>showAuth(false));
 authOverlay.addEventListener("click",e=>{if(e.target===authOverlay)showAuth(false);});
