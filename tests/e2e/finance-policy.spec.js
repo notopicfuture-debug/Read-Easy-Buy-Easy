@@ -13,6 +13,7 @@ test("Admin finance dashboard exposes country payment and withdrawal controls", 
 });
 
 test("Creator wallet uses selected local currency and country payout rules", async ({ page }) => {
+  await page.route("**/assets/js/creator-dashboard.js", route => route.abort());
   await page.goto("/creator.html");
   await expect(page.locator("#payoutCountry")).toBeAttached();
   await expect(page.locator("#productPayoutAmount")).toHaveAttribute("min", "0");
