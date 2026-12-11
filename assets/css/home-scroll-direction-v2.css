@@ -1,9 +1,9 @@
-/* Direction-aware home chrome: preserve all existing dimensions and visual styles. */
+/* Direction-aware home chrome: preserve existing dimensions and visual styles. */
 html body>header#rebSiteHeader,
 html body nav#mainRadialNav,
 html body #rebQuickUpload{
-  transition:transform .24s cubic-bezier(.2,.75,.25,1),opacity .2s ease,visibility .2s ease!important;
-  will-change:transform;
+  transition:transform .12s ease-out,opacity .1s ease-out,visibility .1s ease-out!important;
+  will-change:transform,opacity;
 }
 html body.reb-scroll-chrome-hidden>header#rebSiteHeader{
   transform:translate3d(0,-115%,0)!important;
