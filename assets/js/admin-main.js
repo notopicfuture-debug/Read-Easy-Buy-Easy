@@ -97,7 +97,7 @@ async function loadReports(){status("reportsStatus","Loading reports…");try{co
 async function changeReport(item,next){const {error}=await supabase.from("reports").update({status:next,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",item.id);if(error){status("reportsStatus","Could not update report: "+error.message);return}status("reportsStatus","Report updated: "+next);await loadReports()}
 
 let countryPolicyRows=[];
-const policyCurrencyDefaults={BD:"BDT",IN:"INR",PK:"PKR",LK:"LKR",NP:"NPR",US:"USD",GB:"GBP",CA:"CAD",AU:"AUD",EU:"EUR",AE:"AED",SA:"SAR",SG:"SGD",MY:"MYR",ID:"IDR",NG:"NGN",ZA:"ZAR",BR:"BRL",JP:"JPY",TR:"TRY"};
+const policyCurrencyDefaults={BD:"BDT",IN:"INR",PK:"PKR",LK:"LKR",NP:"NPR",US:"USD",GB:"GBP",CA:"CAD",AU:"AUD",EU:"EUR",DE:"EUR",FR:"EUR",ES:"EUR",IT:"EUR",NL:"EUR",AE:"AED",SA:"SAR",SG:"SGD",MY:"MYR",ID:"IDR",NG:"NGN",ZA:"ZAR",BR:"BRL",JP:"JPY",TR:"TRY"};
 function fillCountryPolicyForm(row){
  const country=$("countryPolicyCountry").value;
  const p=row||countryPolicyRows.find(x=>x.country_code===country)||{};
