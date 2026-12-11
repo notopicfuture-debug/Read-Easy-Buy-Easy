@@ -14,11 +14,13 @@ el("creatorLogout")?.addEventListener("click",async()=>{
  }catch(error){alert("Sign-out failed: "+error.message);button.disabled=false;button.textContent="↪ Log Out";}
 });
 
+
 const walletAmountsByCurrency={};
 const walletAmountsUSD={totalEarnings:null,adsIncome:0};
 const payoutCurrencyByCountry={BD:"BDT",IN:"INR",US:"USD",GB:"GBP",PK:"PKR",LK:"LKR",NP:"NPR",AE:"AED",SA:"SAR",MY:"MYR",SG:"SGD",CA:"CAD",AU:"AUD",EU:"EUR",JP:"JPY",BR:"BRL",NG:"NGN",ZA:"ZAR"};
 let selectedPayoutCountry="";
 let countryFinancePolicies=[];
+let verifiedPayoutProfiles=[];
 function formatUSD(amount){
  if(amount===null||amount===undefined)return "—";
  return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(Number(amount)||0);
@@ -45,7 +47,7 @@ function renderWalletCurrency(){
  const withdrawn=el("walletWithdrawn");if(withdrawn)withdrawn.textContent=wallet.withdrawn_total==null?"—":formatCurrency(wallet.withdrawn_total,currency);
  const sales=el("productSalesBalance");if(sales)sales.textContent=formatCurrency(wallet.available_balance,currency);
  const ads=el("adsIncomeBalance");if(ads)ads.textContent=formatUSD(walletAmountsUSD.adsIncome);
- const walletNote=document.querySelector(".wallet-main small:last-child");if(walletNote)walletNote.textContent="Product-sales wallet currency: "+currency+".";
+ const note=document.querySelector(".wallet-main small:last-child");if(note)note.textContent="Product-sales wallet currency: "+currency+".";
  const amountLabel=document.querySelector('label[for="productPayoutAmount"]');if(amountLabel)amountLabel.textContent="Withdrawal amount ("+currency+")";
  renderLocalPayoutEstimate();
 }
@@ -69,16 +71,12 @@ function renderPayoutMethods(){
   const sameCurrency=String(m.currency||"").toUpperCase()===String(currency).toUpperCase();
   const method=String(m.payout_method||"").toLowerCase().trim();
   const bank=["bank","bank_transfer","bank_account"].includes(method);
-  const methodAllowed=country==="BD"?(bank?!!policy?.payout_bank_enabled:!!policy?.payout_local_enabled):(bank&&!!policy?.payout_bank_enabled);
-  return sameCountry&&sameCurrency&&methodAllowed;
+  const allowed=country==="BD"?(bank?!!policy?.payout_bank_enabled:!!policy?.payout_local_enabled):(bank&&!!policy?.payout_bank_enabled);
+  return sameCountry&&sameCurrency&&allowed;
  });
- if(matches.length){
-  matches.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=(m.bank_or_wallet_name||m.payout_method)+" · "+(m.currency||currency);methodSelect.append(o);});
- }else{
-  const o=document.createElement("option");o.value="";o.textContent=country?"No verified eligible payout account for this country":"Select your country first";methodSelect.append(o);
- }
- const min=policy?.minimum_withdrawal;
- const amountInput=el("productPayoutAmount");
+ if(matches.length)matches.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=(m.bank_or_wallet_name||m.payout_method)+" · "+(m.currency||currency);methodSelect.append(o);});
+ else{const o=document.createElement("option");o.value="";o.textContent=country?"No verified eligible payout account for this country":"Select your country first";methodSelect.append(o);}
+ const min=policy?.minimum_withdrawal,amountInput=el("productPayoutAmount");
  if(amountInput){amountInput.min=min==null?"0":String(min);amountInput.step="0.01";amountInput.placeholder=min==null?"Admin minimum not set":"Minimum "+formatCurrency(min,currency);}
  if(requestButton)requestButton.disabled=!policy?.payout_enabled||min==null||!matches.length;
  const status=el("productPayoutStatus");
@@ -90,9 +88,9 @@ function renderPayoutMethods(){
  }
  renderWalletCurrency();
 }
-let verifiedPayoutProfiles=[];
+function card(title,meta){const d=document.createElement("div");d.className="live-card";const h=document.createElement("strong");h.textContent=title;const p=document.createElement("div");p.className="live-meta";p.textContent=meta;d.append(h,p);return d;}
 async function loadWalletPolicies(user){
- const status=el("monetizationStatus"),requestButton=el("requestProductPayout"),applyButton=el("applyMonetization");
+ const status=el("monetizationStatus"),applyButton=el("applyMonetization");
  const [methodsResult,connectionsResult,applicationsResult,bdWalletResult,globalWalletResult,policyResult,adsResult]=await Promise.all([
   supabase.from("creator_payout_profiles").select("id,country_code,payout_method,bank_or_wallet_name,currency,verification_status").eq("user_id",user.id).eq("verification_status","verified"),
   supabase.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",user.id),
@@ -124,9 +122,8 @@ async function loadWalletPolicies(user){
  if(globalWalletResult.error)console.warn("Could not load international product-sales wallets:",globalWalletResult.error.message);
  if(adsResult.data)walletAmountsUSD.adsIncome=adsResult.data.filter(x=>String(x.currency||"USD").toUpperCase()==="USD").reduce((n,x)=>n+Number(x.creator_amount||0),0);
  renderPayoutMethods();
- const verifiedConnectorCount=connectionError?null:(connectorCount??0);
- const latest=applications?.[0];
- if(status){status.textContent=applicationError?"Could not load application status.":latest?("Application status: "+latest.status+(latest.admin_note?" · "+latest.admin_note:"")):(verifiedConnectorCount===null?"Could not verify Connector count.":verifiedConnectorCount+" / 1,000 Connectors. "+(verifiedPayoutProfiles.length?"Verified payout account found.":"Verified bank account required before applying."));}
+ const verifiedConnectorCount=connectionError?null:(connectorCount??0),latest=applications?.[0];
+ if(status)status.textContent=applicationError?"Could not load application status.":latest?("Application status: "+latest.status+(latest.admin_note?" · "+latest.admin_note:"")):(verifiedConnectorCount===null?"Could not verify Connector count.":verifiedConnectorCount+" / 1,000 Connectors. "+(verifiedPayoutProfiles.length?"Verified payout account found.":"Verified bank account required before applying."));
  if(applyButton)applyButton.disabled=!!applicationError||!!connectionError||!verifiedPayoutProfiles.length||!!latest&&["pending","under_review","approved"].includes(latest.status)||verifiedConnectorCount<1000;
 }
 el("payoutCountry")?.addEventListener("change",event=>{selectedPayoutCountry=event.target.value;renderPayoutMethods();});
@@ -143,62 +140,7 @@ el("requestProductPayout")?.addEventListener("click",async()=>{
  status.textContent=error?"Request failed: "+error.message:currency+" withdrawal request submitted. Reference: "+data+".";
  if(!error)await loadWalletPolicies(currentCreatorUser);else button.disabled=false;
 });
-function card(title,meta){const d=document.createElement("div");d.className="live-card";const h=document.createElement("strong");h.textContent=title;const p=document.createElement("div");p.className="live-meta";p.textContent=meta;d.append(h,p);return d;}
-let verifiedPayoutProfiles=[];
-async function loadWalletPolicies(user){
- const status=el("monetizationStatus"),requestButton=el("requestProductPayout"),applyButton=el("applyMonetization");
- const [methodsResult,connectionsResult,applicationsResult,walletResult,adsResult] = await Promise.all([
-  supabase.from("creator_payout_profiles").select("id,country_code,payout_method,bank_or_wallet_name,currency,verification_status").eq("user_id",user.id).eq("verification_status","verified"),
-  supabase.from("connections").select("connector_id",{count:"exact",head:true}).eq("creator_id",user.id),
-  supabase.from("monetization_applications").select("status,admin_note,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1),
-  supabase.from("product_sales_wallets").select("available_balance,pending_balance,withdrawn_total,currency").eq("user_id",user.id).eq("currency","BDT"),
-  supabase.from("ad_earnings").select("creator_amount,currency").eq("creator_id",user.id)
- ]);
- const {data:methods,error:methodError}=methodsResult;
- const {count:connectorCount,error:connectionError}=connectionsResult;
- const {data:applications,error:applicationError}=applicationsResult;
- const {data:walletRows,error:walletError}=walletResult;
- const {data:adRows}=adsResult;
- verifiedPayoutProfiles=methods||[];
- const countrySelect=el("payoutCountry");
- verifiedPayoutProfiles.forEach(profile=>{const code=String(profile.country_code||"").toUpperCase();if(code&&countrySelect&&!Array.from(countrySelect.options).some(option=>option.value===code)){const option=document.createElement("option");option.value=code;option.textContent=code+" · "+(profile.currency||"Local currency");countrySelect.append(option);}});
- renderPayoutMethods();
- if(requestButton)requestButton.disabled=(el("payoutCountry")?.value||"")!=="BD"||!verifiedPayoutProfiles.some(m=>String(m.country_code||"").toUpperCase()==="BD"&&String(m.currency||"").toUpperCase()==="BDT")||!!methodError;
- if(walletError)console.warn("Could not load BDT product-sales wallet:",walletError.message);
- if(walletRows&&walletRows.length){
-  walletAmountsBDT.productSales=walletRows.reduce((n,x)=>n+Number(x.available_balance||0),0);
-  walletAmountsBDT.available=walletAmountsBDT.productSales;
-  walletAmountsBDT.pending=walletRows.reduce((n,x)=>n+Number(x.pending_balance||0),0);
-  walletAmountsBDT.withdrawn=walletRows.reduce((n,x)=>n+Number(x.withdrawn_total||0),0);
- }
- if(adRows)walletAmountsUSD.adsIncome=adRows.filter(x=>String(x.currency||"USD").toUpperCase()==="USD").reduce((n,x)=>n+Number(x.creator_amount||0),0);
- renderWalletCurrency();
- const verifiedConnectorCount=connectionError?null:(connectorCount??0);
- const latest=applications?.[0];
- if(status){status.textContent=applicationError?"Could not load application status.":latest?("Application status: "+latest.status+(latest.admin_note?" · "+latest.admin_note:"")):(verifiedConnectorCount===null?"Could not verify Connector count.":verifiedConnectorCount+" / 1,000 Connectors. "+(verifiedPayoutProfiles.length?"Verified payout account found.":"Verified bank account required before applying."));}
- if(applyButton)applyButton.disabled=!!applicationError||!!connectionError||!verifiedPayoutProfiles.length||!!latest&&["pending","under_review","approved"].includes(latest.status)||verifiedConnectorCount<1000;
-}
-el("payoutCountry")?.addEventListener("change",event=>{selectedPayoutCountry=event.target.value;renderPayoutMethods();renderLocalPayoutEstimate();});
-el("productPayoutAmount")?.addEventListener("input",renderLocalPayoutEstimate);
-el("requestProductPayout")?.addEventListener("click",async()=>{
- const amount=Number(el("productPayoutAmount").value),profileId=el("productPayoutMethod").value,status=el("productPayoutStatus"),button=el("requestProductPayout");
- const country=el("payoutCountry")?.value||"";
- const profile=verifiedPayoutProfiles.find(m=>m.id===profileId&&String(m.country_code||"").toUpperCase()===country&&String(m.currency||"").toUpperCase()==="BDT");
- if(country!=="BD"||!profile){status.textContent="Only a verified Bangladesh BDT payout account is currently supported.";return;}
- if(!Number.isFinite(amount)||amount<5000){status.textContent="Enter at least 5,000 BDT and select your verified Bangladesh payout account.";return;}
- button.disabled=true;status.textContent="Submitting BDT withdrawal request…";
- const {data,error}=await supabase.rpc("submit_product_payout_request",{p_amount:amount,p_payout_profile_id:profileId});
- status.textContent=error?"Request failed: "+error.message:"BDT withdrawal request submitted. Reference: "+data+".";
- if(!error)await loadWalletPolicies(currentCreatorUser);else button.disabled=false;
-});
-el("applyMonetization")?.addEventListener("click",async()=>{
- const status=el("monetizationStatus"),button=el("applyMonetization"),profileId=verifiedPayoutProfiles[0]?.id;
- if(!profileId){status.textContent="A verified bank account is required.";return;}
- button.disabled=true;status.textContent="Submitting monetization application…";
- const {data,error}=await supabase.rpc("submit_monetization_application",{p_payout_profile_id:profileId});
- status.textContent=error?"Application failed: "+error.message:"Application submitted for Admin review. It will not activate automatically.";
- if(!error)await loadWalletPolicies(currentCreatorUser);else button.disabled=false;
-});
+
 let allCreatorPosts=[];
 let activeCategory="Book";
 let currentCreatorPage=null;
