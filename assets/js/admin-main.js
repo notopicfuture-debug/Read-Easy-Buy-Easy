@@ -160,7 +160,42 @@ $("countryPolicyCountry")?.addEventListener("change",()=>fillCountryPolicyForm()
 $("saveCountryPolicy")?.addEventListener("click",saveCountryPolicy);
 $("refreshCountryPolicies")?.addEventListener("click",loadCountryPolicies);
 
-async function loadFinance(){status("financeStatus","Loading finance data…");try{const [purchases,payouts,wallets,ads,refunds]=await Promise.all([supabase.from("purchases").select("id,buyer_id,seller_id,amount_gross,currency,status,created_at").order("created_at",{ascending:false}).limit(50),supabase.from("payouts").select("id,user_id,amount,currency,status,requested_at").order("requested_at",{ascending:false}).limit(50),supabase.from("wallet_accounts").select("user_id,currency,available_balance,pending_balance,updated_at").order("updated_at",{ascending:false}).limit(50),supabase.from("ad_earnings").select("creator_amount,currency").limit(1000),supabase.from("refunds").select("id,status,amount,currency").limit(100)]);for(const r of [purchases,payouts,wallets,ads,refunds])if(r.error)throw r.error;const metrics=[["Purchase records",purchases.data?.length||0],["Payout requests",payouts.data?.length||0],["Wallet accounts",wallets.data?.length||0],["Ad earning rows",ads.data?.length||0]];const host=$("financeMetrics");host.replaceChildren();for(const [l,v] of metrics){const c=document.createElement("div");c.className="stat";c.append(safe("small",l),safe("strong",String(v)));host.append(c)}makeTable("purchasesTable",purchases.data,adminTables.purchases);makeTable("payoutsTable",payouts.data,adminTables.payouts);makeTable("walletTable",wallets.data,adminTables.wallets);status("financeStatus","Loaded latest 50 purchase/payout/wallet records and up to 1,000 ad earning rows. Refund records: "+(refunds.data?.length||0));await loadCountryPolicies();}catch(e){status("financeStatus","Could not load finance data: "+e.message)}}
+async function loadFinance(){
+ status("financeStatus","Loading finance data…");
+ try{
+  const [purchases,legacyPayouts,productPayouts,globalPayouts,legacyWallets,productWallets,globalWallets,ads,refunds]=await Promise.all([
+   supabase.from("purchases").select("id,buyer_id,seller_id,amount_gross,currency,status,created_at").order("created_at",{ascending:false}).limit(50),
+   supabase.from("payouts").select("id,user_id,amount,currency,status,requested_at").order("requested_at",{ascending:false}).limit(50),
+   supabase.from("product_payout_requests").select("id,user_id,amount,currency,status,requested_at,country_code,payout_profile_id").order("requested_at",{ascending:false}).limit(50),
+   supabase.from("global_payout_requests").select("id,user_id,amount,currency,status,created_at,payout_profile_id").order("created_at",{ascending:false}).limit(50),
+   supabase.from("wallet_accounts").select("user_id,currency,available_balance,pending_balance,updated_at").order("updated_at",{ascending:false}).limit(50),
+   supabase.from("product_sales_wallets").select("user_id,currency,available_balance,pending_balance,updated_at").order("updated_at",{ascending:false}).limit(50),
+   supabase.from("global_seller_wallets").select("user_id,currency,available_balance,pending_balance,updated_at").order("updated_at",{ascending:false}).limit(50),
+   supabase.from("ad_earnings").select("creator_amount,currency").limit(1000),
+   supabase.from("refunds").select("id,status,amount,currency").limit(100)
+  ]);
+  for(const r of [purchases,legacyPayouts,productPayouts,globalPayouts,legacyWallets,productWallets,globalWallets,ads,refunds])if(r.error)throw r.error;
+  const payoutRows=[
+   ...(legacyPayouts.data||[]),
+   ...(productPayouts.data||[]).map(x=>({...x,requested_at:x.requested_at||null})),
+   ...(globalPayouts.data||[]).map(x=>({...x,requested_at:x.created_at,country_code:"International"}))
+  ].sort((a,b)=>new Date(b.requested_at||0)-new Date(a.requested_at||0)).slice(0,100);
+  const walletRows=[...(legacyWallets.data||[]),...(productWallets.data||[]),...(globalWallets.data||[])];
+  const metrics=[
+   ["Purchase records",purchases.data?.length||0],
+   ["Payout requests",payoutRows.length],
+   ["Wallet accounts",walletRows.length],
+   ["Ad earning rows",ads.data?.length||0]
+  ];
+  const host=$("financeMetrics");host.replaceChildren();
+  for(const [label,value] of metrics){const c=document.createElement("div");c.className="stat";c.append(safe("small",label),safe("strong",String(value)));host.append(c)}
+  makeTable("purchasesTable",purchases.data,adminTables.purchases);
+  makeTable("payoutsTable",payoutRows,adminTables.payouts);
+  makeTable("walletTable",walletRows,adminTables.wallets);
+  status("financeStatus","Loaded product-sales and global payout requests, seller wallets, purchases and ad earnings. Refund records: "+(refunds.data?.length||0));
+  await loadCountryPolicies();
+ }catch(e){status("financeStatus","Could not load finance data: "+e.message)}
+}
 let loadedSettings=[];
 async function loadSettings(){
  status("settingsStatus","Loading settings…");
