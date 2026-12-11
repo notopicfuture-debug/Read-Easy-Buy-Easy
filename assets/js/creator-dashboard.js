@@ -17,7 +17,7 @@ el("creatorLogout")?.addEventListener("click",async()=>{
 
 const walletAmountsByCurrency={};
 const walletAmountsUSD={totalEarnings:null,adsIncome:0};
-const payoutCurrencyByCountry={BD:"BDT",IN:"INR",US:"USD",GB:"GBP",PK:"PKR",LK:"LKR",NP:"NPR",AE:"AED",SA:"SAR",MY:"MYR",SG:"SGD",CA:"CAD",AU:"AUD",EU:"EUR",JP:"JPY",BR:"BRL",NG:"NGN",ZA:"ZAR"};
+const payoutCurrencyByCountry={BD:"BDT",IN:"INR",US:"USD",GB:"GBP",PK:"PKR",LK:"LKR",NP:"NPR",AE:"AED",SA:"SAR",MY:"MYR",SG:"SGD",CA:"CAD",AU:"AUD",EU:"EUR",DE:"EUR",FR:"EUR",ES:"EUR",IT:"EUR",NL:"EUR",JP:"JPY",BR:"BRL",NG:"NGN",ZA:"ZAR"};
 let selectedPayoutCountry="";
 let countryFinancePolicies=[];
 let verifiedPayoutProfiles=[];
