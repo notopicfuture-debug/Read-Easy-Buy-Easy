@@ -93,10 +93,12 @@ authEl("authSignUpButton").addEventListener("click",async()=>{
  }catch(error){authStatus.textContent=error.message||"Account creation failed.";}
  finally{authEl("authSignUpButton").disabled=false;authEl("authSignInButton").disabled=false;}
 });
+const authCallback=new URLSearchParams(location.search).has("code")||location.hash.includes("access_token");
 const {data:{session},error}=await authClient.auth.getSession();
 if(error)authStatus.textContent="Could not verify login: "+error.message;
 setAuthUser(session?.user||null);
 void openOwnerUploadFromDeepLink(session?.user||null);
+if(authCallback&&new URLSearchParams(location.search).get("adminUpload")!=="1")void routeAfterAuthentication(session?.user||null);
 // Existing sessions stay on the page the user opened; a fresh Owner sign-in opens the Admin Dashboard.
 authClient.auth.onAuthStateChange((event,session)=>{
  setAuthUser(session?.user||null);
