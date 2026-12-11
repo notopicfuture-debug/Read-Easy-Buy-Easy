@@ -1,0 +1,59 @@
+/* TikTok-style Shorts refinement and compact Home feed cards */
+#homeFeed{row-gap:12px!important}
+#homeFeed .feed-card--short{padding-bottom:7px!important}
+#homeFeed .feed-card--short .thumb{aspect-ratio:16/9!important;max-height:190px!important}
+#homeFeed .feed-card--short .card-info{padding:8px 3px 2px!important}
+#homeFeed .feed-card--short .card-title{font-size:14px!important;line-height:1.3!important}
+#homeFeed .feed-card--short .card-desc{font-size:11px!important;line-height:1.35!important;margin-bottom:6px!important}
+#homeFeed .feed-card--short .meta{font-size:10px!important}
+#shortsViewer .short-caption{position:absolute!important;left:14px!important;right:78px!important;bottom:calc(22px + env(safe-area-inset-bottom))!important;top:auto!important;z-index:4!important}
+#shortsViewer .short-owner{display:flex!important;align-items:center!important;gap:8px!important;margin:0 0 8px!important}
+#shortsViewer .short-owner img{width:34px!important;height:34px!important;flex:0 0 34px!important}
+#shortsViewer .short-owner>button:not(.short-connect){font-size:14px!important}
+#shortsViewer .short-title{font-size:14px!important;margin:0 0 3px!important}
+#shortsViewer .short-description{font-size:12px!important;line-height:1.35!important}
+#shortsViewer .short-actions{right:10px!important;bottom:126px!important;gap:12px!important}
+#shortsViewer .short-actions>div{display:flex!important;flex-direction:column!important;align-items:center!important}
+#shortsViewer .short-actions button{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;font-size:21px!important;display:grid!important;place-items:center!important}
+#shortsViewer .short-actions small{display:none!important}
+#shortsViewer .short-actions button:focus-visible,#shortsViewer .short-caption button:focus-visible{outline:2px solid #75f2e6!important;outline-offset:3px}
+#shortsViewer .short-connect{font-size:11px!important;padding:5px 9px!important;margin-left:4px!important}
+#shortsViewer .short-more{font-size:11px!important}
+#shortsViewer .short-gradient{inset:42% 0 0!important;background:linear-gradient(transparent,#000c 82%)!important}
+/* In-app Shorts editor */
+#rebShortEditor{position:fixed;inset:0;z-index:2100;display:none;align-items:center;justify-content:center;padding:12px;background:#030713ed;color:#fff;backdrop-filter:blur(16px)}
+#rebShortEditor.open{display:flex}
+#rebShortEditor .reb-editor-panel{width:min(680px,100%);max-height:94dvh;overflow:auto;border:1px solid #8dc7ff55;border-radius:20px;background:linear-gradient(145deg,#182843f5,#0b1426f8);box-shadow:0 22px 70px #000b;padding:14px}
+#rebShortEditor .reb-editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#rebShortEditor h2{font-size:19px;margin:0;color:#fff}
+#rebShortEditor .reb-editor-close{width:38px;height:38px;border-radius:50%;background:#ffffff16;color:#fff;border:1px solid #ffffff30;font-size:22px}
+#rebShortEditor .reb-editor-preview{position:relative;width:min(100%,300px);aspect-ratio:9/16;margin:0 auto 12px;background:#000;border-radius:14px;overflow:hidden}
+#rebShortEditor video{width:100%;height:100%;object-fit:contain;background:#000}
+#rebShortEditor .reb-editor-preview-text{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(18px,5vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 4px #000,0 0 8px #000;-webkit-text-stroke:.4px #000;overflow-wrap:anywhere;pointer-events:none}
+#rebShortEditor .reb-editor-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#rebShortEditor label{display:grid;gap:5px;font-size:12px;color:#c9d8ed}
+#rebShortEditor input,#rebShortEditor select{width:100%;min-width:0;padding:10px;border-radius:10px;border:1px solid #8bb6df55;background:#0b1729;color:#fff;font:inherit}
+#rebShortEditor .reb-editor-wide{grid-column:1/-1}
+#rebShortEditor .reb-editor-note{font-size:11px;line-height:1.45;color:#a9bdd6;margin:10px 0}
+#rebShortEditor .reb-editor-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+#rebShortEditor .reb-editor-actions button{border:1px solid #8fd8e5;border-radius:12px;padding:10px 14px;background:linear-gradient(110deg,#1a958d,#5268d9);color:#fff;font-weight:800}
+#rebShortEditor .reb-editor-actions button:disabled{opacity:.5}
+#rebShortEditor .reb-editor-status{min-height:18px;font-size:12px;color:#9df0df;margin-top:8px}
+@media(max-width:420px){#rebShortEditor{padding:5px}#rebShortEditor .reb-editor-panel{padding:10px;border-radius:14px}#rebShortEditor .reb-editor-preview{width:min(58vw,240px)}}
+
+#rebShortEditor #rebEditorAudioPreview{display:block;width:min(100%,300px);margin:0 auto 12px;height:34px;opacity:.92}
+
+#rebShortEditor .reb-editor-head h2{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;-webkit-background-clip:border-box!important;text-shadow:0 1px 8px #0008!important}
+#rebShortEditor .reb-editor-actions button{background:linear-gradient(110deg,#1a958d,#5268d9)!important;border:1px solid #8fd8e5!important;color:#fff!important;border-radius:12px!important}
+
+
+/* Keep the Shorts editor above fixed navigation and floating upload controls. */
+body.reb-editor-open nav#mainRadialNav,
+body.reb-editor-open #rebQuickUpload{
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+#rebShortEditor{
+  z-index:2147483647!important;
+}
