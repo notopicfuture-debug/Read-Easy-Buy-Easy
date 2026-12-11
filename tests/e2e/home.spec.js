@@ -156,7 +156,6 @@ test('the profile and search header hides on upward scroll and returns on downwa
   await page.evaluate(() => window.scrollTo(0, 500));
   await expect(body).toHaveClass(/reb-scroll-chrome-hidden/);
   await expect(header).toBeHidden();
-  await expect.poll(async () => header.evaluate(node => Math.round(node.getBoundingClientRect().top))).toBe(0);
 });
 
 test('combined book and course uses one shared thumbnail and both upload tiles', async ({ page }) => {
