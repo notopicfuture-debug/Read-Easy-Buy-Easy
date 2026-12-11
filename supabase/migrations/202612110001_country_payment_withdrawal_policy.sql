@@ -129,3 +129,30 @@ end;
 $function$;
 revoke all on function public.submit_product_payout_request(numeric,uuid) from public,anon;
 grant execute on function public.submit_product_payout_request(numeric,uuid) to authenticated;
+
+
+-- Let account owners read their own global wallet and payout history; finance admins can review all.
+grant select on public.global_seller_wallets, public.global_payout_requests, public.global_wallet_ledger to authenticated;
+drop policy if exists "global seller wallets owner and finance read" on public.global_seller_wallets;
+create policy "global seller wallets owner and finance read" on public.global_seller_wallets for select to authenticated
+using (user_id=auth.uid() or public.is_app_admin() or public.has_admin_permission('finance'));
+drop policy if exists "global payout requests owner and finance read" on public.global_payout_requests;
+create policy "global payout requests owner and finance read" on public.global_payout_requests for select to authenticated
+using (user_id=auth.uid() or public.is_app_admin() or public.has_admin_permission('finance'));
+drop policy if exists "global wallet ledger owner and finance read" on public.global_wallet_ledger;
+create policy "global wallet ledger owner and finance read" on public.global_wallet_ledger for select to authenticated
+using (user_id=auth.uid() or public.is_app_admin() or public.has_admin_permission('finance'));
+
+drop policy if exists "Country finance policy read" on public.country_finance_policies;
+drop policy if exists "Country finance policy insert" on public.country_finance_policies;
+drop policy if exists "Country finance policy update" on public.country_finance_policies;
+drop policy if exists "Country finance policy delete" on public.country_finance_policies;
+create policy "Country finance policy read" on public.country_finance_policies for select to anon,authenticated
+using (checkout_enabled=true or payout_enabled=true or public.is_app_admin() or public.has_admin_permission('finance') or public.has_admin_permission('payments'));
+create policy "Country finance policy insert" on public.country_finance_policies for insert to authenticated
+with check (public.is_app_admin() or public.has_admin_permission('finance') or public.has_admin_permission('payments'));
+create policy "Country finance policy update" on public.country_finance_policies for update to authenticated
+using (public.is_app_admin() or public.has_admin_permission('finance') or public.has_admin_permission('payments'))
+with check (public.is_app_admin() or public.has_admin_permission('finance') or public.has_admin_permission('payments'));
+create policy "Country finance policy delete" on public.country_finance_policies for delete to authenticated
+using (public.is_app_admin() or public.has_admin_permission('finance') or public.has_admin_permission('payments'));
