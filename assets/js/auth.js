@@ -1,7 +1,7 @@
 const authClient=window.rebSupabase;
 const authEl=id=>document.getElementById(id);
 const authOverlay=authEl("authOverlay"),authStatus=authEl("authStatus"),authOpen=authEl("authOpenButton");
-let authRedirectBusy=false;
+let authRedirectBusy=false,adminShortcutToken=0,adminUploadHandled=false;
 function showAuth(open=true){
  authOverlay.classList.toggle("open",open);
  if(open&&!authEl("authForm").hidden)authEl("authEmail").focus();
@@ -20,18 +20,38 @@ async function setAuthUser(user){
  else if(user){authOpen.textContent="👤";authOpen.classList.add("has-avatar");}
  else{authOpen.textContent="Sign in";authOpen.classList.remove("has-avatar");}
  authOpen.setAttribute("aria-label",user?"Open account options":"Sign in");
+ void syncOwnerDashboardShortcut(user);
  authEl("authForm").hidden=!!user;authEl("authGoogleButton").hidden=!!user;
  if(!authStatus.textContent||authStatus.textContent.startsWith("Signed in as "))authStatus.textContent=user?"Signed in as "+(user.email||"your account"):"";
  }
+ async function syncOwnerDashboardShortcut(user){
+  const link=document.getElementById("adminDashboardShortcut");if(!link)return;
+  const token=++adminShortcutToken;if(!user){link.style.display="none";return;}
+  try{const {data:role,error}=await authClient.rpc("get_my_admin_role");if(token!==adminShortcutToken)return;link.style.display=!error&&role==="owner"?"inline-flex":"none";}
+  catch{if(token===adminShortcutToken)link.style.display="none";}
+ }
+ async function openOwnerUploadFromDeepLink(user){
+  if(new URLSearchParams(location.search).get("adminUpload")!=="1"||adminUploadHandled)return;
+  if(!user){showAuth(true);return;}adminUploadHandled=true;
+  try{
+   const {data:role,error}=await authClient.rpc("get_my_admin_role");
+   if(error||role!=="owner"){authStatus.textContent="Only the verified Owner account can publish from the Admin Dashboard.";adminUploadHandled=false;return;}
+   const nextUrl=new URL(location.href);nextUrl.searchParams.delete("adminUpload");history.replaceState(history.state,"",nextUrl.pathname+nextUrl.search+nextUrl.hash);
+   showAuth(false);
+   if(typeof window.rebOpenUpload==="function")window.rebOpenUpload();
+   else{authStatus.textContent="Upload tools are still loading. Please refresh and try again.";adminUploadHandled=false;}
+  }catch(error){authStatus.textContent="Could not verify Owner access: "+error.message;adminUploadHandled=false;}
+ }
  async function routeAfterAuthentication(user){
-  let pendingUpload=false;
-  try{pendingUpload=sessionStorage.getItem("reb.pendingUpload")==="1";if(pendingUpload)sessionStorage.removeItem("reb.pendingUpload");}catch{}
-  if(!pendingUpload||!user)return;
-  const {data:creatorPage,error}=await authClient.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
-  if(error)throw error;
-  if(!creatorPage){location.assign("creator.html?return=upload");return;}
-  showAuth(false);
-  window.dispatchEvent(new CustomEvent("reb:open-upload"));
+  if(!user)return;
+  let pendingUpload=false;try{pendingUpload=sessionStorage.getItem("reb.pendingUpload")==="1";if(pendingUpload)sessionStorage.removeItem("reb.pendingUpload");}catch{}
+  if(pendingUpload){
+   const {data:creatorPage,error}=await authClient.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
+   if(error)throw error;if(!creatorPage){location.assign("creator.html?return=upload");return;}
+   showAuth(false);window.dispatchEvent(new CustomEvent("reb:open-upload"));return;
+  }
+  if(new URLSearchParams(location.search).get("adminUpload")==="1"){await openOwnerUploadFromDeepLink(user);return;}
+  const {data:role,error}=await authClient.rpc("get_my_admin_role");if(!error&&role==="owner")location.assign("admin.html");
  }
  // The top account button uses the exact same sign-in/profile page as the Profile tab.
 authOpen.addEventListener("click",()=>{
@@ -53,7 +73,7 @@ authEl("authForm").addEventListener("submit",async e=>{
   const {data,error}=await authClient.auth.signInWithPassword({email,password});
   if(error)throw error;
   setAuthUser(data.user);authStatus.textContent="Signed in successfully.";showAuth(false);
-  await routeAfterAuthentication(data.user);
+
  }catch(error){authStatus.textContent=error.message||"Sign-in failed.";}
  finally{authEl("authSignInButton").disabled=false;authEl("authSignUpButton").disabled=false;}
 });
@@ -66,17 +86,20 @@ authEl("authSignUpButton").addEventListener("click",async()=>{
   if(error)throw error;
   if(data.session&&data.user){
    setAuthUser(data.user);authStatus.textContent="Account created and signed in.";showAuth(false);
-   await routeAfterAuthentication(data.user);
+ 
   }else{
    authStatus.textContent="Account created. Supabase requires email confirmation before sign-in. Open the confirmation email, then return here and sign in.";
   }
  }catch(error){authStatus.textContent=error.message||"Account creation failed.";}
  finally{authEl("authSignUpButton").disabled=false;authEl("authSignInButton").disabled=false;}
 });
+const authCallback=new URLSearchParams(location.search).has("code")||location.hash.includes("access_token");
 const {data:{session},error}=await authClient.auth.getSession();
 if(error)authStatus.textContent="Could not verify login: "+error.message;
 setAuthUser(session?.user||null);
-// Existing sessions stay on the page the user opened; redirect only after a fresh sign-in.
+void openOwnerUploadFromDeepLink(session?.user||null);
+if(authCallback&&new URLSearchParams(location.search).get("adminUpload")!=="1")void routeAfterAuthentication(session?.user||null);
+// Existing sessions stay on the page the user opened; a fresh Owner sign-in opens the Admin Dashboard.
 authClient.auth.onAuthStateChange((event,session)=>{
  setAuthUser(session?.user||null);
  if(event==="SIGNED_IN"&&session?.user)void routeAfterAuthentication(session.user);

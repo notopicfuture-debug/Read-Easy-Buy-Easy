@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="assets/css/shared/viewport.css" id="reb-full-viewport-layout-v2">
 </head>
 <body><main>
-<div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><div class="row"><a href="index.html">← Website</a> <button id="themeToggle" class="secondary" type="button" aria-label="Switch color theme">☀ Light</button> <button id="signOut" class="secondary hidden">Sign out</button></div></div>
+<div class="top"><div class="brand">📚 Read Easy. <span>Buy Easy.</span></div><div class="row"><a href="index.html">← Website</a> <a href="index.html?adminUpload=1">＋ Publish Content</a> <a href="creator.html">My Creator Dashboard</a> <button id="themeToggle" class="secondary" type="button" aria-label="Switch color theme">☀ Light</button> <button id="signOut" class="secondary hidden">Sign out</button></div></div>
 <section class="hero"><div class="eyebrow">SECURE OWNER CONSOLE</div><h1>Admin Dashboard</h1></section>
-<section class="panel" id="authPanel"><h2>Admin Login</h2><button id="login">Continue with Google</button><div class="status" id="authStatus" role="status"></div></section>
+<section class="panel" id="authPanel"><h2>Sign in with your website account</h2><p class="muted">Use the same Google account you use on Read Easy Buy Easy. Your Owner access is verified automatically.</p><button id="login">Continue with Google</button><div class="status" id="authStatus" role="status"></div></section>
 <section id="denied" class="panel hidden"><h2>Access denied</h2><p class="muted" id="deniedText">This account is not approved as an Owner/Admin.</p><div class="kv"><span>Your User ID</span><strong id="myUid"></strong></div><button id="copyUid" class="secondary">Copy User ID</button> <button id="requestAdminAccess">Request Admin Access</button><div class="status" id="deniedStatus"></div></section>
 <div id="dashboard" class="hidden">
 <div class="grid">
@@ -83,9 +83,20 @@
  <div class="status" id="activityStatus"></div>
 </section>
 <section class="panel admin-section" id="tab-notifications" hidden>
- <div class="row"><h2>Admin Notifications</h2><button class="secondary" id="refreshNotifications">Refresh</button></div>
+ <div class="row"><h2>Announcements & Notifications</h2><button class="secondary" id="refreshNotifications">Refresh</button></div>
+ <section class="result" id="announcementComposer" style="margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px">
+  <h3>Send a new feature announcement</h3>
+  <p class="section-note">This sends an in-app notification to every other registered account. You can attach one of your published posts or videos.</p>
+  <div class="field-grid">
+   <label>Announcement title<input id="announcementTitle" maxlength="120" placeholder="New feature is now available"></label>
+   <label>Link to your published content (optional)<select id="announcementPostId"><option value="">No linked content</option></select></label>
+  </div>
+  <label style="display:block;margin-top:10px">Message<textarea id="announcementMessage" maxlength="2000" rows="4" placeholder="Tell everyone what is new…"></textarea></label>
+  <div class="admin-actions" style="margin-top:12px"><button id="refreshAnnouncementPosts" class="secondary" type="button">Refresh my published content</button><button id="sendAnnouncement" type="button">Send to all users</button></div>
+  <div class="status" id="announcementStatus" role="status" aria-live="polite"></div>
+ </section>
  <div class="module-grid" id="notificationSummary"></div><h3>Recent Admin Alerts</h3><div id="notificationFeed"></div>
- <p class="section-note">These alerts are generated from current database records. Email/push delivery is not configured by this dashboard.</p><div class="status" id="notificationsStatus"></div>
+ <p class="section-note">Announcements appear in users’ Profile → Notifications. Email and push delivery are not configured yet.</p><div class="status" id="notificationsStatus"></div>
 </section>
 <section class="panel admin-section" id="tab-roles" hidden>
  <div class="row"><h2>Admin Roles & Permissions</h2><button class="secondary" id="refreshRoles">Refresh</button></div>
