@@ -17,7 +17,7 @@ async function loadRemotePosts(){
  try{
   let connectedIds=[];
   if(socialUser){const {data:connections,error:connectionError}=await supabase.from("connections").select("creator_id").eq("connector_id",socialUser.id);if(connectionError)console.warn("Could not load connection priorities:",connectionError.message);else connectedIds=(connections||[]).map(x=>x.creator_id);}
-  const {data,error}=await supabase.from("content_posts").select("*").order("created_at",{ascending:false}).limit(100);
+  const {data,error}=await supabase.from("content_posts").select("*").order("admin_priority",{ascending:false}).order("created_at",{ascending:false}).limit(100);
   if(error)throw error;
   const sharedPostId=new URLSearchParams(location.search).get("post");
   let postRows=data||[];
@@ -68,8 +68,9 @@ async function loadRemotePosts(){
   }
   const connectedSet=new Set(connectedIds);
   selected.sort((a,b)=>{
-   const aPriority=connectedSet.has(a.user_id)?1:0,bPriority=connectedSet.has(b.user_id)?1:0;
-   return bPriority-aPriority||new Date(b.created_at||0)-new Date(a.created_at||0);
+   const aOwnerPriority=a.admin_priority===true?1:0,bOwnerPriority=b.admin_priority===true?1:0;
+   const aConnectionPriority=connectedSet.has(a.user_id)?1:0,bConnectionPriority=connectedSet.has(b.user_id)?1:0;
+   return bOwnerPriority-aOwnerPriority||bConnectionPriority-aConnectionPriority||new Date(b.created_at||0)-new Date(a.created_at||0);
   });
   remotePosts=selected;
   const cards=await Promise.all(remotePosts.map(post=>renderPost(post,activeFeedFilter)));
