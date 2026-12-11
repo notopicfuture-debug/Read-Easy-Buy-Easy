@@ -43,3 +43,18 @@ test("Profile notifications can open an announcement's linked post", async ({ pa
   expect(source).toContain('select("id,title,message,post_id,notification_type,is_read,created_at")');
   expect(source).toContain('index.html?post=');
 });
+
+test("Every verified admin role routes from the avatar and Profile page to Admin Dashboard", async ({ page }) => {
+  const authResponse = await page.request.get("/assets/js/auth.js");
+  expect(authResponse.ok()).toBeTruthy();
+  const authSource = await authResponse.text();
+  expect(authSource).toContain("adminAccessRole=!error&&!!role");
+  expect(authSource).toContain('if(!error&&role)location.assign("admin.html")');
+  expect(authSource).toContain('profileLink.href=adminAccessRole?"admin.html":"profile.html"');
+
+  const profileResponse = await page.request.get("/assets/js/profile-data.js");
+  expect(profileResponse.ok()).toBeTruthy();
+  const profileSource = await profileResponse.text();
+  expect(profileSource).toContain('if(role){creatorRouteBusy=true;location.replace("admin.html");return;}');
+  expect(profileSource).toContain('adminLink.hidden=!!roleError||!role');
+});
