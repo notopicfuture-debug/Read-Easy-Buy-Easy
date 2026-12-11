@@ -70,10 +70,13 @@ declare
   v_balance numeric;
   v_currency text;
   v_is_bank boolean;
+  v_today date := (now() at time zone 'Asia/Dhaka')::date;
 begin
   if v_user is null then raise exception 'Authentication required'; end if;
   if coalesce(auth.jwt()->>'aal','aal1') <> 'aal2' then raise exception 'Two-step verification required'; end if;
   if p_amount is null or p_amount <= 0 then raise exception 'Enter a valid withdrawal amount'; end if;
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_user::text || ':' || v_today::text,0));
+
   select * into v_profile from public.creator_payout_profiles
    where id=p_payout_profile_id and user_id=v_user and verification_status='verified' for share;
   if not found then raise exception 'A verified payout account is required'; end if;
@@ -88,11 +91,16 @@ begin
   if not v_is_bank and not v_policy.payout_local_enabled then raise exception 'Local wallet withdrawals are not enabled for this country'; end if;
   if upper(v_profile.country_code)<>'BD' and not v_is_bank then raise exception 'Outside Bangladesh, withdrawals are available only to a bank account'; end if;
 
+  if exists(select 1 from public.product_payout_requests where user_id=v_user and status<>'cancelled'
+    and (requested_at at time zone 'Asia/Dhaka')::date=v_today)
+    or exists(select 1 from public.global_payout_requests where user_id=v_user
+      and status not in ('cancelled','failed','rejected')
+      and (created_at at time zone 'Asia/Dhaka')::date=v_today) then
+    raise exception 'Only one product-sales withdrawal request is allowed per day';
+  end if;
+
   if upper(v_profile.country_code)='BD' then
     if v_currency<>'BDT' then raise exception 'Bangladesh withdrawals must use BDT'; end if;
-    if exists(select 1 from public.product_payout_requests where user_id=v_user and status<>'cancelled'
-      and (requested_at at time zone 'Asia/Dhaka')::date=(now() at time zone 'Asia/Dhaka')::date)
-      then raise exception 'Only one product-sales withdrawal request is allowed per day'; end if;
     select available_balance into v_balance from public.product_sales_wallets
       where user_id=v_user and currency=v_currency for update;
     if coalesce(v_balance,0)<p_amount then raise exception 'Insufficient product-sales balance'; end if;
