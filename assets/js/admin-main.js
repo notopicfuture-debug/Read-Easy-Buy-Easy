@@ -126,10 +126,11 @@ async function loadCountryPolicies(){
 }
 async function saveCountryPolicy(){
  status("countryPolicyStatus","Saving country rules…");
- const country=$("countryPolicyCountry").value;
+ const country=$("countryPolicyCountry").value.trim().toUpperCase();
  const currency=$("countryPolicyCurrency").value.trim().toUpperCase();
  const minRaw=$("countryPolicyMinimum").value.trim();
  const minimum=minRaw===""?null:Number(minRaw);
+ if(!/^[A-Z]{2}$/.test(country)){status("countryPolicyStatus","Enter a valid two-letter ISO country code.");return}
  if(!/^[A-Z]{3}$/.test(currency)){status("countryPolicyStatus","Enter a valid three-letter currency code.");return}
  if(minimum!==null&&(!Number.isFinite(minimum)||minimum<0)){status("countryPolicyStatus","Minimum withdrawal must be zero or greater.");return}
  const row={
