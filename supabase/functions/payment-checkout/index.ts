@@ -165,8 +165,8 @@ Deno.serve(async (req: Request) => {
        return json({error:"Outside Bangladesh, checkout is restricted to bank cards only."},403);
      return json({error:"Card-only checkout is configured for this country, but an international card processor is not yet activated. No payment has been taken."},503);
    }
-   if(!countryPolicy.checkout_bank_enabled || !countryPolicy.checkout_local_enabled)
-     return json({error:"Bangladesh checkout is paused unless both bank and local payment methods are enabled."},403);
+   if(!countryPolicy.checkout_card_enabled || !countryPolicy.checkout_bank_enabled || !countryPolicy.checkout_local_enabled)
+     return json({error:"Bangladesh checkout is paused unless bank cards, bank/internet banking and local payment methods are enabled."},403);
    const {data:providerConfig,error:providerConfigError}=await admin.from("payment_provider_configs")
      .select("id").eq("provider_code","sslcommerz").eq("country_code","BD")
      .eq("environment","sandbox").eq("enabled",true).maybeSingle();
