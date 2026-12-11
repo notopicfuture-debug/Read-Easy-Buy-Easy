@@ -82,10 +82,18 @@ async function showUser(user){
 
  await loadConnectionCounts(user);
  await loadPersonalLists(user);
- const {data:notices}=await supabase.from("notifications").select("id,message,is_read,created_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(30);
+ const {data:notices}=await supabase.from("notifications").select("id,title,message,post_id,notification_type,is_read,created_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(30);
  const noticeRoot=document.getElementById("notificationList");noticeRoot.replaceChildren();
  if(!notices?.length)noticeRoot.textContent="No notifications yet.";
- else for(const notice of notices){const row=document.createElement("div");row.style.cssText="padding:9px 0;border-bottom:1px solid #405873";row.textContent=notice.message+" · "+new Date(notice.created_at).toLocaleString();noticeRoot.append(row);}
+ else for(const notice of notices){
+  const row=document.createElement("article");row.style.cssText="padding:10px 0;border-bottom:1px solid #405873";
+  const heading=document.createElement("strong");heading.textContent=notice.title||notice.message||"Notification";heading.style.display="block";
+  const message=document.createElement("p");message.textContent=notice.title?notice.message||"":"";message.style.cssText="margin:4px 0;color:#aebed5";
+  const time=document.createElement("small");time.textContent=new Date(notice.created_at).toLocaleString();time.style.color="#9fb1c8";
+  row.append(heading);if(message.textContent)row.append(message);row.append(time);
+  if(notice.post_id){const link=document.createElement("a");link.href="index.html?post="+encodeURIComponent(notice.post_id);link.textContent="Open announced content";link.style.cssText="display:inline-block;margin-top:7px;color:#65e2d0;font-weight:700";row.append(link);}
+  noticeRoot.append(row);
+ }
  status.textContent="You are signed in. This is your personal profile.";
 }
 document.getElementById("avatarFile").addEventListener("change",event=>{
@@ -123,19 +131,23 @@ const {data:{session},error}=await supabase.auth.getSession();
 if(error)status.textContent="Could not verify session: "+error.message;
 await showUser(session?.user||null);
 let creatorRouteBusy=false;
-async function routeSignedInUser(user){
+async function routeSignedInUser(user,{afterSignIn=false}={}){
  if(!user||creatorRouteBusy)return;
  let pending=false;try{pending=sessionStorage.getItem("reb.pendingUpload")==="1";if(pending)sessionStorage.removeItem("reb.pendingUpload");}catch{}
  if(pending){creatorRouteBusy=true;location.assign("creator.html?return=upload");return;}
  try{
+  const {data:role,error:roleError}=await supabase.rpc("get_my_admin_role");
+  const adminLink=document.getElementById("adminDashboardShortcut");
+  if(adminLink)adminLink.hidden=!!roleError||role!=="owner";
+  if(!roleError&&role==="owner"){if(afterSignIn){creatorRouteBusy=true;location.replace("admin.html");}return;}
   const {data:page,error}=await supabase.from("creator_pages").select("id").eq("user_id",user.id).maybeSingle();
   if(error)throw error;
   if(page){creatorRouteBusy=true;location.replace("creator.html");}
- }catch(error){status.textContent="Signed in. Could not check your Creator Page: "+error.message;}
+ }catch(error){status.textContent="Signed in. Could not check your account access: "+error.message;}
 }
 if(session?.user)void routeSignedInUser(session.user);
-// If this account already owns a Creator Page, go straight to its dashboard after sign-in.
+// A fresh Owner sign-in opens the existing Admin Dashboard; an existing session keeps Profile available.
 supabase.auth.onAuthStateChange((event,nextSession)=>{
  void showUser(nextSession?.user||null);
- if(event==="SIGNED_IN"&&nextSession?.user)void routeSignedInUser(nextSession.user);
+ if(event==="SIGNED_IN"&&nextSession?.user)void routeSignedInUser(nextSession.user,{afterSignIn:true});
 });
