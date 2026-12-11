@@ -45,3 +45,15 @@
 
 #rebShortEditor .reb-editor-head h2{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;-webkit-background-clip:border-box!important;text-shadow:0 1px 8px #0008!important}
 #rebShortEditor .reb-editor-actions button{background:linear-gradient(110deg,#1a958d,#5268d9)!important;border:1px solid #8fd8e5!important;color:#fff!important;border-radius:12px!important}
+
+
+/* Keep the Shorts editor above fixed navigation and floating upload controls. */
+body.reb-editor-open nav#mainRadialNav,
+body.reb-editor-open #rebQuickUpload{
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+#rebShortEditor{
+  z-index:2147483647!important;
+}
