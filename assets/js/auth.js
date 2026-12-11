@@ -37,7 +37,7 @@ async function setAuthUser(user){
   try{
    const {data:role,error}=await authClient.rpc("get_my_admin_role");
    if(token!==adminShortcutToken)return;
-   adminAccessRole=!error&&role==="owner";
+   adminAccessRole=!error&&!!role;
    if(link)link.style.display=adminAccessRole?"inline-flex":"none";
    if(profileLink){
     profileLink.href=adminAccessRole?"admin.html":"profile.html";
