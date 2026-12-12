@@ -98,11 +98,62 @@ a{color:#83f4ed;text-shadow:0 0 14px #69e9e955}
 img{filter:drop-shadow(0 10px 18px #0004)}
 @media(max-width:650px){.thumb{border-radius:18px!important}nav{border-radius:20px 20px 0 0!important}}
 
+
+/* Figma design system — Read Easy Buy Easy */
+:root{--reb-bg:#f4f7fd;--reb-ink:#131c33;--reb-muted:#63738f;--reb-line:#e0e5f0;--reb-primary:#3359f0;--reb-purple:#6e4ae0;--reb-card:#fff}
+html,body{background:var(--reb-bg)!important;color:var(--reb-ink)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+body{padding-bottom:94px!important}
+header{padding:18px 16px 8px!important}
+.logo{width:min(100%,850px)!important;min-height:38px!important;padding:2px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--reb-ink)!important;font-size:20px!important;font-weight:800!important;box-shadow:none!important;text-shadow:none!important}
+.logo-icon{display:none!important}.logo-accent{color:var(--reb-primary)!important}
+main{width:min(850px,94%)!important}
+.feed-heading{margin:12px 0 16px!important}.feed-heading h1{color:var(--reb-ink)!important;font-size:22px!important}.feed-heading p{color:var(--reb-muted)!important}
+.global-search{display:flex;align-items:center;gap:10px;margin:10px 0 14px;padding:0 14px;height:46px;border:1px solid var(--reb-line);border-radius:14px;background:#fff;box-shadow:0 2px 8px #172b4d08}
+.global-search input{width:100%;border:0!important;outline:0!important;background:transparent!important;color:var(--reb-ink)!important;font-size:14px!important;box-shadow:none!important}
+.global-search .search-symbol{font-size:20px;color:var(--reb-muted)}
+.home-filters{display:flex;gap:8px;overflow-x:auto;padding:0 0 8px;margin:0 0 12px;scrollbar-width:none}
+.home-filters button{flex:0 0 auto;padding:8px 14px!important;border:1px solid var(--reb-line)!important;border-radius:999px!important;background:#fff!important;color:var(--reb-muted)!important;font-size:12px!important;font-weight:700!important;box-shadow:none!important}
+.home-filters button.active{background:var(--reb-primary)!important;border-color:var(--reb-primary)!important;color:#fff!important}
+.book-tools{background:transparent!important;border:0!important;box-shadow:none!important}
+.book-search input,.upload-field input,.upload-field textarea,.upload-field select{background:#fff!important;color:var(--reb-ink)!important;border:1px solid var(--reb-line)!important;border-radius:12px!important}
+.book-search button,.primary,.reader-btn{background:var(--reb-primary)!important;color:#fff!important;border:1px solid var(--reb-primary)!important;box-shadow:none!important}
+.book-category,.chapter-choice,.upload-option{background:#fff!important;color:var(--reb-muted)!important;border:1px solid var(--reb-line)!important;box-shadow:none!important}
+.book-category.active,.chapter-choice.active{background:#edf1ff!important;color:var(--reb-primary)!important;border-color:#c9d4ff!important}
+.feed{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+.feed-card{background:#fff!important;border:1px solid var(--reb-line)!important;border-radius:18px!important;box-shadow:0 5px 18px #172b4d0b!important;overflow:hidden;transform:none!important}
+.feed-card:hover{border-color:#b9c8ff!important;transform:translateY(-2px)!important}
+.thumb{height:150px!important;border-radius:0!important;box-shadow:none!important}
+.card-info{padding:12px!important}.card-title{color:var(--reb-ink)!important;font-size:13px!important}.card-desc{color:var(--reb-muted)!important}.meta{color:var(--reb-muted)!important}
+.empty-note{background:#fff!important;color:var(--reb-muted)!important;border:1px dashed var(--reb-line)!important;border-radius:14px!important}
+.detail-overlay,.upload-overlay{background:#101b34a8!important;backdrop-filter:blur(8px)}
+.detail,.upload-dialog{background:#fff!important;color:var(--reb-ink)!important;border:1px solid var(--reb-line)!important;border-radius:22px!important;box-shadow:0 24px 70px #15254b35!important}
+.detail h2,.upload-dialog h2,.upload-dialog h3{color:var(--reb-ink)!important;background:none!important;text-shadow:none!important}
+.detail p,.upload-dialog p{color:var(--reb-muted)!important}
+nav{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important;padding:6px!important;border:1px solid #e0e5f0!important;border-radius:20px!important;background:#ffffffed!important;box-shadow:0 8px 30px #18294d18!important;backdrop-filter:blur(18px)!important}
+nav button{min-height:54px!important;border:0!important;border-radius:14px!important;background:transparent!important;color:var(--reb-muted)!important;box-shadow:none!important;gap:4px!important}
+nav button .icon{font-size:19px!important}nav button .label{font-size:9px!important}
+nav button.active{background:#edf1ff!important;color:var(--reb-primary)!important}
+.app-screen{margin:14px 0;padding:18px;background:#fff;border:1px solid var(--reb-line);border-radius:20px;box-shadow:0 4px 18px #172b4d0a}
+.app-screen[hidden],[hidden]{display:none!important}
+.app-screen h2{margin:0 0 8px;color:var(--reb-ink)!important;font-size:19px!important;background:none!important;text-shadow:none!important}
+.app-screen p,.app-screen small{color:var(--reb-muted)!important}
+.screen-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.screen-actions button{padding:13px 12px!important;text-align:left;border:1px solid var(--reb-line)!important;border-radius:14px!important;background:#f8faff!important;color:var(--reb-ink)!important;box-shadow:none!important;font-weight:700}
+.screen-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.screen-stat{padding:14px;border:1px solid var(--reb-line);border-radius:14px;background:#f8faff}
+.screen-stat strong{display:block;color:var(--reb-ink);font-size:18px}.screen-stat span{font-size:11px;color:var(--reb-muted)}
+@media(max-width:420px){.feed{gap:10px!important}.thumb{height:120px!important}.card-info{padding:10px!important}.feed-heading h1{font-size:20px!important}.screen-actions{grid-template-columns:1fr 1fr}}
+@media(min-width:700px){.feed{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
 </style>
 </head>
 <body>
-<header><div class="logo" aria-label="Read Easy. Buy Easy."><span class="logo-icon" aria-hidden="true">📚</span><span>Read Easy. <span class="logo-accent">Buy Easy.</span></span></div></header>
+<header><div class="logo" aria-label="Read Easy Buy Easy"><span>Read Easy <span class="logo-accent">Buy Easy</span></span></div></header>
 <main>
+ <div class="global-search"><span class="search-symbol" aria-hidden="true">⌕</span><input id="globalSearchInput" type="search" placeholder="Search anything..." aria-label="Search books, courses, videos and products"></div>
+ <div class="home-filters" id="homeFilters" aria-label="Home feed filters">
+  <button type="button" class="active" data-filter="All">For you</button><button type="button" data-filter="Following">Following</button><button type="button" data-filter="Book">Books</button><button type="button" data-filter="Course">Courses</button><button type="button" data-filter="Digital Product">Products</button><button type="button" data-filter="Video">Videos</button>
+ </div>
  <div class="feed-heading"><div><h1>Home</h1><p>Books, digital products and courses picked for you.</p></div><span class="sort-label">★ Popular first</span></div>
  <section id="bookTools" class="book-tools" aria-label="Book search and categories">
   <form class="book-search" id="bookSearchForm">
@@ -122,6 +173,33 @@ img{filter:drop-shadow(0 10px 18px #0004)}
  </section>
  <section id="homeFeed" class="feed" aria-label="Popular books, courses and digital products"></section>
  <p class="empty-note">New uploads will appear in this feed when creator uploads and the website's shared content database are connected.</p>
+ <section class="app-screen" id="profileScreen" hidden>
+  <h2>Your Profile</h2><p>Your personal space for saved content and watch history.</p>
+  <div class="screen-actions">
+   <button type="button" data-screen="creatorScreen">＋ Create Page</button>
+   <button type="button" data-screen="savedScreen">♡ Saved items</button>
+   <button type="button" data-screen="historyScreen">◷ Watch history</button>
+   <button type="button" data-screen="settingsScreen">⚙ Settings &amp; security</button>
+   <button type="button" data-screen="ordersScreen">▣ Orders &amp; purchases</button>
+   <button type="button" data-screen="supportScreen">? Help &amp; support</button>
+  </div>
+ </section>
+ <section class="app-screen" id="creatorScreen" hidden>
+  <h2>Creator Studio</h2><p>Manage your creator page, uploads and performance.</p>
+  <div class="screen-stat-grid"><div class="screen-stat"><strong>My content</strong><span>Books · Courses · Products · Videos</span></div><div class="screen-stat"><strong>Analytics</strong><span>Views and engagement</span></div></div>
+  <div class="screen-actions"><button type="button" id="creatorUploadButton">＋ Create new upload</button><button type="button" data-screen="walletScreen">Wallet &amp; earnings</button><button type="button" data-screen="analyticsScreen">Creator analytics</button><button type="button" data-screen="statusScreen">My status</button></div>
+ </section>
+ <section class="app-screen" id="walletScreen" hidden><h2>Wallet &amp; Earnings</h2><p>Creator sales and eligible advertising earnings will appear here when the relevant payment services are connected.</p><div class="screen-actions"><button type="button" data-screen="payoutScreen">Payout setup</button><button type="button" data-screen="adsEarningsScreen">Ads earnings</button><button type="button" data-screen="monetizationScreen">Monetization eligibility</button></div></section>
+ <section class="app-screen" id="analyticsScreen" hidden><h2>Creator Analytics</h2><p>Performance overview for published content. Live analytics require connected creator data.</p><div class="screen-stat-grid"><div class="screen-stat"><strong>Views</strong><span>Awaiting live data</span></div><div class="screen-stat"><strong>Engagement</strong><span>Awaiting live data</span></div></div></section>
+ <section class="app-screen" id="statusScreen" hidden><h2>My Status</h2><p>Review your creator account and content status.</p></section>
+ <section class="app-screen" id="savedScreen" hidden><h2>Saved items</h2><p>Your saved books, courses, videos and products will be listed here after sign-in.</p></section>
+ <section class="app-screen" id="historyScreen" hidden><h2>Watch history</h2><p>Your recently viewed videos and learning content will be listed here after sign-in.</p></section>
+ <section class="app-screen" id="settingsScreen" hidden><h2>Settings &amp; Security</h2><p>Manage your account preferences and security settings.</p></section>
+ <section class="app-screen" id="ordersScreen" hidden><h2>Orders &amp; Purchases</h2><p>Your purchases and order updates will appear here when checkout is connected.</p></section>
+ <section class="app-screen" id="supportScreen" hidden><h2>Help &amp; Support</h2><p>Find help with your account, content and purchases.</p></section>
+ <section class="app-screen" id="payoutScreen" hidden><h2>Creator Payout Setup</h2><p>Add a payout destination when supported payout services are configured.</p></section>
+ <section class="app-screen" id="adsEarningsScreen" hidden><h2>Ads Earnings</h2><p>Advertising earnings are not available until ad monetization is integrated.</p></section>
+ <section class="app-screen" id="monetizationScreen" hidden><h2>Monetization Eligibility</h2><p>Eligibility checks will use verified connector, copyright and account-security data.</p></section>
 </main>
 <div class="detail-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="detail"><button class="close-detail" id="closeDetail" aria-label="Close">×</button><div id="detailThumb"></div><h2 id="detailTitle"></h2><p id="detailDescription"></p><div class="meta" id="detailMeta"></div>
 <div id="detailActions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px"><button type="button" id="saveContentButton" class="reader-btn secondary">♡ Save</button><span id="contentSaveStatus" style="font-size:12px;color:#9fb1c8" aria-live="polite"></span></div>
@@ -456,16 +534,34 @@ function renderHomeFeed(){
 }
 function restoreLocalUploads(){try{const saved=JSON.parse(localStorage.getItem(localUploadKey)||"[]");saved.forEach(x=>{if(x&&x.title&&x.type)items.unshift(x);});restoreVideoUrls(saved);}catch(e){console.warn("Could not restore local uploads",e);}}
 restoreLocalUploads();renderHomeFeed();
+function showAppScreen(id){
+ document.querySelectorAll("main > *").forEach(el=>{if(el.classList.contains("app-screen"))el.hidden=el.id!==id;else el.hidden=!!id;});
+}
 document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll("nav button").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
  const label=button.querySelector(".label").textContent;
- if(label==="Upload"){window.location.href="react-app/dist/#creator";return;}
+ if(label==="Upload"){showAppScreen(null);openUpload();return;}
+ if(label==="Profile"){showAppScreen("profileScreen");return;}
+ showAppScreen(null);
  if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
  if(label==="Book"){activeFeedFilter="Book";activeBookCategory="All Books";bookSearchTerm="";document.getElementById("bookSearchInput").value="";renderHomeFeed();return;}
  if(label==="Course"){activeFeedFilter="Course";activeCourseCategory="All Courses";courseSearchTerm="";document.getElementById("courseSearchInput").value="";renderHomeFeed();return;}
  if(label==="Digital Product"){activeFeedFilter="Digital Product";activeDigitalCategory="All Digital Products";digitalSearchTerm="";document.getElementById("digitalSearchInput").value="";renderHomeFeed();return;}
- if(label==="Profile"){window.location.href="react-app/dist/";return;}
 }));
+document.getElementById("homeFilters")?.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-filter]");if(!b)return;
+ document.querySelectorAll("#homeFilters button").forEach(x=>x.classList.toggle("active",x===b));
+ activeFeedFilter=b.dataset.filter==="Following"?"All":b.dataset.filter;
+ renderHomeFeed();
+});
+document.getElementById("globalSearchInput")?.addEventListener("input",e=>{
+ const q=e.target.value.trim().toLocaleLowerCase();
+ const all=[...items];const results=all.filter(x=>[x.title,x.desc,x.creator,x.category,x.type].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
+ if(!q){renderHomeFeed();return;}
+ feed.innerHTML="";results.forEach(item=>{const card=document.createElement("article");card.className="feed-card";card.innerHTML='<div class="thumb" style="--c1:'+item.colors[0]+';--c2:'+item.colors[1]+'"><span class="thumb-icon">'+item.icon+'</span><span class="kind">'+item.type+'</span></div><div class="card-info"><h3 class="card-title"></h3><p class="card-desc"></p><div class="meta"><span></span><span class="popularity"></span></div></div>';card.querySelector(".card-title").textContent=item.title;card.querySelector(".card-desc").textContent=item.desc;card.querySelector(".meta span").textContent=item.creator+" · "+item.price;card.addEventListener("click",()=>showDetails(item));feed.append(card);});
+});
+document.querySelectorAll("[data-screen]").forEach(button=>button.addEventListener("click",()=>showAppScreen(button.dataset.screen)));
+document.getElementById("creatorUploadButton")?.addEventListener("click",()=>{showAppScreen(null);openUpload();});
 
 </script>
 <script type="module">
