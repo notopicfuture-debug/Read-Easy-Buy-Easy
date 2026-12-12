@@ -540,7 +540,7 @@ function showAppScreen(id){
 document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll("nav button").forEach(item=>{const selected=item===button;item.classList.toggle("active",selected);item.setAttribute("aria-pressed",String(selected));});
  const label=button.querySelector(".label").textContent;
- if(label==="Upload"){showAppScreen(null);openUpload();return;}
+ if(label==="Upload"){showAppScreen("creatorScreen");return;}
  if(label==="Profile"){showAppScreen("profileScreen");return;}
  showAppScreen(null);
  if(label==="Home"){activeFeedFilter="All";renderHomeFeed();return;}
@@ -551,7 +551,7 @@ document.querySelectorAll("nav button").forEach(button=>button.addEventListener(
 document.getElementById("homeFilters")?.addEventListener("click",e=>{
  const b=e.target.closest("button[data-filter]");if(!b)return;
  document.querySelectorAll("#homeFilters button").forEach(x=>x.classList.toggle("active",x===b));
- activeFeedFilter=b.dataset.filter==="Following"?"All":b.dataset.filter;
+ activeFeedFilter=b.dataset.filter;
  renderHomeFeed();
 });
 document.getElementById("globalSearchInput")?.addEventListener("input",e=>{
